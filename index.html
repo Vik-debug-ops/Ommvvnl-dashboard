@@ -1,0 +1,2158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OMMVVNL Technician Productivity Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }
+                }
+            }
+        };
+    </script>
+    <style>
+        body { font-family: 'Inter', system-ui, sans-serif; }
+        @media print {
+            .no-print { display: none !important; }
+            body { background: #fff !important; color: #000 !important; }
+            .print-break { page-break-before: always; }
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-200">
+    <!-- Sticky Header -->
+    <header class="sticky top-0 z-30 backdrop-blur-md bg-white/90 dark:bg-slate-900/90 border-b border-slate-200 dark:border-slate-800 no-print">
+        <div class="max-w-[1600px] mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white font-extrabold text-sm shadow-md">OM</div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight">OMMVVNL Technician Dashboard</h1>
+                    <p id="dataStatus" class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">Upload CSV / XLSX (OMMVVNL auto-filter) or load sample data</p>
+                </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <label class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer shadow-sm transition">
+                    Upload CSV / XLSX
+                    <input id="csvInput" type="file" accept=".csv,.xlsx,.xls" class="hidden" />
+                </label>
+                <button id="btnSample" type="button" class="px-3 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 text-xs font-semibold cursor-pointer transition">
+                    Try Sample Data
+                </button>
+                <button id="btnPrint" type="button" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold cursor-pointer transition">
+                    PDF / Print
+                </button>
+                <button id="themeToggle" type="button" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold cursor-pointer transition">
+                    Dark Mode
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-[1600px] mx-auto px-3 sm:px-6 py-4 space-y-5">
+        <!-- View Switcher -->
+        <nav class="flex flex-wrap items-center gap-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-2 shadow-sm no-print" aria-label="Dashboard sections">
+            <button type="button" data-view-tab="ALL" class="view-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white cursor-pointer transition">Overview</button>
+            <button type="button" data-view-tab="LATE" class="view-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition">Late Login Dashboard</button>
+            <button type="button" data-view-tab="ATTENDANCE" class="view-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition">Attendance Register</button>
+        </nav>
+
+        <!-- Filters & Config Bar -->
+        <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm space-y-4 no-print">
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                <!-- Zone Searchable Dropdown -->
+                <div class="relative">
+                    <label class="block text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400 mb-1">Zone</label>
+                    <button type="button" data-dd-trigger="zone" class="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm flex items-center justify-between gap-1 text-left cursor-pointer">
+                        <span id="zoneBtnLabel" class="truncate">All Zones</span>
+                        <span class="text-[10px] text-slate-400">▼</span>
+                    </button>
+                    <div id="zoneDropdownMenu" class="hidden absolute left-0 right-0 top-full mt-1 z-40 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl p-2 space-y-1.5">
+                        <input id="zoneSearchInput" type="text" placeholder="Search zone..." autocomplete="off" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        <div id="zoneOptionsList" class="max-h-48 overflow-y-auto text-xs space-y-0.5"></div>
+                    </div>
+                    <select id="zoneFilter" multiple class="hidden"><option value="ALL">All Zones</option></select>
+                </div>
+
+                <!-- Circle Searchable Dropdown -->
+                <div class="relative">
+                    <label class="block text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400 mb-1">Circle</label>
+                    <button type="button" data-dd-trigger="circle" class="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm flex items-center justify-between gap-1 text-left cursor-pointer">
+                        <span id="circleBtnLabel" class="truncate">All Circles</span>
+                        <span class="text-[10px] text-slate-400">▼</span>
+                    </button>
+                    <div id="circleDropdownMenu" class="hidden absolute left-0 right-0 top-full mt-1 z-40 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl p-2 space-y-1.5">
+                        <input id="circleSearchInput" type="text" placeholder="Search circle..." autocomplete="off" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        <div id="circleOptionsList" class="max-h-48 overflow-y-auto text-xs space-y-0.5"></div>
+                    </div>
+                    <select id="circleFilter" multiple class="hidden"><option value="ALL">All Circles</option></select>
+                </div>
+
+                <!-- Division Searchable Dropdown -->
+                <div class="relative">
+                    <label class="block text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400 mb-1">Division</label>
+                    <button type="button" data-dd-trigger="division" class="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm flex items-center justify-between gap-1 text-left cursor-pointer">
+                        <span id="divisionBtnLabel" class="truncate">All Divisions</span>
+                        <span class="text-[10px] text-slate-400">▼</span>
+                    </button>
+                    <div id="divisionDropdownMenu" class="hidden absolute left-0 right-0 top-full mt-1 z-40 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl p-2 space-y-1.5">
+                        <input id="divisionSearchInput" type="text" placeholder="Search division..." autocomplete="off" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        <div id="divisionOptionsList" class="max-h-48 overflow-y-auto text-xs space-y-0.5"></div>
+                    </div>
+                    <select id="divisionFilter" multiple class="hidden"><option value="ALL">All Divisions</option></select>
+                </div>
+
+                <!-- Date Searchable Dropdown -->
+                <div class="relative">
+                    <label class="block text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400 mb-1">Date</label>
+                    <button type="button" data-dd-trigger="date" class="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm flex items-center justify-between gap-1 text-left cursor-pointer">
+                        <span id="dateBtnLabel" class="truncate">All Dates</span>
+                        <span class="text-[10px] text-slate-400">▼</span>
+                    </button>
+                    <div id="dateDropdownMenu" class="hidden absolute left-0 right-0 top-full mt-1 z-40 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl p-2 space-y-1.5">
+                        <input id="dateSearchInput" type="text" placeholder="Search YYYY-MM-DD..." autocomplete="off" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        <div id="dateOptionsList" class="max-h-48 overflow-y-auto text-xs space-y-0.5"></div>
+                    </div>
+                    <select id="dateFilter" multiple class="hidden"><option value="ALL">All Dates</option></select>
+                </div>
+
+                <!-- Global Search -->
+                <div class="col-span-2">
+                    <label class="block text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400 mb-1">Search Tech / Ticket / Meter (Col Z)</label>
+                    <input id="globalSearch" type="text" list="globalSuggestions" placeholder="Type name, ID, ticket, meter..." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                    <datalist id="globalSuggestions"></datalist>
+                </div>
+            </div>
+
+            <!-- Rules & Quick Chips -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                    <label class="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-2.5 py-1.5">
+                        <span class="font-semibold text-slate-500">Login:</span>
+                        <input id="shiftStartInput" type="time" value="09:30" class="bg-transparent font-bold focus:outline-none" />
+                    </label>
+                    <label class="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-2.5 py-1.5">
+                        <span class="font-semibold text-slate-500">Cutoff:</span>
+                        <input id="earlyCutoffInput" type="time" value="18:00" class="bg-transparent font-bold focus:outline-none" />
+                    </label>
+                    <label class="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-2.5 py-1.5">
+                        <span class="font-semibold text-slate-500">Idle Alert:</span>
+                        <select id="idleThreshold" class="bg-transparent font-bold focus:outline-none">
+                            <option value="30">30m</option>
+                            <option value="45">45m</option>
+                            <option value="60" selected>60m</option>
+                            <option value="90">90m</option>
+                            <option value="120">120m</option>
+                        </select>
+                    </label>
+                    <label class="flex items-center gap-1.5 bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800 rounded-xl px-2.5 py-1.5 cursor-pointer select-none">
+                        <input id="excludeWebClose" type="checkbox" checked class="accent-indigo-600 w-3.5 h-3.5 cursor-pointer" />
+                        <span class="font-semibold text-indigo-700 dark:text-indigo-300">Exclude Web Auto-Close</span>
+                    </label>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <button data-chip="ALL" class="chip-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-blue-600 text-white cursor-pointer">All Techs</button>
+                    <button data-chip="LATE" class="chip-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 cursor-pointer">Late Login</button>
+                    <button data-chip="EARLY" class="chip-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 cursor-pointer">Early &lt;6PM</button>
+                    <button data-chip="IDLE" class="chip-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 cursor-pointer">Idle Alert</button>
+                    <button data-chip="REPEAT" class="chip-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 cursor-pointer">Repeat Meter</button>
+                    <button id="btnClearFilters" type="button" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-gradient-to-r from-rose-500 to-orange-500 hover:from-rose-600 hover:to-orange-600 text-white shadow-sm hover:shadow-md active:scale-95 transition cursor-pointer">Clear All Filters ↺</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- KPI Cards -->
+        <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            <div class="bg-gradient-to-br from-white to-slate-50 dark:from-slate-900 dark:to-slate-950 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm hover:shadow-lg hover:-translate-y-1 transition duration-200">
+                <p class="text-[11px] font-semibold uppercase text-slate-500">Technicians</p>
+                <p id="kpiTechs" class="text-2xl font-extrabold mt-1">0</p>
+            </div>
+            <div class="bg-gradient-to-br from-white to-blue-50/70 dark:from-slate-900 dark:to-blue-950/20 border border-blue-100 dark:border-blue-900/50 rounded-2xl p-4 shadow-sm hover:shadow-lg hover:-translate-y-1 transition duration-200">
+                <p class="text-[11px] font-semibold uppercase text-slate-500">Total Tickets</p>
+                <p id="kpiTickets" class="text-2xl font-extrabold mt-1 text-blue-600 dark:text-blue-400">0</p>
+            </div>
+            <div class="bg-gradient-to-br from-white to-emerald-50/70 dark:from-slate-900 dark:to-emerald-950/20 border border-emerald-100 dark:border-emerald-900/50 rounded-2xl p-4 shadow-sm hover:shadow-lg hover:-translate-y-1 transition duration-200">
+                <p class="text-[11px] font-semibold uppercase text-slate-500">Total Distance</p>
+                <p id="kpiDist" class="text-2xl font-extrabold mt-1 text-emerald-600 dark:text-emerald-400">0 km</p>
+            </div>
+            <div class="bg-gradient-to-br from-white to-amber-50/70 dark:from-slate-900 dark:to-amber-950/20 border border-amber-100 dark:border-amber-900/50 rounded-2xl p-4 shadow-sm hover:shadow-lg hover:-translate-y-1 transition duration-200">
+                <p class="text-[11px] font-semibold uppercase text-slate-500">Late Logins</p>
+                <p id="kpiLate" class="text-2xl font-extrabold mt-1 text-amber-600 dark:text-amber-400">0</p>
+            </div>
+            <div class="bg-gradient-to-br from-white to-rose-50/70 dark:from-slate-900 dark:to-rose-950/20 border border-rose-100 dark:border-rose-900/50 rounded-2xl p-4 shadow-sm hover:shadow-lg hover:-translate-y-1 transition duration-200">
+                <p class="text-[11px] font-semibold uppercase text-slate-500">Early Close Issues</p>
+                <p id="kpiEarly" class="text-2xl font-extrabold mt-1 text-rose-600 dark:text-rose-400">0</p>
+            </div>
+            <div class="bg-gradient-to-br from-white to-purple-50/70 dark:from-slate-900 dark:to-purple-950/20 border border-purple-100 dark:border-purple-900/50 rounded-2xl p-4 shadow-sm hover:shadow-lg hover:-translate-y-1 transition duration-200">
+                <p class="text-[11px] font-semibold uppercase text-slate-500">Repeat Meters (Col Z)</p>
+                <p id="kpiRepeat" class="text-2xl font-extrabold mt-1 text-purple-600 dark:text-purple-400">0</p>
+            </div>
+        </section>
+
+        <!-- Charts -->
+        <section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div class="lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+                <h2 class="text-sm font-bold mb-2">Top Technicians — Visits & Distance (km)</h2>
+                <div class="h-60"><canvas id="productivityChart"></canvas></div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+                <h2 class="text-sm font-bold mb-2">Compliance Breakdown</h2>
+                <div class="h-60"><canvas id="complianceChart"></canvas></div>
+            </div>
+        </section>
+
+        <!-- Alerts Grid -->
+        <section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div class="bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-900/60 rounded-2xl p-4 shadow-sm">
+                <div class="flex items-center justify-between mb-2">
+                    <h3 class="text-sm font-bold text-amber-700 dark:text-amber-400">Late Login Alerts (hrs + mins)</h3>
+                    <span id="lateAlertPill" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300">0</span>
+                </div>
+                <div id="lateAlertsList" class="space-y-2 max-h-56 overflow-y-auto text-xs"></div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-900/60 rounded-2xl p-4 shadow-sm">
+                <div class="flex items-center justify-between mb-2">
+                    <h3 class="text-sm font-bold text-rose-700 dark:text-rose-400">Idle Time Alerts</h3>
+                    <span id="idleAlertPill" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300">0</span>
+                </div>
+                <div id="idleAlertsList" class="space-y-2 max-h-56 overflow-y-auto text-xs"></div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 border border-purple-200 dark:border-purple-900/60 rounded-2xl p-4 shadow-sm">
+                <div class="flex items-center justify-between mb-2">
+                    <h3 class="text-sm font-bold text-purple-700 dark:text-purple-400">Repeat Meter Alerts (Col Z)</h3>
+                    <span id="repeatAlertPill" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300">0</span>
+                </div>
+                <div id="repeatAlertsList" class="space-y-2 max-h-56 overflow-y-auto text-xs"></div>
+            </div>
+        </section>
+
+        <!-- Merged Summary + Route + Ticket Inspector -->
+        <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div>
+                    <h2 class="text-sm sm:text-base font-bold">Technician Productivity Summary, Routes & Ticket Inspector</h2>
+                    <p class="text-[11px] text-slate-500">Click any Technician for step-by-step route (1st→2nd→3rd...) with Google Maps directions, or click Repeat Badge (2x/3x...) for batch meter details.</p>
+                </div>
+                <div class="flex items-center gap-2 no-print">
+                    <button id="btnExportSummary" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer">Export CSV</button>
+                </div>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-xs text-left border-collapse">
+                    <thead class="bg-slate-50 dark:bg-slate-950 text-slate-500 uppercase text-[10px]">
+                        <tr>
+                            <th class="p-2.5 rounded-l-lg">Rank</th>
+                            <th class="p-2.5">Technician</th>
+                            <th class="p-2.5">Zone / Circle / Div</th>
+                            <th class="p-2.5">Date</th>
+                            <th class="p-2.5">Visits</th>
+                            <th class="p-2.5">Total Dist</th>
+                            <th class="p-2.5">Login / Late</th>
+                            <th class="p-2.5">Early &lt;6PM</th>
+                            <th class="p-2.5">Idle Gaps</th>
+                            <th class="p-2.5">Repeat (Col Z)</th>
+                            <th class="p-2.5">Score</th>
+                            <th class="p-2.5 rounded-r-lg">Route (1→2→3...)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="summaryTbody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Monthly & Daily Attendance Register (Report-based) -->
+        <section id="attendanceSection" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm print-break">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                <div>
+                    <h2 class="text-sm sm:text-base font-bold">Monthly & Daily Attendance Register (OMMVVNL • Excl. Web Auto-Close)</h2>
+                    <p id="attendanceSubtitle" class="text-[11px] text-slate-500">Auto-excludes Sundays, Diwali & Holi. Days after the latest uploaded CSV date remain blank and are excluded from % calculation.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 text-xs no-print">
+                    <select id="attendanceMonthSelect" class="px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 font-semibold"></select>
+                    <input id="holidayDatesInput" type="text" value="2026-03-04,2026-11-08" title="Comma-separated YYYY-MM-DD for Holi/Diwali" placeholder="Holi/Diwali YYYY-MM-DD" class="w-48 px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                    <button id="btnExportAttendance" type="button" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold cursor-pointer">Export Attendance</button>
+                </div>
+            </div>
+            <!-- Attendance Brief Details & Live Stats -->
+            <div id="attendanceBriefBar" class="mb-3 grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                <div class="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/50">
+                    <div class="text-[10px] font-semibold uppercase text-emerald-700 dark:text-emerald-400">Avg Attendance</div>
+                    <div id="attBriefAvg" class="text-lg font-extrabold text-emerald-700 dark:text-emerald-300">0%</div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900/50">
+                    <div class="text-[10px] font-semibold uppercase text-blue-700 dark:text-blue-400">Active Techs</div>
+                    <div id="attBriefTechs" class="text-lg font-extrabold text-blue-700 dark:text-blue-300">0</div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                    <div class="text-[10px] font-semibold uppercase text-slate-500">Total Present / Absent</div>
+                    <div id="attBriefPA" class="text-lg font-extrabold">0 / 0</div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                    <div class="text-[10px] font-semibold uppercase text-slate-500">Evaluated Days</div>
+                    <div id="attBriefDays" class="text-lg font-extrabold">0</div>
+                </div>
+            </div>
+            <div class="mb-3 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-[11px] text-slate-600 dark:text-slate-400">
+                <strong>What you can see here:</strong> Day-wise <strong>P</strong> (Present), <strong>A</strong> (Absent), and <strong>H</strong> (Sunday/Diwali/Holi) per technician, filtered strictly to <strong>OMMVVNL</strong> and excluding <strong>Web Auto-Close</strong> when checked. Click any technician for their multi-month breakup.
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-[11px] text-left border-collapse">
+                    <thead id="attendanceThead" class="bg-slate-50 dark:bg-slate-950 text-slate-500"></thead>
+                    <tbody id="attendanceTbody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Dedicated Late Login Dashboard -->
+        <section id="lateLoginDashboardSection" class="hidden bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-900/60 rounded-2xl p-4 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-sm sm:text-base font-extrabold text-amber-700 dark:text-amber-400">Late Login Dashboard</h2>
+                    <p class="text-[11px] text-slate-500">Technicians logging in after the configured shift start time (shows exact hours + minutes late).</p>
+                </div>
+                <span id="lateDashCountBadge" class="px-3 py-1 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300 text-xs font-bold">0 Late Entries</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                <div class="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/60">
+                    <div class="text-[10px] font-semibold uppercase text-amber-700 dark:text-amber-400">Total Late Entries</div>
+                    <div id="lateBriefCount" class="text-lg font-extrabold text-amber-700 dark:text-amber-300">0</div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50">
+                    <div class="text-[10px] font-semibold uppercase text-rose-700 dark:text-rose-400">Max Late By</div>
+                    <div id="lateBriefMax" class="text-lg font-extrabold text-rose-700 dark:text-rose-300">0m</div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                    <div class="text-[10px] font-semibold uppercase text-slate-500">Avg Late Duration</div>
+                    <div id="lateBriefAvg" class="text-lg font-extrabold">0m</div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900/50">
+                    <div class="text-[10px] font-semibold uppercase text-blue-700 dark:text-blue-400">Shift Start Cutoff</div>
+                    <div id="lateBriefCutoff" class="text-lg font-extrabold text-blue-700 dark:text-blue-300">09:30</div>
+                </div>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-xs text-left border-collapse">
+                    <thead class="bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 uppercase text-[10px]">
+                        <tr>
+                            <th class="p-2.5 rounded-l-lg">Technician</th>
+                            <th class="p-2.5">Zone / Circle / Div</th>
+                            <th class="p-2.5">Date</th>
+                            <th class="p-2.5">First Ticket / Login</th>
+                            <th class="p-2.5">Late By</th>
+                            <th class="p-2.5">Visits</th>
+                            <th class="p-2.5 rounded-r-lg">Route</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lateDashTbody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- Route Timeline Modal -->
+    <div id="routeModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-4xl max-h-[90vh] flex flex-col shadow-2xl">
+            <div class="flex items-center justify-between gap-3 p-4 border-b border-slate-200 dark:border-slate-800">
+                <div>
+                    <h3 id="routeModalTitle" class="text-base font-extrabold">Technician Route</h3>
+                    <p id="routeModalSubtitle" class="text-xs text-slate-500"></p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <a id="fullRouteMapBtn" href="#" target="_blank" rel="noopener" class="hidden px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Open Full Route ↗</a>
+                    <button id="closeRouteModal" type="button" class="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 font-bold cursor-pointer">✕</button>
+                </div>
+            </div>
+            <div id="routeModalBody" class="p-4 overflow-y-auto space-y-3 text-xs"></div>
+        </div>
+    </div>
+
+    <!-- Repeat Meter Batch Modal -->
+    <div id="batchModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-3xl max-h-[90vh] flex flex-col shadow-2xl">
+            <div class="flex items-center justify-between gap-3 p-4 border-b border-slate-200 dark:border-slate-800">
+                <div>
+                    <h3 id="batchModalTitle" class="text-base font-extrabold">Repeat Meter Tickets</h3>
+                    <p id="batchModalSubtitle" class="text-xs text-slate-500"></p>
+                </div>
+                <button id="closeBatchModal" type="button" class="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 font-bold cursor-pointer">✕</button>
+            </div>
+            <div id="batchModalBody" class="p-4 overflow-y-auto space-y-3 text-xs"></div>
+        </div>
+    </div>
+
+    <!-- Technician Multi-Month Attendance Details Modal -->
+    <div id="techAttModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-3xl max-h-[90vh] flex flex-col shadow-2xl">
+            <div class="flex items-center justify-between gap-3 p-4 border-b border-slate-200 dark:border-slate-800">
+                <div>
+                    <h3 id="techAttModalTitle" class="text-base font-extrabold">Technician Attendance Summary</h3>
+                    <p id="techAttModalSubtitle" class="text-xs text-slate-500"></p>
+                </div>
+                <div class="att-actions flex gap-2 ml-auto text-xs font-semibold">
+                    <button id="attCsv" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white">Export CSV</button>
+                    <button id="attPrint" type="button" class="px-3 py-1.5 rounded-lg bg-blue-600 text-white">Print / PDF</button>
+                </div>
+                <button id="closeTechAttModal" type="button" class="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 font-bold cursor-pointer">✕</button>
+            </div>
+            <div id="techAttModalBody" class="p-4 overflow-y-auto space-y-4 text-xs"></div>
+        </div>
+    </div>
+
+    <script>
+        let rawTickets = [];
+        let summaryRows = [];
+        let activeChips = new Set();
+        let prodChart = null;
+        let compChart = null;
+
+        const els = {
+            csvInput: document.getElementById('csvInput'),
+            btnSample: document.getElementById('btnSample'),
+            btnPrint: document.getElementById('btnPrint'),
+            themeToggle: document.getElementById('themeToggle'),
+            dataStatus: document.getElementById('dataStatus'),
+            zoneFilter: document.getElementById('zoneFilter'),
+            circleFilter: document.getElementById('circleFilter'),
+            divisionFilter: document.getElementById('divisionFilter'),
+            dateFilter: document.getElementById('dateFilter'),
+            zoneSearchInput: document.getElementById('zoneSearchInput'),
+            circleSearchInput: document.getElementById('circleSearchInput'),
+            divisionSearchInput: document.getElementById('divisionSearchInput'),
+            dateSearchInput: document.getElementById('dateSearchInput'),
+            globalSearch: document.getElementById('globalSearch'),
+            globalSuggestions: document.getElementById('globalSuggestions'),
+            shiftStartInput: document.getElementById('shiftStartInput'),
+            earlyCutoffInput: document.getElementById('earlyCutoffInput'),
+            idleThreshold: document.getElementById('idleThreshold'),
+            excludeWebClose: document.getElementById('excludeWebClose'),
+            summaryTbody: document.getElementById('summaryTbody'),
+            lateAlertsList: document.getElementById('lateAlertsList'),
+            idleAlertsList: document.getElementById('idleAlertsList'),
+            repeatAlertsList: document.getElementById('repeatAlertsList'),
+            attendanceMonthSelect: document.getElementById('attendanceMonthSelect'),
+            holidayDatesInput: document.getElementById('holidayDatesInput'),
+            attendanceThead: document.getElementById('attendanceThead'),
+            attendanceTbody: document.getElementById('attendanceTbody'),
+            btnExportSummary: document.getElementById('btnExportSummary'),
+            btnExportAttendance: document.getElementById('btnExportAttendance')
+        };
+
+        function applyTheme(dark) {
+            document.documentElement.classList.toggle('dark', dark);
+            els.themeToggle.textContent = dark ? 'Light Mode' : 'Dark Mode';
+            try { localStorage.setItem('ommvvnl_theme', dark ? 'dark' : 'light'); } catch (_) {}
+            if (summaryRows.length) renderCharts();
+        }
+        applyTheme((() => { try { return localStorage.getItem('ommvvnl_theme') === 'dark'; } catch (_) { return false; } })());
+        els.themeToggle.addEventListener('click', () => applyTheme(!document.documentElement.classList.contains('dark')));
+        els.btnPrint.addEventListener('click', () => window.print());
+
+        function esc(s) {
+            return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function parseHHMMToMinutes(str) {
+            if (!str) return 0;
+            const [h, m] = String(str).split(':').map(Number);
+            return (h || 0) * 60 + (m || 0);
+        }
+
+        function formatMinsToHM(totalMins) {
+            const m = Math.max(0, Math.round(totalMins));
+            const h = Math.floor(m / 60);
+            const rem = m % 60;
+            return h > 0 ? `${h}h ${rem}m` : `${rem}m`;
+        }
+
+        function haversineKm(lat1, lon1, lat2, lon2) {
+            if ([lat1, lon1, lat2, lon2].some(v => !Number.isFinite(v) || v === 0)) return 0;
+            const R = 6371;
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLon = (lon2 - lon1) * Math.PI / 180;
+            const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
+            return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        }
+
+        function normalizeDateKey(raw) {
+            if (!raw) return '2026-12-01';
+            const s = String(raw).trim();
+            let m = s.match(/(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+            if (m) return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
+            m = s.match(/(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+            if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+            const d = new Date(s);
+            if (!isNaN(d)) return d.toISOString().slice(0, 10);
+            return '2026-12-01';
+        }
+
+        function extractTimeMinutes(raw) {
+            if (!raw) return 600;
+            const s = String(raw).trim();
+            const m = s.match(/(\d{1,2}):(\d{2})(?:\s*(AM|PM))?/i);
+            if (m) {
+                let h = parseInt(m[1], 10);
+                const min = parseInt(m[2], 10);
+                if (m[3]) {
+                    const ap = m[3].toUpperCase();
+                    if (ap === 'PM' && h < 12) h += 12;
+                    if (ap === 'AM' && h === 12) h = 0;
+                }
+                return h * 60 + min;
+            }
+            return 600;
+        }
+
+        function minsToTimeLabel(mins) {
+            const h24 = Math.floor(mins / 60) % 24;
+            const m = Math.round(mins % 60);
+            const ap = h24 >= 12 ? 'PM' : 'AM';
+            const h12 = h24 % 12 || 12;
+            return `${String(h12).padStart(2, '0')}:${String(m).padStart(2, '0')} ${ap}`;
+        }
+
+        function findColIndex(headers, patterns) {
+            const norm = headers.map(h => String(h || '').toLowerCase().trim());
+            for (const p of patterns) {
+                const idx = norm.findIndex(h => h.includes(p));
+                if (idx !== -1) return idx;
+            }
+            return -1;
+        }
+
+        // Close date and time come only from column BV
+        const BV = 73;
+        function parseBV(raw) {
+            const s = String(raw ?? '').trim();
+            const t = s.match(/(\d{1,2}):(\d{2})(?::\d{2}(?:\.\d+)?)?\s*([AP]M)?/i);
+            let y, mo, d, m;
+            if ((m = s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/))) [, y, mo, d] = m;
+            else if ((m = s.match(/^(\d{1,2})[-/. ](\d{1,2}|[A-Za-z]{3,})[-/. ,]+(\d{4}|\d{2})/))) {
+                [, d, mo, y] = m;
+                if (isNaN(mo)) mo = 'janfebmaraprmayjunjulaugsepoctnovdec'.indexOf(mo.slice(0, 3).toLowerCase()) / 3 + 1;
+                else if (+mo > 12) [d, mo] = [mo, d];
+                if (y.length === 2) y = '20' + y;
+            }
+            if (!t || !y || !(+mo >= 1 && +mo <= 12 && +d >= 1 && +d <= 31)) return null;
+            let hr = +t[1];
+            if (t[3]) hr = hr % 12 + (t[3].toUpperCase() === 'PM' ? 12 : 0);
+            return { dateKey: `${y}-${String(+mo).padStart(2, '0')}-${String(+d).padStart(2, '0')}`, mins: hr * 60 + +t[2] };
+        }
+
+        function processMatrix(matrix, sourceName) {
+            if (!matrix || matrix.length < 2) {
+                els.dataStatus.textContent = 'Invalid or empty file.';
+                return;
+            }
+            const headers = matrix[0].map(h => String(h || '').trim());
+            const contractorIdx = findColIndex(headers, ['contractor', 'contracter', 'vendor']);
+            const techIdx = findColIndex(headers, ['technician', 'user name', 'emp name', 'lineman', 'name']);
+            const userIdIdx = findColIndex(headers, ['user id', 'emp id', 'id']);
+            const ticketIdx = findColIndex(headers, ['ticket', 'complaint', 'ref', 'docket']);
+            const dateIdx = findColIndex(headers, ['close date', 'closed date', 'date', 'created']);
+            const timeIdx = findColIndex(headers, ['close time', 'closed time', 'time', 'timestamp']);
+            const latIdx = findColIndex(headers, ['lat', 'latitude']);
+            const lngIdx = findColIndex(headers, ['lng', 'lon', 'longitude']);
+            const zoneIdx = findColIndex(headers, ['zone']);
+            const circleIdx = findColIndex(headers, ['circle']);
+            const divIdx = findColIndex(headers, ['division', 'div']);
+            const meterFallbackIdx = findColIndex(headers, ['meter no', 'meter number', 'meter_no', 'mtr no', 'meter']);
+            const closeSourceIdx = findColIndex(headers, ['closed by', 'close mode', 'close source', 'closure mode', 'source', 'channel', 'auto close', 'remarks']);
+
+            const parsed = [];
+            let skipped = 0, noBV = 0;
+
+            for (let i = 1; i < matrix.length; i++) {
+                const row = matrix[i];
+                if (!row || row.every(c => !String(c || '').trim())) continue;
+
+                // Contractor comes only from column BP; blank rows are dropped
+                if (!String(row[67] ?? '').toUpperCase().includes('OMMVVNL')) { skipped++; continue; }
+
+                const bv = parseBV(row[BV]);
+                if (!bv) { noBV++; continue; }
+                const dateKey = bv.dateKey;
+                const closeMins = bv.mins;
+                const meterNo = String((row.length > 25 && row[25]) ? row[25] : (meterFallbackIdx !== -1 ? row[meterFallbackIdx] : '')).trim();
+                const closeSourceVal = closeSourceIdx !== -1 ? String(row[closeSourceIdx] || '').toLowerCase() : '';
+                const techValLower = String(row[techIdx] || '').toLowerCase();
+                const isWebClosed = /web|auto[\s_-]*close|system|portal|bulk/.test(closeSourceVal) || /web|auto[\s_-]*close|system/.test(techValLower);
+                parsed.push({
+                    idx: parsed.length,
+                    techName: String(row[techIdx] || 'Unknown Tech').trim(),
+                    userId: String(row[userIdIdx] || '').trim(),
+                    ticketRef: String(row[ticketIdx] || `TKT-${i}`).trim(),
+                    dateKey,
+                    monthKey: dateKey.slice(0, 7),
+                    closeMins,
+                    closeTimeLabel: minsToTimeLabel(closeMins),
+                    lat: parseFloat(row[latIdx]) || 0,
+                    lng: parseFloat(row[lngIdx]) || 0,
+                    zone: String(row[zoneIdx] || 'Default Zone').trim(),
+                    circle: String(row[circleIdx] || 'Default Circle').trim(),
+                    division: String(row[divIdx] || 'Default Div').trim(),
+                    meterNo,
+                    isWebClosed,
+                    get raw() { const o = {}; headers.forEach((k, j) => { const v = String(row[j] ?? "").trim(); if (k && v) o[k] = v; }); return o; }
+                });
+            }
+
+            const areas = {};
+            parsed.forEach(t => {
+                const m = (areas[t.techName] ||= {}), k = JSON.stringify([t.zone, t.circle, t.division]);
+                m[k] = (m[k] || 0) + 1;
+            });
+            const home = {};
+            for (const n in areas) home[n] = JSON.parse(Object.entries(areas[n]).sort((a, b) => b[1] - a[1])[0][0]);
+            parsed.forEach(t => { t.workedIn = t.division; [t.zone, t.circle, t.division] = home[t.techName]; });
+            rawTickets = parsed;
+            const bvNote = ` • Contractor from BP (${headers[67] || 'no header'}) • Close date/time from BV (${headers[BV] || 'no header'})` + (noBV ? `, ${noBV} rows skipped: BV empty or unreadable` : '');
+            els.dataStatus.textContent = `${sourceName} • ${parsed.length} OMMVVNL tickets loaded` + (skipped ? ` (${skipped} blank or non-OMMVVNL skipped)` : '');
+            els.dataStatus.textContent += bvNote;
+            populateCascadingFilters();
+            recalculateAndRender();
+        }
+
+        els.csvInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            els.dataStatus.textContent = `Reading ${file.name} (${(file.size / (1024 * 1024)).toFixed(2)} MB)... Please wait.`;
+            const lowerName = file.name.toLowerCase();
+            setTimeout(() => {
+                if (lowerName.endsWith('.xlsx') || lowerName.endsWith('.xls')) {
+                    const reader = new FileReader();
+                    reader.onload = (evt) => {
+                        const buf = evt.target.result;
+                        const read = (b) => { const wb = XLSX.read(new Uint8Array(b), { type: 'array', dense: true }); const ws = wb.Sheets[wb.SheetNames[0]]; for (const k in ws) { const c = ws[k] && ws[k][73]; if (c && c.t === 'n') c.w = XLSX.SSF.format('yyyy-mm-dd hh:mm:ss', c.v); } return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: false, defval: '' }); };
+                        const local = () => { try { processMatrix(read(buf), file.name); } catch (err) { console.error(err); els.dataStatus.textContent = 'Error reading Excel file.'; } };
+                        els.dataStatus.textContent = `Parsing Excel ${file.name}... large files may take a while`;
+                        try {
+                            const code = `importScripts('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'); const read = ${read}; onmessage = e => postMessage(read(e.data));`;
+                            const w = new Worker(URL.createObjectURL(new Blob([code], { type: 'text/javascript' })));
+                            w.onmessage = e => { w.terminate(); processMatrix(e.data, file.name); };
+                            w.onerror = () => { w.terminate(); local(); };
+                            w.postMessage(buf);
+                        } catch (err) { local(); }
+                    };
+                    reader.readAsArrayBuffer(file);
+                } else {
+                    const all = [];
+                    Papa.parse(file, {
+                        skipEmptyLines: true,
+                        chunkSize: 1024 * 1024,
+                        chunk: (res) => {
+                            for (const r of res.data) all.push(r);
+                            els.dataStatus.textContent = `Reading ${file.name}: ${Math.min(99, Math.round(res.meta.cursor * 100 / file.size))}%`;
+                        },
+                        complete: () => processMatrix(all, file.name),
+                        error: () => { els.dataStatus.textContent = 'Error parsing CSV file.'; }
+                    });
+                }
+            }, 30);
+        });
+
+        els.btnSample.addEventListener('click', () => {
+            const sample = [
+                ['Contractor Name', 'Technician', 'User ID', 'Ticket Ref', 'Close Date', 'Close Time', 'Lat', 'Lng', 'Zone', 'Circle', 'Division', ...Array(14).fill('Info'), 'Meter No (Z)'],
+                ['OMMVVNL', 'Rahul Sharma', 'OM101', 'TK-9001', '2026-12-01', '09:50', '26.8680', '80.9850', 'Lucknow', 'Indira Nagar', 'Div-A', ...Array(14).fill('-'), 'MTR-5501'],
+                ['OMMVVNL', 'Rahul Sharma', 'OM101', 'TK-9002', '2026-12-01', '11:25', '26.8820', '81.0010', 'Lucknow', 'Indira Nagar', 'Div-A', ...Array(14).fill('-'), 'MTR-5502'],
+                ['OMMVVNL', 'Rahul Sharma', 'OM101', 'TK-9003', '2026-12-01', '13:10', '26.8950', '81.0220', 'Lucknow', 'Indira Nagar', 'Div-A', ...Array(14).fill('-'), 'MTR-5501'],
+                ['OMMVVNL', 'Rahul Sharma', 'OM101', 'TK-9004', '2026-12-02', '10:05', '26.8710', '80.9900', 'Lucknow', 'Indira Nagar', 'Div-A', ...Array(14).fill('-'), 'MTR-5501'],
+                ['OMMVVNL', 'Amit Verma', 'OM102', 'TK-9010', '2026-12-01', '10:40', '26.8467', '80.9462', 'Lucknow', 'Gomti Nagar', 'Div-B', ...Array(14).fill('-'), 'MTR-7709'],
+                ['OMMVVNL', 'Amit Verma', 'OM102', 'TK-9011', '2026-12-01', '11:30', '26.8550', '80.9600', 'Lucknow', 'Gomti Nagar', 'Div-B', ...Array(14).fill('-'), 'MTR-7710'],
+                ['OMMVVNL', 'Amit Verma', 'OM102', 'TK-9012', '2026-12-01', '18:20', '26.8620', '80.9750', 'Lucknow', 'Gomti Nagar', 'Div-B', ...Array(14).fill('-'), 'MTR-7709'],
+                ['OMMVVNL', 'Suresh Yadav', 'OM103', 'TK-9020', '2026-12-02', '09:20', '26.4499', '80.3319', 'Kanpur', 'Kanpur Central', 'Div-K1', ...Array(14).fill('-'), 'MTR-8801'],
+                ['OMMVVNL', 'Suresh Yadav', 'OM103', 'TK-9021', '2026-12-02', '10:15', '26.4620', '80.3510', 'Kanpur', 'Kanpur Central', 'Div-K1', ...Array(14).fill('-'), 'MTR-8802'],
+                ['OTHER', 'Ignore Me', 'X99', 'TK-9999', '2026-12-01', '09:00', '26.8', '80.9', 'Lucknow', 'Gomti Nagar', 'Div-B', ...Array(14).fill('-'), 'MTR-0000']
+            ];
+            processMatrix(sample.map((r, i) => { const o = r.slice(); while (o.length < BV) o.push(''); o[BV] = i ? `${r[4]} ${r[5]}` : 'Closed On'; o[67] = r[0]; return o; }), 'Sample OMMVVNL Data');
+        });
+
+        const dropdownConfigs = [
+            { key: 'zone', allLabel: 'All Zones', selectEl: els.zoneFilter, searchEl: els.zoneSearchInput, labelId: 'zoneBtnLabel', menuId: 'zoneDropdownMenu', listId: 'zoneOptionsList', onChange: () => { syncCircleAndDivisionOptions(); recalculateAndRender(); } },
+            { key: 'circle', allLabel: 'All Circles', selectEl: els.circleFilter, searchEl: els.circleSearchInput, labelId: 'circleBtnLabel', menuId: 'circleDropdownMenu', listId: 'circleOptionsList', onChange: () => { syncCircleAndDivisionOptions(); recalculateAndRender(); } },
+            { key: 'division', allLabel: 'All Divisions', selectEl: els.divisionFilter, searchEl: els.divisionSearchInput, labelId: 'divisionBtnLabel', menuId: 'divisionDropdownMenu', listId: 'divisionOptionsList', onChange: () => recalculateAndRender() },
+            { key: 'date', allLabel: 'All Dates', selectEl: els.dateFilter, searchEl: els.dateSearchInput, labelId: 'dateBtnLabel', menuId: 'dateDropdownMenu', listId: 'dateOptionsList', onChange: () => recalculateAndRender() }
+        ];
+
+        function picked(sel) { return new Set([...sel.selectedOptions].map(o => o.value).filter(v => v !== 'ALL')); }
+        function has(set, v) { return !set.size || set.has(v); }
+        function fill(sel, label, values) {
+            const prev = picked(sel);
+            sel.innerHTML = `<option value="ALL">${label}</option>` + values.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
+            [...sel.options].forEach(o => o.selected = prev.has(o.value));
+        }
+
+        function populateCascadingFilters() {
+            const dates = [...new Set(rawTickets.map(t => t.dateKey))].sort().reverse();
+            fill(els.dateFilter, 'All Dates', dates);
+            fill(els.zoneFilter, 'All Zones', [...new Set(rawTickets.map(t => t.zone))].sort());
+
+            const months = [...new Set(rawTickets.map(t => t.monthKey))].sort().reverse();
+            if (months.length) {
+                const prevM = els.attendanceMonthSelect.value;
+                els.attendanceMonthSelect.innerHTML = months.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('');
+                if (months.includes(prevM)) els.attendanceMonthSelect.value = prevM;
+            }
+
+            const suggestions = new Set();
+            rawTickets.forEach(t => {
+                suggestions.add(t.techName);
+                if (t.userId) suggestions.add(t.userId);
+                suggestions.add(t.ticketRef);
+                if (t.meterNo) suggestions.add(t.meterNo);
+            });
+            els.globalSuggestions.innerHTML = [...suggestions].slice(0, 150).map(v => `<option value="${esc(v)}"></option>`).join('');
+
+            syncCircleAndDivisionOptions();
+        }
+
+        function syncCircleAndDivisionOptions() {
+            const z = picked(els.zoneFilter);
+            const zRows = rawTickets.filter(t => has(z, t.zone));
+            fill(els.circleFilter, 'All Circles', [...new Set(zRows.map(t => t.circle))].sort());
+            const c = picked(els.circleFilter);
+            fill(els.divisionFilter, 'All Divisions', [...new Set(zRows.filter(t => has(c, t.circle)).map(t => t.division))].sort());
+            renderAllCustomDropdowns();
+        }
+
+        function renderDropdownList(cfg) {
+            const q = (cfg.searchEl.value || '').trim().toLowerCase();
+            const cur = picked(cfg.selectEl);
+            document.getElementById(cfg.labelId).textContent = !cur.size ? cfg.allLabel : cur.size === 1 ? [...cur][0] : `${cur.size} selected`;
+            const opts = [...cfg.selectEl.options].filter(o => (o.value === 'ALL' ? !q : o.value.toLowerCase().includes(q)));
+            const listEl = document.getElementById(cfg.listId);
+            listEl.innerHTML = opts.length
+                ? opts.map(o => `<button type="button" data-opt-val="${esc(o.value)}" role="checkbox" aria-checked="${o.value === 'ALL' ? !cur.size : cur.has(o.value)}" class="w-full text-left px-2.5 py-1.5 rounded-lg truncate cursor-pointer ${(o.value === 'ALL' ? !cur.size : cur.has(o.value)) ? 'bg-blue-600 text-white font-bold' : 'hover:bg-blue-50 dark:hover:bg-slate-800'}">${esc(o.textContent)}</button>`).join('')
+                : `<div class="px-2.5 py-2 text-slate-400">No match</div>`;
+        }
+
+        function renderAllCustomDropdowns() { dropdownConfigs.forEach(renderDropdownList); }
+        function closeAllDropdownMenus() { dropdownConfigs.forEach(cfg => document.getElementById(cfg.menuId).classList.add('hidden')); }
+
+        dropdownConfigs.forEach(cfg => {
+            const trigger = document.querySelector(`[data-dd-trigger="${cfg.key}"]`);
+            const menu = document.getElementById(cfg.menuId);
+            const listEl = document.getElementById(cfg.listId);
+            trigger.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const isHidden = menu.classList.contains('hidden');
+                closeAllDropdownMenus();
+                if (isHidden) {
+                    menu.classList.remove('hidden');
+                    renderDropdownList(cfg);
+                    setTimeout(() => cfg.searchEl.focus(), 10);
+                }
+            });
+            cfg.searchEl.addEventListener('input', () => renderDropdownList(cfg));
+            listEl.addEventListener('click', (e) => {
+                const btn = e.target.closest('button[data-opt-val]');
+                if (!btn) return;
+                e.stopPropagation();
+                const v = btn.dataset.optVal;
+                if (v === 'ALL') cfg.selectEl.value = 'ALL';
+                else {
+                    const o = [...cfg.selectEl.options].find(x => x.value === v);
+                    cfg.selectEl.options[0].selected = false;
+                    o.selected = !o.selected;
+                }
+                cfg.onChange();
+                renderAllCustomDropdowns();
+            });
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('[data-dd-trigger]') && !e.target.closest('[id$="DropdownMenu"]')) closeAllDropdownMenus();
+        });
+
+        document.querySelectorAll('.chip-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const k = btn.dataset.chip;
+                if (k === 'ALL') activeChips.clear(); else if (!activeChips.delete(k)) activeChips.add(k);
+                document.querySelectorAll('.chip-btn').forEach(b => {
+                    const active = activeChips.size ? activeChips.has(b.dataset.chip) : b.dataset.chip === 'ALL';
+                    b.className = active
+                        ? 'chip-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-blue-600 text-white cursor-pointer'
+                        : 'chip-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 cursor-pointer';
+                });
+                recalculateAndRender();
+            });
+        });
+
+        function recalculateAndRender() {
+            const z = picked(els.zoneFilter), c = picked(els.circleFilter), d = picked(els.divisionFilter), dt = picked(els.dateFilter);
+            const q = (els.globalSearch.value || '').trim().toLowerCase();
+            const shiftStart = parseHHMMToMinutes(els.shiftStartInput.value || '09:30');
+            const earlyCutoff = parseHHMMToMinutes(els.earlyCutoffInput.value || '18:00');
+            const idleThresh = Number(els.idleThreshold.value) || 60;
+
+            const meterBatchMap = {};
+            rawTickets.forEach(t => {
+                if (!t.meterNo) return;
+                const key = `${t.techName}|${t.meterNo}|${t.monthKey}`;
+                if (!meterBatchMap[key]) meterBatchMap[key] = [];
+                meterBatchMap[key].push(t);
+            });
+
+            const filteredTickets = rawTickets.filter(t => {
+                if (els.excludeWebClose && els.excludeWebClose.checked && t.isWebClosed) return false;
+                if (!has(z, t.zone) || !has(c, t.circle) || !has(d, t.division) || !has(dt, t.dateKey)) return false;
+                if (q) {
+                    const hay = `${t.techName} ${t.userId} ${t.ticketRef} ${t.meterNo} ${t.zone} ${t.circle} ${t.division}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
+
+            const groups = {};
+            filteredTickets.forEach(t => {
+                const gk = `${t.techName}|${t.dateKey}`;
+                if (!groups[gk]) groups[gk] = { techName: t.techName, userId: t.userId, zone: t.zone, circle: t.circle, division: t.division, dateKey: t.dateKey, monthKey: t.monthKey, tickets: [] };
+                groups[gk].tickets.push(t);
+            });
+
+            let computed = Object.values(groups).map(g => {
+                const sorted = [...g.tickets].sort((a, b) => a.closeMins - b.closeMins);
+                let totalDistKm = 0;
+                let idleCount = 0;
+                const legs = [];
+                for (let i = 1; i < sorted.length; i++) {
+                    const prev = sorted[i - 1];
+                    const curr = sorted[i];
+                    const dist = haversineKm(prev.lat, prev.lng, curr.lat, curr.lng);
+                    const gapMins = Math.max(0, curr.closeMins - prev.closeMins);
+                    const isIdle = gapMins >= idleThresh;
+                    if (isIdle) idleCount++;
+                    totalDistKm += dist;
+                    legs.push({ fromIdx: i, toIdx: i + 1, from: prev, to: curr, distKm: dist, gapMins, isIdle });
+                }
+                const firstMins = sorted[0]?.closeMins ?? shiftStart;
+                const lateMins = Math.max(0, firstMins - shiftStart);
+                const earlyCount = sorted.filter(t => t.closeMins < earlyCutoff).length;
+
+                const repeatMeters = [];
+                const seenM = new Set();
+                sorted.forEach(t => {
+                    if (!t.meterNo || seenM.has(t.meterNo)) return;
+                    const key = `${t.techName}|${t.meterNo}|${t.monthKey}`;
+                    const batch = meterBatchMap[key] || [];
+                    if (batch.length > 1) {
+                        seenM.add(t.meterNo);
+                        repeatMeters.push({ meterNo: t.meterNo, count: batch.length, key });
+                    }
+                });
+
+                // Ranking only: the same meter closed several times in one day counts once (tickets without a meter count individually)
+                const rankVisits = new Set(sorted.map((t, i) => t.meterNo || `#${i}`)).size;
+                const score = Math.min(100, Math.round(
+                    Math.min(50, rankVisits * 8) +
+                    Math.min(20, totalDistKm * 1.5) +
+                    (lateMins === 0 ? 15 : Math.max(0, 15 - lateMins / 10)) +
+                    (idleCount === 0 ? 15 : Math.max(0, 15 - idleCount * 5))
+                ));
+
+                return {
+                    ...g,
+                    tickets: sorted,
+                    legs,
+                    visits: sorted.length,
+                    rankVisits,
+                    totalDistKm,
+                    firstTimeLabel: sorted[0]?.closeTimeLabel || '-',
+                    lateMins,
+                    earlyCount,
+                    idleCount,
+                    repeatMeters,
+                    score
+                };
+            });
+
+            const tests = { LATE: r => r.lateMins > 0, EARLY: r => r.earlyCount > 0, IDLE: r => r.idleCount > 0, REPEAT: r => r.repeatMeters.length > 0 };
+            if (activeChips.size) computed = computed.filter(r => [...activeChips].some(k => tests[k](r)));
+
+            computed.sort((a, b) => b.score - a.score || b.rankVisits - a.rankVisits || b.visits - a.visits);
+            summaryRows = computed;
+            window.__meterBatchMap = meterBatchMap;
+
+            updateKPIs();
+            renderAlerts();
+            renderSummaryTable();
+            renderCharts();
+            renderAttendance();
+            renderLateLoginDashboard();
+        }
+
+        function updateKPIs() {
+            document.getElementById('kpiTechs').textContent = new Set(summaryRows.map(r => r.techName)).size;
+            document.getElementById('kpiTickets').textContent = summaryRows.reduce((s, r) => s + r.visits, 0);
+            document.getElementById('kpiDist').textContent = `${summaryRows.reduce((s, r) => s + r.totalDistKm, 0).toFixed(1)} km`;
+            document.getElementById('kpiLate').textContent = summaryRows.filter(r => r.lateMins > 0).length;
+            document.getElementById('kpiEarly').textContent = summaryRows.reduce((s, r) => s + r.earlyCount, 0);
+            document.getElementById('kpiRepeat').textContent = summaryRows.reduce((s, r) => s + r.repeatMeters.length, 0);
+        }
+
+        function renderAlerts() {
+            const lates = summaryRows.filter(r => r.lateMins > 0).sort((a, b) => b.lateMins - a.lateMins);
+            document.getElementById('lateAlertPill').textContent = lates.length;
+            els.lateAlertsList.innerHTML = lates.length
+                ? lates.slice(0, 100).map(r => `
+                    <button type="button" onclick="openRouteModalByKey('${esc(r.techName)}','${esc(r.dateKey)}')" class="w-full text-left p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 border border-amber-200 dark:border-amber-900 flex justify-between items-center cursor-pointer">
+                        <div><div class="font-bold">${esc(r.techName)}</div><div class="text-[10px] text-slate-500">${esc(r.dateKey)} • First: ${esc(r.firstTimeLabel)}</div></div>
+                        <span class="font-extrabold text-amber-700 dark:text-amber-400">+${formatMinsToHM(r.lateMins)}</span>
+                    </button>`).join('')
+                : `<p class="text-slate-400">No late login alerts.</p>`;
+
+            const idles = [];
+            summaryRows.forEach(r => r.legs.filter(l => l.isIdle).forEach(l => idles.push({ r, l })));
+            document.getElementById('idleAlertPill').textContent = idles.length;
+            els.idleAlertsList.innerHTML = idles.length
+                ? idles.slice(0, 100).map(({ r, l }) => `
+                    <button type="button" onclick="openRouteModalByKey('${esc(r.techName)}','${esc(r.dateKey)}')" class="w-full text-left p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 border border-rose-200 dark:border-rose-900 flex justify-between items-center cursor-pointer">
+                        <div><div class="font-bold">${esc(r.techName)}</div><div class="text-[10px] text-slate-500">Stop ${l.fromIdx}→${l.toIdx}: ${esc(l.from.closeTimeLabel)} to ${esc(l.to.closeTimeLabel)}</div></div>
+                        <span class="font-extrabold text-rose-700 dark:text-rose-400">${formatMinsToHM(l.gapMins)}</span>
+                    </button>`).join('')
+                : `<p class="text-slate-400">No idle gaps detected.</p>`;
+
+            const reps = [];
+            const seen = new Set();
+            summaryRows.forEach(r => r.repeatMeters.forEach(m => {
+                if (!seen.has(m.key)) { seen.add(m.key); reps.push({ r, m }); }
+            }));
+            document.getElementById('repeatAlertPill').textContent = reps.length;
+            els.repeatAlertsList.innerHTML = reps.length
+                ? reps.slice(0, 100).map(({ r, m }) => `
+                    <button type="button" onclick="openBatchModal('${esc(m.key)}')" class="w-full text-left p-2.5 rounded-xl bg-purple-50 dark:bg-purple-950/40 hover:bg-purple-100 border border-purple-200 dark:border-purple-900 flex justify-between items-center cursor-pointer">
+                        <div><div class="font-bold">${esc(r.techName)} <span class="text-slate-500 font-normal">(${esc(r.userId || '-')})</span></div><div class="text-[10px] text-slate-500">Meter: <strong>${esc(m.meterNo)}</strong> • ${esc(r.monthKey)}</div></div>
+                        <span class="px-2 py-0.5 rounded-full bg-purple-600 text-white font-bold">${m.count}x ↗</span>
+                    </button>`).join('')
+                : `<p class="text-slate-400">No repeat meters found.</p>`;
+        }
+
+        let sumPage = 1, sumPageSize = 10, sumSort = null;
+        const sumVal = { 1: r => r.techName, 3: r => r.dateKey, 4: r => r.visits, 5: r => r.totalDistKm, 6: r => r.lateMins, 7: r => r.earlyCount, 8: r => r.idleCount, 9: r => r.repeatMeters.length, 10: r => r.score };
+        function pageRows() {
+            let a = summaryRows;
+            if (sumSort) { const f = sumVal[sumSort.col]; a = [...a].sort((x, y) => { const p = f(x), q = f(y); return sumSort.dir * (typeof p === 'string' ? p.localeCompare(q) : p - q); }); }
+            sumPage = Math.min(Math.max(1, sumPage), Math.max(1, Math.ceil(a.length / sumPageSize)));
+            return a.slice((sumPage - 1) * sumPageSize, sumPage * sumPageSize);
+        }
+
+        function renderSummaryTable() {
+            if (!summaryRows.length) {
+                els.summaryTbody.innerHTML = `<tr><td colspan="12" class="p-8 text-center text-slate-400">No data loaded. Upload a CSV/XLSX or click <strong>Try Sample Data</strong>.</td></tr>`;
+                return;
+            }
+            const displayRows = pageRows();
+            const overflowNote = '';
+            els.summaryTbody.innerHTML = displayRows.map((r, i) => {
+                const rk = summaryRows.indexOf(r);
+                const medal = rk === 0 ? '🥇' : rk === 1 ? '🥈' : rk === 2 ? '🥉' : `#${rk + 1}`;
+                const repeatHtml = r.repeatMeters.length
+                    ? r.repeatMeters.map(m => `<button type="button" onclick="openBatchModal('${esc(m.key)}')" class="inline-flex items-center gap-1 px-2 py-0.5 m-0.5 rounded-full bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300 font-bold hover:bg-purple-200 cursor-pointer whitespace-nowrap">${esc(m.meterNo)} (${m.count}x) ↗</button>`).join('')
+                    : `<span class="text-slate-400">0</span>`;
+                return `
+                    <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
+                        <td class="p-2.5 font-extrabold">${medal}</td>
+                        <td class="p-2.5">
+                            <button type="button" onclick="openRouteModalByKey('${esc(r.techName)}','${esc(r.dateKey)}')" class="font-bold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer text-left">${esc(r.techName)}</button>
+                            <div class="text-[10px] text-slate-400">${esc(r.userId || '-')}</div>
+                        </td>
+                        <td class="p-2.5 text-[11px] text-slate-500">${esc(r.zone)} / ${esc(r.circle)} / ${esc(r.division)}</td>
+                        <td class="p-2.5 font-medium">${esc(r.dateKey)}</td>
+                        <td class="p-2.5 font-bold">${r.visits}${r.rankVisits !== r.visits ? `<div class="text-[10px] font-semibold text-amber-600" title="Same meter closed more than once in a day counts as 1 for score and rank">${r.rankVisits} counted</div>` : ''}</td>
+                        <td class="p-2.5 font-bold text-emerald-600 dark:text-emerald-400">${r.totalDistKm.toFixed(2)} km</td>
+                        <td class="p-2.5">${esc(r.firstTimeLabel)} ${r.lateMins > 0 ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300 font-bold">+${formatMinsToHM(r.lateMins)}</span>` : `<span class="text-emerald-600 font-semibold">On-Time</span>`}</td>
+                        <td class="p-2.5">${r.earlyCount > 0 ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 font-bold">${r.earlyCount}</span>` : '0'}</td>
+                        <td class="p-2.5">${r.idleCount > 0 ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 font-bold">${r.idleCount}</span>` : '0'}</td>
+                        <td class="p-2.5">${repeatHtml}</td>
+                        <td class="p-2.5">
+                            <div class="flex items-center gap-1.5">
+                                <span class="font-extrabold w-7">${r.score}</span>
+                                <div class="w-14 h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden"><div class="h-full bg-blue-600" style="width:${r.score}%"></div></div>
+                            </div>
+                        </td>
+                        <td class="p-2.5">
+                            <button type="button" onclick="openRouteModalByKey('${esc(r.techName)}','${esc(r.dateKey)}')" class="px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 font-semibold hover:bg-blue-100 cursor-pointer whitespace-nowrap">View Route ↗</button>
+                        </td>
+                    </tr>`;
+            }).join('') + overflowNote;
+        }
+
+        window.openRouteModalByKey = function(techName, dateKey) {
+            const r = summaryRows.find(x => x.techName === techName && x.dateKey === dateKey);
+            if (!r) return;
+            document.getElementById('routeModalTitle').textContent = `${r.techName} — Step-by-Step Route (${r.dateKey})`;
+            document.getElementById('routeModalSubtitle').textContent = `${r.visits} stops • Total Distance: ${r.totalDistKm.toFixed(2)} km • First Login: ${r.firstTimeLabel}`;
+
+            const pts = r.tickets.filter(t => t.lat && t.lng);
+            const fullBtn = document.getElementById('fullRouteMapBtn');
+            if (pts.length >= 2) {
+                const origin = `${pts[0].lat},${pts[0].lng}`;
+                const dest = `${pts[pts.length - 1].lat},${pts[pts.length - 1].lng}`;
+                const wps = pts.slice(1, -1).slice(0, 8).map(p => `${p.lat},${p.lng}`).join('|');
+                fullBtn.href = `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${dest}${wps ? `&waypoints=${encodeURIComponent(wps)}` : ''}&travelmode=driving`;
+                fullBtn.classList.remove('hidden');
+            } else {
+                fullBtn.classList.add('hidden');
+            }
+
+            let html = '';
+            r.tickets.forEach((t, idx) => {
+                const pinUrl = (t.lat && t.lng) ? `https://www.google.com/maps?q=${t.lat},${t.lng}` : '';
+                html += `
+                    <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-blue-600 text-white font-bold text-[10px] mr-1.5">${idx + 1}</span>
+                            <span class="font-bold">${esc(t.ticketRef)}</span>
+                            <span class="ml-2 text-slate-500">Closed: <strong>${esc(t.closeTimeLabel)}</strong></span>
+                            ${t.meterNo ? `<span class="ml-2 px-1.5 py-0.5 rounded bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300 font-semibold">Meter: ${esc(t.meterNo)}</span>` : ''}
+                        </div>
+                        <div class="flex items-center gap-2">
+                            ${pinUrl ? `<a href="${pinUrl}" target="_blank" rel="noopener" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-blue-600 dark:text-blue-400 font-semibold">GPS Pin ↗</a>` : `<span class="text-slate-400">No GPS</span>`}
+                        </div>
+                    </div>`;
+                const leg = r.legs[idx];
+                if (leg) {
+                    const dirUrl = (leg.from.lat && leg.from.lng && leg.to.lat && leg.to.lng)
+                        ? `https://www.google.com/maps/dir/?api=1&origin=${leg.from.lat},${leg.from.lng}&destination=${leg.to.lat},${leg.to.lng}&travelmode=driving`
+                        : '';
+                    html += `
+                        <div class="ml-5 pl-4 border-l-2 ${leg.isIdle ? 'border-rose-500' : 'border-emerald-500'} py-1 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                            <div>
+                                <span class="font-bold ${leg.isIdle ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}">Stop ${leg.fromIdx} → Stop ${leg.toIdx}</span>
+                                <span class="ml-2">Distance: <strong>${leg.distKm.toFixed(2)} km</strong></span>
+                                <span class="ml-2">Time Gap: <strong>${formatMinsToHM(leg.gapMins)}</strong> ${leg.isIdle ? '<span class="px-1.5 py-0.5 rounded bg-rose-100 dark:bg-rose-950 text-rose-700 font-bold">IDLE ALERT</span>' : ''}</span>
+                            </div>
+                            ${dirUrl ? `<a href="${dirUrl}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">Map ${leg.fromIdx}→${leg.toIdx} ↗</a>` : ''}
+                        </div>`;
+                }
+            });
+
+            document.getElementById('routeModalBody').innerHTML = html;
+            document.getElementById('routeModal').classList.remove('hidden');
+        };
+
+        document.getElementById('closeRouteModal').addEventListener('click', () => document.getElementById('routeModal').classList.add('hidden'));
+
+        window.openBatchModal = function(key) {
+            const batch = (window.__meterBatchMap && window.__meterBatchMap[key]) || [];
+            if (!batch.length) return;
+            const [tech, meter, month] = key.split('|');
+            document.getElementById('batchModalTitle').textContent = `Repeat Meter: ${meter} (${batch.length}x)`;
+            document.getElementById('batchModalSubtitle').textContent = `Technician: ${tech} • Month: ${month} • Showing all ${batch.length} closed tickets`;
+            document.getElementById('batchModalBody').innerHTML = batch.map((t, i) => `
+                <div class="p-3 rounded-xl border border-purple-200 dark:border-purple-900 bg-purple-50/40 dark:bg-purple-950/20 space-y-1.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="font-bold text-sm">#${i + 1} • ${esc(t.ticketRef)}</div>
+                        <div class="text-[11px] font-semibold">${esc(t.dateKey)} • ${esc(t.closeTimeLabel)}</div>
+                    </div>
+                    <div class="text-[11px] text-slate-500">${esc(t.zone)} / ${esc(t.circle)} / ${esc(t.division)} ${(t.lat && t.lng) ? `• <a href="https://www.google.com/maps?q=${t.lat},${t.lng}" target="_blank" class="text-blue-600 underline">GPS (${t.lat.toFixed(4)}, ${t.lng.toFixed(4)})</a>` : ''}</div>
+                    <details class="pt-1">
+                        <summary class="cursor-pointer font-semibold text-purple-700 dark:text-purple-300">All CSV Columns</summary>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 mt-2">
+                            ${Object.entries(t.raw).map(([k, v]) => `<div class="p-1.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800"><div class="text-[10px] text-slate-400">${esc(k)}</div><div class="font-medium break-all">${esc(v)}</div></div>`).join('')}
+                        </div>
+                    </details>
+                </div>`).join('');
+            document.getElementById('batchModal').classList.remove('hidden');
+        };
+
+        document.getElementById('closeBatchModal').addEventListener('click', () => document.getElementById('batchModal').classList.add('hidden'));
+
+        function renderCharts() {
+            const isDark = document.documentElement.classList.contains('dark');
+            const textColor = isDark ? '#cbd5e1' : '#334155';
+            const gridColor = isDark ? '#1e293b' : '#e2e8f0';
+
+            const agg = {};
+            summaryRows.forEach(r => {
+                if (!agg[r.techName]) agg[r.techName] = { visits: 0, dist: 0 };
+                agg[r.techName].visits += r.visits;
+                agg[r.techName].dist += r.totalDistKm;
+            });
+            const top = Object.entries(agg).sort((a, b) => b[1].visits - a[1].visits).slice(0, 8);
+
+            if (prodChart) prodChart.destroy();
+            prodChart = new Chart(document.getElementById('productivityChart'), {
+                type: 'bar',
+                data: {
+                    labels: top.map(x => x[0]),
+                    datasets: [
+                        { label: 'Visits', data: top.map(x => x[1].visits), backgroundColor: '#2563eb', borderRadius: 6 },
+                        { label: 'Distance (km)', data: top.map(x => +x[1].dist.toFixed(1)), backgroundColor: '#10b981', borderRadius: 6 }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { labels: { color: textColor } } },
+                    scales: {
+                        x: { ticks: { color: textColor }, grid: { color: gridColor } },
+                        y: { ticks: { color: textColor }, grid: { color: gridColor } }
+                    }
+                }
+            });
+
+            const lateCnt = summaryRows.filter(r => r.lateMins > 0).length;
+            const onTimeCnt = summaryRows.length - lateCnt;
+            const earlyCnt = summaryRows.reduce((s, r) => s + r.earlyCount, 0);
+            const idleCnt = summaryRows.reduce((s, r) => s + r.idleCount, 0);
+
+            if (compChart) compChart.destroy();
+            compChart = new Chart(document.getElementById('complianceChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['On-Time Login', 'Late Login', 'Early <6PM', 'Idle Gaps'],
+                    datasets: [{ data: [onTimeCnt, lateCnt, earlyCnt, idleCnt], backgroundColor: ['#10b981', '#f59e0b', '#f43f5e', '#8b5cf6'] }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: textColor, boxWidth: 12 } } } }
+            });
+        }
+
+        function renderAttendance() {
+            const month = els.attendanceMonthSelect.value || '2026-12';
+            const [y, m] = month.split('-').map(Number);
+            const daysInMonth = new Date(y, m, 0).getDate();
+            const holidays = new Set((els.holidayDatesInput.value || '').split(',').map(s => s.trim()).filter(Boolean));
+            const excludeWeb = Boolean(els.excludeWebClose && els.excludeWebClose.checked);
+
+            const z = picked(els.zoneFilter), c = picked(els.circleFilter), d = picked(els.divisionFilter);
+            const q = (els.globalSearch.value || '').trim().toLowerCase();
+            const base = rawTickets.filter(t => !(excludeWeb && t.isWebClosed) && has(z, t.zone) && has(c, t.circle) && has(d, t.division));
+            const found = q ? new Set(base.filter(t => `${t.techName} ${t.userId} ${t.ticketRef} ${t.meterNo} ${t.zone} ${t.circle} ${t.division}`.toLowerCase().includes(q)).map(t => t.techName)) : null;
+            const scopedAll = found ? base.filter(t => found.has(t.techName)) : base;
+
+            const monthTickets = scopedAll.filter(t => t.monthKey === month);
+            let maxDayInData = 0;
+            rawTickets.filter(t => t.monthKey === month).forEach(t => {
+                const dNum = parseInt(String(t.dateKey).slice(8, 10), 10) || 0;
+                if (dNum > maxDayInData) maxDayInData = dNum;
+            });
+            const cutoffDay = maxDayInData > 0 ? maxDayInData : daysInMonth;
+
+            const dayMeta = [];
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dk = `${month}-${String(day).padStart(2, '0')}`;
+                const dow = new Date(y, m - 1, day).getDay();
+                const isHoliday = dow === 0 || holidays.has(dk);
+                const isAfterData = day > cutoffDay;
+                dayMeta.push({ day, dk, isHoliday, isAfterData });
+            }
+
+            const techPresentMap = {};
+            monthTickets.forEach(t => {
+                if (!techPresentMap[t.techName]) techPresentMap[t.techName] = new Set();
+                techPresentMap[t.techName].add(t.dateKey);
+            });
+
+            els.attendanceThead.innerHTML = `<tr><th class="p-2 sticky left-0 bg-slate-50 dark:bg-slate-950">Technician</th>${dayMeta.map(dm => `<th class="p-1 text-center ${dm.isHoliday ? 'text-rose-500' : (dm.isAfterData ? 'text-slate-300 dark:text-slate-700' : '')}">${dm.day}</th>`).join('')}<th class="p-2 text-center">P</th><th class="p-2 text-center">A</th><th class="p-2 text-center">%</th><th class="p-2 text-center" title="Total months worked in report">Months</th><th class="p-2 text-center" title="Total absent days across all worked months">Total Absent</th></tr>`;
+
+            const allMonths = [...new Set(scopedAll.map(t => t.monthKey))].sort();
+            const monthCutoffMap = {};
+            const monthPresentByTech = {};
+            allMonths.forEach(mk => {
+                const [my, mm] = mk.split('-').map(Number);
+                const mDays = new Date(my, mm, 0).getDate();
+                let maxD = 0;
+                scopedAll.filter(t => t.monthKey === mk).forEach(t => {
+                    const dNum = parseInt(String(t.dateKey).slice(8, 10), 10) || 0;
+                    if (dNum > maxD) maxD = dNum;
+                    if (!monthPresentByTech[t.techName]) monthPresentByTech[t.techName] = {};
+                    if (!monthPresentByTech[t.techName][mk]) monthPresentByTech[t.techName][mk] = new Set();
+                    monthPresentByTech[t.techName][mk].add(t.dateKey);
+                });
+                rawTickets.forEach(t => { if (t.monthKey === mk) maxD = Math.max(maxD, +t.dateKey.slice(8, 10) || 0); });
+                monthCutoffMap[mk] = { y: my, m: mm, daysInMonth: mDays, cutoffDay: maxD > 0 ? maxD : mDays };
+            });
+
+            const techs = Object.keys(techPresentMap).sort();
+            if (!techs.length) {
+                document.getElementById('attBriefAvg').textContent = '0%';
+                document.getElementById('attBriefTechs').textContent = '0';
+                document.getElementById('attBriefPA').textContent = '0 / 0';
+                document.getElementById('attBriefDays').textContent = '0';
+                els.attendanceTbody.innerHTML = `<tr><td colspan="${daysInMonth + 6}" class="p-4 text-center text-slate-400">No attendance data for ${esc(month)}.</td></tr>`;
+                return;
+            }
+
+            let totalP = 0, totalA = 0;
+            els.attendanceTbody.innerHTML = techs.map(tech => {
+                const presentSet = techPresentMap[tech];
+                let pCnt = 0, aCnt = 0;
+                const cells = dayMeta.map(dm => {
+                    if (dm.isAfterData) return `<td class="p-1 text-center text-slate-300 dark:text-slate-700"></td>`;
+                    if (dm.isHoliday) return `<td class="p-1 text-center font-bold text-slate-400 bg-slate-50/70 dark:bg-slate-800/40">H</td>`;
+                    if (presentSet.has(dm.dk)) { pCnt++; const away = monthTickets.filter(t => t.techName === tech && t.dateKey === dm.dk); if (away.every(t => t.workedIn !== t.division)) return `<td class="p-1 text-center font-bold text-blue-600 underline decoration-dotted" title="Worked in ${esc([...new Set(away.map(t => t.workedIn))].join(', '))}">P</td>`; return `<td class="p-1 text-center font-bold text-emerald-600 dark:text-emerald-400">P</td>`; }
+                    aCnt++;
+                    return `<td class="p-1 text-center text-rose-500">A</td>`;
+                }).join('');
+                totalP += pCnt;
+                totalA += aCnt;
+                const pct = (pCnt + aCnt) > 0 ? Math.round((pCnt / (pCnt + aCnt)) * 100) : 0;
+
+                const techMonthMap = monthPresentByTech[tech] || {};
+                const workedMonths = Object.keys(techMonthMap).sort();
+                let allTimeAbsent = 0;
+                allMonths.filter(k => k >= workedMonths[0]).forEach(mk => {
+                    const info = monthCutoffMap[mk];
+                    if (!info) return;
+                    const pSet = techMonthMap[mk] || new Set();
+                    for (let day = 1; day <= info.cutoffDay; day++) {
+                        const dk = `${mk}-${String(day).padStart(2, '0')}`;
+                        const dow = new Date(info.y, info.m - 1, day).getDay();
+                        if (dow === 0 || holidays.has(dk)) continue;
+                        if (!pSet.has(dk)) allTimeAbsent++;
+                    }
+                });
+
+                return `<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40"><td class="p-2 font-bold sticky left-0 bg-white dark:bg-slate-900 whitespace-nowrap"><button type="button" onclick="openTechAttendanceModal('${esc(tech)}')" class="text-blue-600 dark:text-blue-400 hover:underline cursor-pointer text-left font-bold">${esc(tech)} ↗</button></td>${cells}<td class="p-2 text-center font-bold text-emerald-600">${pCnt}</td><td class="p-2 text-center font-bold text-rose-500">${aCnt}</td><td class="p-2 text-center font-extrabold">${pct}%</td><td class="p-2 text-center"><button type="button" onclick="openTechAttendanceModal('${esc(tech)}')" class="px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 font-extrabold hover:underline cursor-pointer">${workedMonths.length}m</button></td><td class="p-2 text-center font-extrabold text-rose-600 dark:text-rose-400">${allTimeAbsent}</td></tr>`;
+            }).join('');
+
+            const avgPct = (totalP + totalA) > 0 ? Math.round((totalP / (totalP + totalA)) * 100) : 0;
+            const evalDays = dayMeta.filter(dm => !dm.isAfterData && !dm.isHoliday).length;
+            document.getElementById('attBriefAvg').textContent = `${avgPct}%`;
+            document.getElementById('attBriefTechs').textContent = String(techs.length);
+            document.getElementById('attBriefPA').textContent = `${totalP} / ${totalA}`;
+            document.getElementById('attBriefDays').textContent = String(evalDays);
+        }
+
+        window.openTechAttendanceModal = function(techName, selectedMonth) {
+            const holidays = new Set((els.holidayDatesInput.value || '').split(',').map(s => s.trim()).filter(Boolean));
+            const excludeWeb = Boolean(els.excludeWebClose && els.excludeWebClose.checked);
+
+            const scopedAll = rawTickets.filter(t => !excludeWeb || !t.isWebClosed);
+            const techTickets = scopedAll.filter(t => t.techName === techName);
+            const firstMonth = techTickets.map(t => t.monthKey).sort()[0];
+            const months = [...new Set(scopedAll.map(t => t.monthKey))].filter(k => k >= firstMonth).sort().reverse();
+            const workedDays = new Set(techTickets.map(t => t.dateKey)).size;
+            const workedMonthCount = new Set(techTickets.map(t => t.monthKey)).size;
+            const currentMonth = selectedMonth || els.attendanceMonthSelect.value || months[0] || '';
+
+            document.getElementById('techAttModalTitle').textContent = `${techName} — Attendance & Multi-Month Breakup`;
+            document.getElementById('techAttModalSubtitle').textContent = `${months.length} month(s) data • Sundays, Diwali & Holi excluded from Absent count`;
+
+            let grandP = 0, grandA = 0, grandEval = 0, grandCalDays = 0, grandHol = 0;
+            const monthRows = months.map(month => {
+                const [y, m] = month.split('-').map(Number);
+                const daysInMonth = new Date(y, m, 0).getDate();
+
+                let maxDayInData = 0;
+                scopedAll.filter(t => t.monthKey === month).forEach(t => {
+                    const dNum = parseInt(String(t.dateKey).slice(8, 10), 10) || 0;
+                    if (dNum > maxDayInData) maxDayInData = dNum;
+                });
+                const evaluatedCutoffDay = maxDayInData > 0 ? maxDayInData : daysInMonth;
+
+                const presentSet = new Set(techTickets.filter(t => t.monthKey === month).map(t => t.dateKey));
+                let pCnt = 0, aCnt = 0, holCnt = 0;
+                const absentDates = [];
+                for (let day = 1; day <= evaluatedCutoffDay; day++) {
+                    const dk = `${month}-${String(day).padStart(2, '0')}`;
+                    const dow = new Date(y, m - 1, day).getDay();
+                    if (dow === 0 || holidays.has(dk)) { holCnt++; continue; }
+                    if (presentSet.has(dk)) pCnt++;
+                    else { aCnt++; absentDates.push(dk); }
+                }
+                const evalDays = pCnt + aCnt;
+                grandCalDays += evaluatedCutoffDay;
+                grandHol += holCnt;
+                grandP += pCnt;
+                grandA += aCnt;
+                grandEval += evalDays;
+                const pct = evalDays > 0 ? Math.round((pCnt / evalDays) * 100) : 0;
+                return { month, evaluatedCutoffDay, holCnt, pCnt, aCnt, evalDays, pct, absentDates };
+            });
+
+            const grandPct = grandEval > 0 ? Math.round((grandP / grandEval) * 100) : 0;
+            const curRow = monthRows.find(mr => mr.month === currentMonth) || monthRows[0];
+
+            document.getElementById('techAttModalBody').innerHTML = `
+                <div class="p-3 rounded-xl bg-blue-600 text-white text-sm font-bold">Days worked: ${workedDays} | Months worked: ${workedMonthCount} | Days absent: ${grandA}</div>
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2">
+                    <div class="text-[11px] font-bold uppercase text-slate-500">All-Time Summary (${months.length} Month${months.length === 1 ? '' : 's'} • ${grandCalDays} Data Days)</div>
+                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                        <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800"><div class="text-[10px] font-semibold uppercase text-slate-500">Total Data Days</div><div class="text-lg font-extrabold">${grandCalDays}</div></div>
+                        <div class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"><div class="text-[10px] font-semibold uppercase text-slate-500">Sun / Holidays</div><div class="text-lg font-extrabold">${grandHol}</div></div>
+                        <div class="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900"><div class="text-[10px] font-semibold uppercase text-emerald-700 dark:text-emerald-400">Total Present</div><div class="text-lg font-extrabold text-emerald-700 dark:text-emerald-300">${grandP}</div></div>
+                        <div class="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900"><div class="text-[10px] font-semibold uppercase text-rose-700 dark:text-rose-400">Total Absent</div><div class="text-lg font-extrabold text-rose-700 dark:text-rose-300">${grandA}</div></div>
+                        <div class="p-2.5 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900"><div class="text-[10px] font-semibold uppercase text-blue-700 dark:text-blue-400">Overall %</div><div class="text-lg font-extrabold text-blue-700 dark:text-blue-300">${grandPct}%</div></div>
+                    </div>
+                </div>
+                ${curRow ? `
+                <div class="p-3 rounded-xl bg-blue-50/60 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-900 space-y-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="text-xs font-extrabold text-blue-800 dark:text-blue-300">Selected Month: ${esc(curRow.month)} (${curRow.evalDays} working days)</div>
+                        <span class="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-bold">${curRow.pct}% Attendance</span>
+                    </div>
+                    <div class="text-[11px] text-slate-600 dark:text-slate-300">Present: <strong class="text-emerald-600 dark:text-emerald-400">${curRow.pCnt}</strong> • Absent: <strong class="text-rose-500">${curRow.aCnt}</strong> • Sun/Holidays: <strong>${curRow.holCnt}</strong></div>
+                    <div class="flex flex-wrap gap-1.5 pt-1">
+                        ${curRow.absentDates.length
+                            ? curRow.absentDates.map(dk => `<span class="px-2 py-0.5 rounded-lg bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 font-semibold text-[10px]">${esc(dk)}</span>`).join('')
+                            : `<span class="text-emerald-600 dark:text-emerald-400 font-semibold text-[11px]">No absent days in this month!</span>`}
+                    </div>
+                    <div class="text-[11px]"><strong class="text-blue-600">Present, worked in another division:</strong> ${[...new Set(techTickets.filter(t => t.monthKey === curRow.month).map(t => t.dateKey))].sort().map(k => { const a = techTickets.filter(t => t.dateKey === k); return a.every(t => t.workedIn !== t.division) ? `${k} (${esc([...new Set(a.map(t => t.workedIn))].join(', '))})` : ''; }).filter(Boolean).join(', ') || 'None'}</div>
+                    <div class="text-[11px]"><strong class="text-emerald-600">Present dates:</strong> ${techTickets.filter(t => t.monthKey === curRow.month).map(t => t.dateKey).filter((v, j, a) => a.indexOf(v) === j).sort().join(', ') || 'None'}</div>
+                </div>` : ''}
+                <div class="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-xl">
+                    <table class="w-full text-xs text-left border-collapse">
+                        <thead class="bg-slate-50 dark:bg-slate-950 text-slate-500 uppercase text-[10px]">
+                            <tr>
+                                <th class="p-2.5">Month (Click to view Absent Dates)</th>
+                                <th class="p-2.5 text-center">Data Days</th>
+                                <th class="p-2.5 text-center">Sun/Hol</th>
+                                <th class="p-2.5 text-center">Working</th>
+                                <th class="p-2.5 text-center">Present</th>
+                                <th class="p-2.5 text-center">Absent</th>
+                                <th class="p-2.5 text-center">%</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                            ${monthRows.length ? monthRows.map(mr => `
+                                <tr onclick="openTechAttendanceModal('${esc(techName)}','${esc(mr.month)}')" class="cursor-pointer transition ${mr.month === currentMonth ? 'bg-blue-50 dark:bg-blue-950/40 font-semibold' : 'hover:bg-slate-50 dark:hover:bg-slate-800/40'}">
+                                    <td class="p-2.5 font-bold text-blue-600 dark:text-blue-400">${esc(mr.month)} ↗</td>
+                                    <td class="p-2.5 text-center">${mr.evaluatedCutoffDay}</td>
+                                    <td class="p-2.5 text-center text-slate-500">${mr.holCnt}</td>
+                                    <td class="p-2.5 text-center">${mr.evalDays}</td>
+                                    <td class="p-2.5 text-center font-bold text-emerald-600 dark:text-emerald-400">${mr.pCnt}</td>
+                                    <td class="p-2.5 text-center font-bold text-rose-500">${mr.aCnt}</td>
+                                    <td class="p-2.5 text-center font-extrabold">${mr.pct}%</td>
+                                </tr>`).join('') : `<tr><td colspan="7" class="p-4 text-center text-slate-400">No attendance records found.</td></tr>`}
+                        </tbody>
+                    </table>
+                </div>`;
+            window.__att = { techName, rows: monthRows, workedDays, workedMonthCount, grandP, grandA, grandPct,
+                present: k => [...new Set(techTickets.filter(t => t.monthKey === k).map(t => t.dateKey))].sort() };
+            document.getElementById('techAttModal').classList.remove('hidden');
+            document.getElementById('techAttModalBody').scrollTop = 0;
+        };
+
+        document.getElementById('closeTechAttModal').addEventListener('click', () => document.getElementById('techAttModal').classList.add('hidden'));
+
+        function renderLateLoginDashboard() {
+            const tbody = document.getElementById('lateDashTbody');
+            if (!tbody) return;
+            const lates = summaryRows.filter(r => r.lateMins > 0).sort((a, b) => b.lateMins - a.lateMins);
+            const badge = document.getElementById('lateDashCountBadge');
+            if (badge) badge.textContent = `${lates.length} Late ${lates.length === 1 ? 'Entry' : 'Entries'}`;
+
+            const maxLate = lates.length ? lates[0].lateMins : 0;
+            const avgLate = lates.length ? lates.reduce((s, r) => s + r.lateMins, 0) / lates.length : 0;
+            const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+            setTxt('lateBriefCount', String(lates.length));
+            setTxt('lateBriefMax', formatMinsToHM(maxLate));
+            setTxt('lateBriefAvg', formatMinsToHM(avgLate));
+            setTxt('lateBriefCutoff', els.shiftStartInput ? (els.shiftStartInput.value || '09:30') : '09:30');
+
+            if (!lates.length) {
+                tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-slate-400">No late logins found for the selected filters.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = lates.slice(0, 300).map(r => `
+                <tr class="hover:bg-amber-50/40 dark:hover:bg-amber-950/20 transition">
+                    <td class="p-2.5">
+                        <button type="button" onclick="openRouteModalByKey('${esc(r.techName)}','${esc(r.dateKey)}')" class="font-bold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer text-left">${esc(r.techName)}</button>
+                        <div class="text-[10px] text-slate-400">${esc(r.userId || '-')}</div>
+                    </td>
+                    <td class="p-2.5 text-[11px] text-slate-500">${esc(r.zone)} / ${esc(r.circle)} / ${esc(r.division)}</td>
+                    <td class="p-2.5 font-medium">${esc(r.dateKey)}</td>
+                    <td class="p-2.5 font-semibold">${esc(r.firstTimeLabel)}</td>
+                    <td class="p-2.5"><span class="px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300 font-bold">+${formatMinsToHM(r.lateMins)}</span></td>
+                    <td class="p-2.5 font-bold">${r.visits}</td>
+                    <td class="p-2.5"><button type="button" onclick="openRouteModalByKey('${esc(r.techName)}','${esc(r.dateKey)}')" class="px-2.5 py-1 rounded-lg bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 font-semibold hover:bg-amber-200 cursor-pointer whitespace-nowrap">View Route ↗</button></td>
+                </tr>`).join('');
+        }
+
+        function switchViewTab(tab) {
+            const lateSec = document.getElementById('lateLoginDashboardSection');
+            const attSec = document.getElementById('attendanceSection');
+            document.querySelectorAll('.view-tab-btn').forEach(btn => {
+                const isActive = btn.dataset.viewTab === tab;
+                btn.className = isActive
+                    ? 'view-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white cursor-pointer transition'
+                    : 'view-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition';
+            });
+            if (tab === 'ALL') {
+                if (lateSec) lateSec.classList.add('hidden');
+                if (attSec) attSec.classList.remove('hidden');
+            } else if (tab === 'LATE') {
+                if (lateSec) {
+                    lateSec.classList.remove('hidden');
+                    renderLateLoginDashboard();
+                    lateSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+                if (attSec) attSec.classList.add('hidden');
+            } else if (tab === 'ATTENDANCE') {
+                if (lateSec) lateSec.classList.add('hidden');
+                if (attSec) {
+                    attSec.classList.remove('hidden');
+                    renderAttendance();
+                    attSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            }
+        }
+        document.querySelectorAll('.view-tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => switchViewTab(btn.dataset.viewTab));
+        });
+
+        function downloadCsv(filename, rows) {
+            const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        els.btnExportSummary.addEventListener('click', () => {
+            const rows = [['Rank', 'Technician', 'User ID', 'Zone', 'Circle', 'Division', 'Date', 'Visits', 'Total Dist (km)', 'First Login', 'Late Mins', 'Early <6PM', 'Idle Gaps', 'Repeat Meters', 'Score']];
+            summaryRows.forEach((r, i) => {
+                rows.push([i + 1, r.techName, r.userId, r.zone, r.circle, r.division, r.dateKey, r.visits, r.totalDistKm.toFixed(2), r.firstTimeLabel, r.lateMins, r.earlyCount, r.idleCount, r.repeatMeters.map(m => `${m.meterNo}(${m.count}x)`).join('; '), r.score]);
+            });
+            downloadCsv('ommvvnl_summary.csv', rows);
+        });
+
+        els.btnExportAttendance.addEventListener('click', () => {
+            const headerCells = [...els.attendanceThead.querySelectorAll('th')].map(th => th.textContent.trim());
+            const bodyRows = [...els.attendanceTbody.querySelectorAll('tr')].map(tr => [...tr.querySelectorAll('td')].map(td => td.textContent.trim()));
+            downloadCsv(`ommvvnl_attendance_${els.attendanceMonthSelect.value || 'month'}.csv`, [headerCells, ...bodyRows]);
+        });
+
+        document.getElementById('btnClearFilters').addEventListener('click', () => {
+            els.zoneFilter.value = 'ALL';
+            els.circleFilter.value = 'ALL';
+            els.divisionFilter.value = 'ALL';
+            els.dateFilter.value = 'ALL';
+            els.zoneSearchInput.value = '';
+            els.circleSearchInput.value = '';
+            els.divisionSearchInput.value = '';
+            els.dateSearchInput.value = '';
+            els.globalSearch.value = '';
+            activeChips.clear();
+            document.querySelectorAll('.chip-btn').forEach(b => {
+                const active = b.dataset.chip === 'ALL';
+                b.className = active
+                    ? 'chip-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-blue-600 text-white cursor-pointer'
+                    : 'chip-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 cursor-pointer';
+            });
+            syncCircleAndDivisionOptions();
+            recalculateAndRender();
+        });
+
+        let debounce;
+        const later = () => { clearTimeout(debounce); debounce = setTimeout(recalculateAndRender, 300); };
+        [els.globalSearch, els.shiftStartInput, els.earlyCutoffInput, els.idleThreshold].forEach(el => el.addEventListener('input', later));
+        els.excludeWebClose.addEventListener('change', recalculateAndRender);
+        [els.attendanceMonthSelect, els.holidayDatesInput].forEach(el => {
+            el.addEventListener('input', renderAttendance);
+            el.addEventListener('change', renderAttendance);
+        });
+    </script>
+<style>
+[data-kpi]{cursor:pointer;transition:transform .15s,box-shadow .15s}
+[data-kpi]:hover{transform:translateY(-3px);box-shadow:0 10px 24px -12px #2563eb99}
+th[data-sort]{cursor:pointer;user-select:none;white-space:nowrap}
+th[data-sort]:hover{color:#2563eb}
+button:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const card = 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm';
+  const box = document.createElement('section');
+  box.className = 'grid grid-cols-1 lg:grid-cols-3 gap-4';
+  box.innerHTML = `
+   <div class="${card}"><div class="flex justify-between items-center mb-2"><h2 class="text-sm font-bold">Key highlights</h2>
+     <button id="xCopy" type="button" class="no-print px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-semibold">Copy WhatsApp report</button></div>
+     <div id="xInsights" class="space-y-2 text-xs"></div></div>
+   <div class="${card}"><div class="flex justify-between items-center mb-2"><h2 class="text-sm font-bold">Area leaderboard</h2>
+     <select id="xLevel" class="text-xs rounded-lg bg-slate-100 dark:bg-slate-800 px-2 py-1"><option value="zone">Zone</option><option value="circle">Circle</option><option value="division" selected>Division</option></select></div>
+     <div id="xBoard" class="space-y-1.5 text-xs max-h-48 overflow-y-auto"></div></div>
+   <div class="${card}"><h2 class="text-sm font-bold mb-2">Tickets closed by hour</h2>
+     <div id="xHours" class="flex items-end gap-1 h-40"></div></div>`;
+  $('kpiTechs').closest('section').after(box);
+
+  const sum = (a, f) => a.reduce((s, x) => s + f(x), 0);
+  const empty = '<p class="text-slate-400">Upload data or try the sample data.</p>';
+  function stats() {
+    const rows = summaryRows;
+    if (!rows.length) return null;
+    const late = rows.filter(r => r.lateMins > 0);
+    return {
+      rows, late, best: rows[0],
+      worst: [...late].sort((a, b) => b.lateMins - a.lateMins)[0],
+      visits: sum(rows, r => r.visits),
+      avg: Math.round(sum(rows, r => r.score) / rows.length),
+      onTime: Math.round((rows.length - late.length) * 100 / rows.length)
+    };
+  }
+  function draw() {
+    const s = stats();
+    if (!s) { ['xInsights','xBoard','xHours'].forEach(i => $(i).innerHTML = empty); return; }
+    const line = (k, v) => `<div class="flex justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-1.5"><span class="text-slate-500">${k}</span><strong class="text-right">${v}</strong></div>`;
+    $('xInsights').innerHTML =
+      line('Top performer', `${esc(s.best.techName)} (score ${s.best.score})`) +
+      line('Latest login', s.worst ? `${esc(s.worst.techName)} (+${formatMinsToHM(s.worst.lateMins)})` : 'None') +
+      line('On-time login', s.onTime + '%') +
+      line('Average score', s.avg + ' / 100') +
+      line('Visits per tech-day', (s.visits / s.rows.length).toFixed(1));
+
+    const level = $('xLevel').value, g = {};
+    s.rows.forEach(r => { const k = r[level] || '-'; (g[k] ||= []).push(r); });
+    const list = Object.entries(g).map(([k, a]) => ({ k, v: sum(a, r => r.visits), sc: Math.round(sum(a, r => r.score) / a.length) })).sort((a, b) => b.sc - a.sc);
+    $('xBoard').innerHTML = list.map(x => `<button type="button" data-area="${esc(x.k)}" class="w-full text-left" title="Filter by this area">
+      <div class="flex justify-between"><strong>${esc(x.k)}</strong><span class="text-slate-500">${x.v} visits, score ${x.sc}</span></div>
+      <div class="h-1.5 rounded bg-slate-200 dark:bg-slate-800"><div class="h-full rounded ${x.sc >= 70 ? 'bg-emerald-500' : x.sc >= 45 ? 'bg-amber-500' : 'bg-rose-500'}" style="width:${x.sc}%"></div></div></button>`).join('');
+
+    const hrs = {};
+    s.rows.forEach(r => r.tickets.forEach(t => { const h = Math.floor(t.closeMins / 60); if (h >= 0 && h < 24) hrs[h] = (hrs[h] || 0) + 1; }));
+    const keys = Object.keys(hrs).map(Number), max = Math.max(...Object.values(hrs));
+    let bars = '';
+    for (let h = Math.min(...keys); keys.length && h <= Math.max(...keys); h++) {
+      const n = hrs[h] || 0;
+      bars += `<div class="flex-1 h-full flex flex-col justify-end items-center text-[9px]" title="${h}:00 - ${n} tickets"><span>${n || ''}</span><div class="w-full rounded-t bg-blue-600" style="height:${n / max * 80}%"></div><span class="text-slate-500">${h}</span></div>`;
+    }
+    $('xHours').innerHTML = bars || empty;
+  }
+
+  const toast = msg => {
+    const t = document.createElement('div');
+    t.setAttribute('role', 'status');
+    t.className = 'fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs shadow-xl';
+    t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2200);
+  };
+  $('xLevel').addEventListener('change', draw);
+  $('xBoard').addEventListener('click', e => {
+    const b = e.target.closest('[data-area]'); if (!b || b.dataset.area === '-') return;
+    els.globalSearch.value = b.dataset.area; recalculateAndRender();
+    toast('Filter applied: ' + b.dataset.area + ' (use Clear to remove)');
+  });
+  $('xCopy').addEventListener('click', () => {
+    const s = stats(); if (!s) return toast('Load data first');
+    const dates = [...new Set(s.rows.map(r => r.dateKey))].sort();
+    const text = [`*OMMVVNL Technician Report*`, `Date: ${dates[0]}${dates.length > 1 ? ' to ' + dates[dates.length - 1] : ''}`,
+      `Technicians: ${new Set(s.rows.map(r => r.techName)).size}`, `Tickets: ${s.visits}`, `On-time login: ${s.onTime}%`,
+      `Late entries: ${s.late.length}`, '', '*Top 3*', ...s.rows.slice(0, 3).map((r, i) => `${i + 1}. ${r.techName} - ${r.visits} visits, score ${r.score} (${r.dateKey})`)].join('\n');
+    navigator.clipboard.writeText(text).then(() => toast('Report copied'), () => toast('Copy failed. Check browser permission'));
+  });
+
+  // KPI cards: click to filter
+  [['kpiTechs','ALL'],['kpiLate','LATE'],['kpiEarly','EARLY'],['kpiRepeat','REPEAT']].forEach(([id, chip]) => {
+    const c = $(id).parentElement, go = () => document.querySelector(`[data-chip="${chip}"]`).click();
+    c.dataset.kpi = chip; c.tabIndex = 0; c.title = 'Click to filter';
+    c.addEventListener('click', go);
+    c.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+  });
+
+  // Sortable columns + pagination for the summary table
+  const tbody = $('summaryTbody'), ths = [...tbody.parentElement.querySelectorAll('thead th')];
+  const pager = document.createElement('div');
+  pager.className = 'no-print flex flex-wrap items-center justify-between gap-2 mt-3 text-xs';
+  tbody.closest('table').parentElement.after(pager);
+  function drawPager() {
+    ths.forEach((th, i) => { if (sumVal[i]) th.textContent = th.textContent.replace(/ [▲▼↕]$/, '') + (sumSort && sumSort.col === i ? (sumSort.dir > 0 ? ' ▲' : ' ▼') : ' ↕'); });
+    const n = summaryRows.length, pages = Math.max(1, Math.ceil(n / sumPageSize));
+    if (!n) { pager.innerHTML = ''; return; }
+    const nums = [...new Set([1, sumPage - 1, sumPage, sumPage + 1, pages].filter(p => p >= 1 && p <= pages))].sort((a, b) => a - b);
+    const btn = (label, p, on, off) => `<button type="button" data-pg="${p}" ${off ? 'disabled' : ''} class="min-w-[32px] px-2.5 py-1.5 rounded-lg font-semibold ${on ? 'bg-blue-600 text-white' : 'bg-slate-100 dark:bg-slate-800'} ${off ? 'opacity-40' : 'hover:bg-blue-100 dark:hover:bg-blue-950'}">${label}</button>`;
+    let html = btn('Prev', sumPage - 1, false, sumPage === 1), last = 0;
+    nums.forEach(p => { if (p - last > 1) html += '<span class="px-1 text-slate-400">…</span>'; html += btn(p, p, p === sumPage, false); last = p; });
+    html += btn('Next', sumPage + 1, false, sumPage === pages);
+    const from = (sumPage - 1) * sumPageSize + 1;
+    pager.innerHTML = `<label class="flex items-center gap-2">Rows per page <select id="pgSize" class="rounded-lg bg-slate-100 dark:bg-slate-800 px-2 py-1 font-semibold">${[10, 25, 50, 100, 200].map(s => `<option ${s === sumPageSize ? 'selected' : ''}>${s}</option>`).join('')}</select></label>
+      <span class="text-slate-500">Showing ${from}-${Math.min(n, sumPage * sumPageSize)} of ${n}</span><div class="flex items-center gap-1">${html}</div>`;
+  }
+  pager.addEventListener('click', e => { const b = e.target.closest('[data-pg]'); if (b && !b.disabled) { sumPage = +b.dataset.pg; renderSummaryTable(); } });
+  pager.addEventListener('change', e => { if (e.target.id === 'pgSize') { sumPageSize = +e.target.value; sumPage = 1; renderSummaryTable(); } });
+  ths.forEach((th, i) => { if (!sumVal[i]) return; th.dataset.sort = i; th.addEventListener('click', () => { sumSort = { col: i, dir: sumSort && sumSort.col === i ? -sumSort.dir : -1 }; sumPage = 1; renderSummaryTable(); }); });
+  const baseTable = renderSummaryTable;
+  renderSummaryTable = function () { baseTable(); drawPager(); };
+  const baseKpi = updateKPIs;
+  updateKPIs = function () { sumPage = 1; baseKpi(); draw(); };
+
+  // Remember theme
+  try { const t = localStorage.getItem('omTheme'); if (t) applyTheme(t === 'dark'); } catch (e) {}
+  els.themeToggle.addEventListener('click', () => { try { localStorage.setItem('omTheme', document.documentElement.classList.contains('dark') ? 'dark' : 'light'); } catch (e) {} });
+
+  // Shortcuts and back-to-top
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') ['routeModal','batchModal','techAttModal'].forEach(i => $(i)?.classList.add('hidden'));
+    if (e.key === '/' && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); els.globalSearch.focus(); }
+  });
+  const up = document.createElement('button');
+  up.type = 'button'; up.textContent = '↑'; up.setAttribute('aria-label', 'Back to top');
+  up.className = 'no-print hidden fixed bottom-4 right-4 z-20 w-10 h-10 rounded-full bg-blue-600 text-white shadow-lg';
+  up.onclick = () => scrollTo({ top: 0, behavior: 'smooth' });
+  document.body.appendChild(up);
+  addEventListener('scroll', () => up.classList.toggle('hidden', scrollY < 500), { passive: true });
+
+  const pick = document.createElement('section');
+  pick.className = card + ' no-print flex flex-wrap items-center gap-2 text-xs';
+  pick.innerHTML = '<strong>Technician attendance history</strong><input id="xTech" list="xTechs" placeholder="Type or select a name" class="flex-1 min-w-[180px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800"><datalist id="xTechs"></datalist><button id="xShow" type="button" class="px-3 py-2 rounded-xl bg-blue-600 text-white font-semibold">View</button>';
+  box.before(pick);
+  const names = () => [...new Set(rawTickets.map(t => t.techName))];
+  $('xTech').addEventListener('focus', () => $('xTechs').innerHTML = names().sort().map(n => `<option value="${esc(n)}"></option>`).join(''));
+  const show = () => { const q = $('xTech').value.trim().toLowerCase(), all = names(); const n = all.find(x => x.toLowerCase() === q) || (q && all.find(x => x.toLowerCase().includes(q))); n ? openTechAttendanceModal(n) : toast('Technician not found'); };
+  $('xShow').addEventListener('click', show);
+  $('xTech').addEventListener('keydown', e => { if (e.key === 'Enter') show(); });
+
+  draw();
+})();
+</script>
+<style>
+@media print {
+  @page { margin: 10mm; }
+  body.print-att > *:not(#techAttModal) { display: none !important; }
+  body.print-att #techAttModal { position: static !important; display: block !important; background: #fff !important; padding: 0 !important; }
+  body.print-att #techAttModal * { max-height: none !important; overflow: visible !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body.print-att #techAttModal > div { max-width: none !important; box-shadow: none !important; border: 0 !important; display: block !important; }
+  body.print-att .att-actions, body.print-att #closeTechAttModal { display: none !important; }
+}
+</style>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  $('attCsv').addEventListener('click', () => {
+    const a = window.__att; if (!a) return;
+    const rows = [['Technician', a.techName], ['Days worked', a.workedDays], ['Months worked', a.workedMonthCount], ['Total present', a.grandP], ['Total absent', a.grandA], ['Overall %', a.grandPct], [],
+      ['Month', 'Data days', 'Sun/Holidays', 'Working days', 'Present', 'Absent', '%', 'Present dates', 'Absent dates'],
+      ...a.rows.map(r => [r.month, r.evaluatedCutoffDay, r.holCnt, r.evalDays, r.pCnt, r.aCnt, r.pct, a.present(r.month).join('; '), r.absentDates.join('; ')])];
+    downloadCsv(`attendance_${a.techName.replace(/[^\w-]+/g, '_')}.csv`, rows);
+  });
+  let wasDark = false, extra = null;
+  const done = () => {
+    if (!document.body.classList.contains('print-att')) return;
+    document.body.classList.remove('print-att'); extra?.remove();
+    if (wasDark) document.documentElement.classList.add('dark');
+  };
+  $('attPrint').addEventListener('click', () => {
+    const a = window.__att; if (!a) return;
+    extra = document.createElement('div');
+    extra.innerHTML = '<h4 class="font-bold text-sm mb-1">Month-wise dates</h4>' + a.rows.map(r => `<p class="mb-2"><strong>${esc(r.month)}</strong><br>Present: ${a.present(r.month).join(', ') || 'None'}<br>Absent: ${r.absentDates.join(', ') || 'None'}</p>`).join('');
+    $('techAttModalBody').appendChild(extra);
+    wasDark = document.documentElement.classList.contains('dark');
+    document.documentElement.classList.remove('dark');
+    document.body.classList.add('print-att');
+    window.print();
+  });
+  addEventListener('afterprint', done);
+})();
+</script>
+<style>
+header > div { flex-wrap: nowrap !important; }
+header > div > div:first-child { flex: 1 1 0; min-width: 0; }
+header > div > div:first-child > div:last-child { min-width: 0; }
+header h1, #dataStatus { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+header > div > div:last-child { flex: 0 0 auto; flex-wrap: nowrap !important; white-space: nowrap; }
+@media (max-width: 760px) {
+  header > div { overflow-x: auto; }
+  header > div > div:first-child { flex: 0 0 auto; }
+  #dataStatus { max-width: 180px; }
+}
+</style>
+<script>
+(() => {
+  const s = document.getElementById('dataStatus');
+  const tip = () => { s.title = s.textContent; };
+  new MutationObserver(tip).observe(s, { childList: true, characterData: true, subtree: true });
+  tip();
+})();
+</script>
+<style>
+button[data-opt-val]::before { content: ""; display: inline-block; width: 14px; height: 14px; margin-right: 8px; vertical-align: -2px; border: 1.5px solid #94a3b8; border-radius: 4px; background: #fff; text-align: center; font: 800 11px/11px system-ui, sans-serif; color: #2563eb; }
+button[data-opt-val][aria-checked="true"]::before { content: "✓"; border-color: #2563eb; }
+</style>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const card = 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm';
+  const attBtn = document.querySelector('[data-view-tab="ATTENDANCE"]');
+  const tabBtn = document.createElement('button');
+  tabBtn.type = 'button'; tabBtn.dataset.viewTab = 'PROFILE'; tabBtn.textContent = 'Technician Profile';
+  tabBtn.className = attBtn.className.replace(/bg-blue-600 text-white/, 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800');
+  attBtn.after(tabBtn);
+  tabBtn.addEventListener('click', () => switchViewTab('PROFILE'));
+
+  const sec = document.createElement('section');
+  sec.id = 'profileSection'; sec.className = 'hidden space-y-4';
+  sec.innerHTML = `
+    <div class="${card} flex flex-wrap items-center gap-2 text-xs">
+      <strong class="text-sm">Technician Profile</strong>
+      <input id="pfName" list="pfNames" placeholder="Type or select a technician" class="flex-1 min-w-[200px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+      <datalist id="pfNames"></datalist>
+      <button id="pfPrev" type="button" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold">← Prev</button><button id="pfNext" type="button" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold">Next →</button>
+      <button id="pfAtt" type="button" class="px-3 py-2 rounded-xl bg-blue-600 text-white font-semibold">Attendance history</button>
+      <div id="pfTop" class="w-full flex flex-wrap gap-1.5"></div>
+    </div>
+    <div id="pfBody" class="space-y-4"></div>`;
+  $('attendanceSection').after(sec);
+
+  let tech = '', day = '', rows = [];
+  const color = s => s >= 70 ? '#10b981' : s >= 45 ? '#f59e0b' : '#f43f5e';
+  const tile = (k, v, c = '') => `<div class="rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3"><div class="text-[10px] uppercase font-bold text-slate-500">${k}</div><div class="text-lg font-extrabold ${c}">${v}</div></div>`;
+  const sum = (a, f) => a.reduce((s, x) => s + f(x), 0);
+
+  let pfMode = 'top';
+  const ranked = () => {
+    const m = {};
+    summaryRows.forEach(r => { const o = (m[r.techName] ||= { n: r.techName, s: 0, d: 0, v: 0 }); o.s += r.score; o.d++; o.v += r.visits; });
+    return Object.values(m).map(o => ({ ...o, avg: Math.round(o.s / o.d) })).sort((a, b) => b.avg - a.avg || b.v - a.v);
+  };
+  function render() {
+    const body = $('pfBody');
+    if (!summaryRows.length) { body.innerHTML = `<div class="${card} text-xs text-slate-400">Upload data or try the sample data.</div>`; return; }
+    $('pfNames').innerHTML = [...new Set(summaryRows.map(r => r.techName))].sort().map(n => `<option value="${esc(n)}"></option>`).join('');
+    const rk = ranked(), list = pfMode === 'top' ? rk.slice(0, 8) : pfMode === 'bottom' ? rk.slice(-8).reverse() : rk;
+    const mb = (k, t) => `<button type="button" data-mode="${k}" class="px-3 py-1 rounded-full font-bold ${pfMode === k ? 'bg-blue-600 text-white' : 'bg-slate-100 dark:bg-slate-800'}">${t}</button>`;
+    $('pfTop').innerHTML = `<div class="w-full flex flex-wrap gap-1.5">${mb('top', 'Top 8')}${mb('bottom', 'Bottom 8')}${mb('all', 'All (' + rk.length + ')')}<span class="text-slate-400 py-1">by average score</span></div>
+      <div class="w-full flex flex-wrap gap-1.5 ${pfMode === 'all' ? 'max-h-44 overflow-y-auto' : ''}">${list.map(o => `<button type="button" data-t="${esc(o.n)}" class="px-2.5 py-1 rounded-full font-semibold ${o.n === tech ? 'bg-blue-600 text-white' : 'bg-slate-100 dark:bg-slate-800 hover:bg-blue-100 dark:hover:bg-blue-950'}">${esc(o.n)} <span class="opacity-70">${o.avg}</span></button>`).join('')}</div>`;
+    if (!summaryRows.some(r => r.techName === tech)) tech = summaryRows[0].techName;
+    $('pfName').value = tech;
+    rows = summaryRows.filter(r => r.techName === tech).sort((a, b) => a.dateKey.localeCompare(b.dateKey));
+    if (!rows.some(r => r.dateKey === day)) day = rows[rows.length - 1].dateKey;
+    const n = rows.length, tk = sum(rows, r => r.visits), idle = Number(els.idleThreshold.value) || 60;
+    const max = Math.max(...rows.map(r => r.visits), 1), bw = 22;
+    const bars = rows.map((r, i) => {
+      const hh = Math.max(4, r.visits / max * 100);
+      return `<g data-day="${r.dateKey}" class="cursor-pointer"><title>${r.dateKey}: ${r.visits} tickets, score ${r.score}</title>
+        <rect x="${i * bw + 2}" y="${112 - hh}" width="${bw - 6}" height="${hh}" rx="3" fill="${color(r.score)}" ${r.dateKey === day ? 'stroke="#2563eb" stroke-width="2.5"' : 'opacity="0.8"'}/>
+        <text x="${i * bw + bw / 2 - 1}" y="${108 - hh}" font-size="8" text-anchor="middle" fill="#64748b">${r.visits}</text>
+        <text x="${i * bw + bw / 2 - 1}" y="126" font-size="8" text-anchor="middle" fill="#64748b">${r.dateKey.slice(8)}</text></g>`;
+    }).join('');
+    const d = rows.find(r => r.dateKey === day), ts = [...d.tickets].sort((a, b) => a.closeMins - b.closeMins);
+    const line = ts.map((t, i) => {
+      const gap = i ? t.closeMins - ts[i - 1].closeMins : 0, bad = i && gap > idle;
+      return `<div class="flex items-center gap-2 py-1.5 border-b border-slate-100 dark:border-slate-800 text-xs">
+        <span class="w-6 h-6 rounded-full ${bad ? 'bg-rose-500' : 'bg-blue-600'} text-white flex items-center justify-center font-bold text-[10px]">${i + 1}</span>
+        <strong class="w-20">${esc(t.closeTimeLabel)}</strong><span class="flex-1 truncate">${esc(t.ticketRef)} <span class="text-slate-400">${esc(t.meterNo || '')}</span></span>
+        ${i ? `<span class="${bad ? 'text-rose-600 font-bold' : 'text-slate-500'}">${bad ? 'IDLE ' : 'gap '}${formatMinsToHM(gap)}</span>` : '<span class="text-emerald-600 font-bold">First ticket</span>'}</div>`;
+    }).join('');
+    const months = {};
+    rows.forEach(r => (months[r.dateKey.slice(0, 7)] ||= []).push(r));
+    const mrows = Object.entries(months).map(([m, a]) => `<tr class="border-t border-slate-100 dark:border-slate-800"><td class="p-2 font-bold">${m}</td><td class="p-2 text-center">${a.length}</td><td class="p-2 text-center">${sum(a, r => r.visits)}</td><td class="p-2 text-center">${Math.round(sum(a, r => r.score) / a.length)}</td><td class="p-2 text-center text-rose-600">${a.filter(r => r.lateMins > 0).length}</td><td class="p-2 text-center">${sum(a, r => r.idleCount)}</td></tr>`).join('');
+    body.innerHTML = `
+      <div class="${card}"><div class="text-base font-extrabold">${esc(tech)}</div><div class="text-xs text-slate-500">${esc(rows[0].zone)} / ${esc(rows[0].circle)} / ${esc(rows[0].division)}</div>
+        <div class="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-8 gap-2 mt-3">
+          ${tile('Days worked', n)}${tile('Tickets', tk)}${tile('Counted visits / day', (sum(rows, r => r.rankVisits) / n).toFixed(1))}${tile('Avg score', Math.round(sum(rows, r => r.score) / n), 'text-blue-600')}
+          ${tile('Late days', rows.filter(r => r.lateMins > 0).length, 'text-rose-600')}${tile('Idle alerts', sum(rows, r => r.idleCount), 'text-amber-600')}${tile('Distance', sum(rows, r => r.totalDistKm).toFixed(0) + ' km')}${tile('Best day', Math.max(...rows.map(r => r.score)), 'text-emerald-600')}</div></div>
+      <div class="${card}"><div class="flex justify-between items-center mb-2"><h3 class="text-sm font-bold">Daily tickets (click a bar, or use ← → keys)</h3>
+        <span class="text-[10px] text-slate-500"><b style="color:#10b981">■</b> 70+ <b style="color:#f59e0b">■</b> 45+ <b style="color:#f43f5e">■</b> below 45</span></div>
+        <div class="overflow-x-auto"><svg id="pfChart" width="${Math.max(rows.length * bw + 8, 320)}" height="132" role="img" aria-label="Tickets per day">${bars}</svg></div></div>
+      <div class="grid lg:grid-cols-2 gap-4">
+        <div id="pfTimeline" class="${card}"><div class="flex flex-wrap justify-between items-center gap-2 mb-2"><h3 class="text-sm font-bold">${esc(d.dateKey)} timeline</h3>
+          <button id="pfRoute" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold">Open route map</button></div>
+          <div class="flex flex-wrap gap-1.5 mb-2 text-[11px]"><span class="px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">Score ${d.score}</span><span class="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800">${d.visits} tickets</span><span class="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800">${d.totalDistKm.toFixed(1)} km</span><span class="px-2 py-0.5 rounded-full ${d.lateMins > 0 ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">${d.lateMins > 0 ? 'Late ' + formatMinsToHM(d.lateMins) : 'On time'}</span></div>
+          <div class="max-h-80 overflow-y-auto">${line}</div></div>
+        <div class="${card}"><h3 class="text-sm font-bold mb-2">Month-wise summary</h3><div class="overflow-x-auto"><table class="w-full text-xs"><thead class="text-slate-500"><tr><th class="p-2 text-left">Month</th><th class="p-2">Days</th><th class="p-2">Tickets</th><th class="p-2">Avg score</th><th class="p-2">Late</th><th class="p-2">Idle</th></tr></thead><tbody>${mrows}</tbody></table></div></div>
+      </div>`;
+  }
+  const focusProfile = id => requestAnimationFrame(() => ($(id) || sec).scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  window.openTechProfile = (name, dayKey) => { tech = name; if (dayKey) day = dayKey; switchViewTab('PROFILE'); focusProfile(dayKey ? 'pfTimeline' : 'pfBody'); };
+  const open = name => window.openTechProfile(name);
+  const baseSwitch = switchViewTab;
+  switchViewTab = function (t) {
+    baseSwitch(t);
+    const on = t === 'PROFILE';
+    sec.classList.toggle('hidden', !on);
+    if (on) { ['lateLoginDashboardSection', 'attendanceSection'].forEach(i => $(i)?.classList.add('hidden')); render(); }
+  };
+  const find = v => { const q = v.trim().toLowerCase(), all = [...new Set(summaryRows.map(r => r.techName))]; return all.find(x => x.toLowerCase() === q) || all.find(x => x.toLowerCase().includes(q)); };
+  sec.addEventListener('change', e => { if (e.target.id === 'pfName') { const n = find(e.target.value); if (n) { tech = n; render(); } } });
+  sec.addEventListener('click', e => {
+    const t = e.target.closest('[data-t]'), g = e.target.closest('[data-day]');
+    if (t) { tech = t.dataset.t; render(); }
+    if (g) { day = g.dataset.day; render(); }
+    const md = e.target.closest('[data-mode]'); if (md) { pfMode = md.dataset.mode; render(); }
+    if (e.target.id === 'pfPrev' || e.target.id === 'pfNext') { const l = ranked(), i = l.findIndex(o => o.n === tech) + (e.target.id === 'pfNext' ? 1 : -1); if (l[i]) { tech = l[i].n; render(); } }
+    if (e.target.id === 'pfAtt') openTechAttendanceModal(tech);
+    if (e.target.id === 'pfRoute') openRouteModalByKey(tech, day);
+  });
+  document.addEventListener('keydown', e => {
+    if (sec.classList.contains('hidden') || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName) || !/Arrow(Left|Right)/.test(e.key)) return;
+    const i = rows.findIndex(r => r.dateKey === day) + (e.key === 'ArrowRight' ? 1 : -1);
+    if (rows[i]) { day = rows[i].dateKey; render(); }
+  });
+  // profile link in the main table
+  const base = renderSummaryTable;
+  renderSummaryTable = function () {
+    base();
+    [...els.summaryTbody.rows].forEach(tr => { const c = tr.cells[1], m = c && (c.querySelector('button')?.getAttribute('onclick') || '').match(/^openRouteModalByKey\('(.*)','[^']*'\)$/); if (m) c.insertAdjacentHTML('beforeend', `<button type="button" data-prof="${esc(m[1])}" class="text-[10px] font-semibold text-slate-500 hover:text-blue-600">Profile →</button>`); });
+  };
+  els.summaryTbody.addEventListener('click', e => { const b = e.target.closest('[data-prof]'); if (b) open(b.dataset.prof); });
+  const prevRecalc = updateKPIs;
+  updateKPIs = function () { prevRecalc(); if (!sec.classList.contains('hidden')) render(); };
+})();
+</script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const card = 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm';
+  const prevBtn = document.querySelector('[data-view-tab="PROFILE"]');
+  const tab = document.createElement('button');
+  tab.type = 'button'; tab.dataset.viewTab = 'ANALYSIS'; tab.textContent = 'Analysis'; tab.className = prevBtn.className;
+  prevBtn.after(tab); tab.addEventListener('click', () => switchViewTab('ANALYSIS'));
+  const sec = document.createElement('section');
+  sec.id = 'analysisSection'; sec.className = 'hidden space-y-4';
+  sec.innerHTML = `
+    <div class="${card}"><div class="flex flex-wrap justify-between items-center gap-2 mb-2"><h3 class="text-sm font-bold">Daily trend</h3><div id="anMetric" class="flex flex-wrap gap-1.5 text-xs"></div></div>
+      <div id="anTrend" class="overflow-x-auto"></div></div>
+    <div class="grid lg:grid-cols-2 gap-4">
+      <div class="${card}"><h3 class="text-sm font-bold mb-2">Performance bands (by technician average score)</h3><div id="anBands" class="grid grid-cols-3 gap-2 text-xs"></div><div id="anBandList" class="flex flex-wrap gap-1.5 mt-3 max-h-40 overflow-y-auto text-xs"></div></div>
+      <div class="${card}"><h3 class="text-sm font-bold mb-2">Needs attention (late days + idle alerts + repeat visits)</h3><div id="anAttn" class="text-xs space-y-1"></div></div>
+    </div>
+    <div class="${card}"><h3 class="text-sm font-bold mb-2">When are tickets closed? (weekday x hour)</h3><div id="anHeat" class="overflow-x-auto"></div></div>
+    <div class="${card}"><div class="flex flex-wrap items-center gap-2 mb-2 text-xs"><h3 class="text-sm font-bold">Compare technicians (up to 4)</h3>
+      <input id="anCmpIn" list="anCmpList" placeholder="Add a technician" class="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800"><datalist id="anCmpList"></datalist>
+      <button id="anCmpTop" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 font-semibold">Top 3</button><button id="anCmpLow" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 font-semibold">Bottom 3</button></div>
+      <div id="anCmp" class="overflow-x-auto text-xs"></div></div>`;
+  $('profileSection').after(sec);
+
+  let metric = 'visits', band = 'good', cmp = [];
+  const sum = (a, f) => a.reduce((s, x) => s + f(x), 0);
+  const M = {
+    visits: ['Tickets / day', d => sum(d, r => r.visits)],
+    score: ['Avg score', d => sum(d, r => r.score) / d.length],
+    late: ['Late %', d => d.filter(r => r.lateMins > 0).length * 100 / d.length],
+    idle: ['Idle alerts', d => sum(d, r => r.idleCount)]
+  };
+  const techs = () => {
+    const m = {};
+    summaryRows.forEach(r => (m[r.techName] ||= []).push(r));
+    return Object.entries(m).map(([n, a]) => ({ n, a, avg: Math.round(sum(a, r => r.score) / a.length), days: a.length, tk: sum(a, r => r.visits),
+      late: a.filter(r => r.lateMins > 0).length, idle: sum(a, r => r.idleCount), rep: sum(a, r => r.repeatMeters.length), km: sum(a, r => r.totalDistKm), cv: sum(a, r => r.rankVisits) }));
+  };
+  const chip = (o, extra = '') => `<button type="button" data-p="${esc(o.n)}" class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-blue-100 dark:hover:bg-blue-950 font-semibold">${esc(o.n)} <span class="opacity-70">${extra || o.avg}</span></button>`;
+
+  function trend() {
+    const by = {};
+    summaryRows.forEach(r => (by[r.dateKey] ||= []).push(r));
+    const days = Object.keys(by).sort(), vals = days.map(k => M[metric][1](by[k]));
+    $('anMetric').innerHTML = Object.entries(M).map(([k, v]) => `<button type="button" data-m="${k}" class="px-3 py-1 rounded-full font-bold ${k === metric ? 'bg-blue-600 text-white' : 'bg-slate-100 dark:bg-slate-800'}">${v[0]}</button>`).join('');
+    const W = Math.max(days.length * 28 + 40, 560), H = 190, max = Math.max(...vals, 1);
+    const x = i => 30 + i * ((W - 50) / Math.max(days.length - 1, 1)), y = v => 160 - v / max * 130;
+    $('anTrend').innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="Daily trend of ${M[metric][0]}"><line x1="30" x2="${W - 10}" y1="160" y2="160" stroke="#cbd5e1"/>
+      <text x="2" y="34" font-size="9" fill="#64748b">${Math.round(max)}</text>
+      <polyline fill="none" stroke="#2563eb" stroke-width="2.5" points="${vals.map((v, i) => x(i) + ',' + y(v)).join(' ')}"/>
+      ${vals.map((v, i) => `<g><circle cx="${x(i)}" cy="${y(v)}" r="4" fill="#2563eb"><title>${days[i]}: ${v.toFixed(1)}</title></circle>${i % Math.ceil(days.length / 20) === 0 ? `<text x="${x(i)}" y="178" font-size="8" text-anchor="middle" fill="#64748b">${days[i].slice(5)}</text>` : ''}</g>`).join('')}</svg>`;
+  }
+  function bands() {
+    const t = techs(), B = { good: ['Excellent 70+', o => o.avg >= 70, 'emerald'], mid: ['Average 45-69', o => o.avg >= 45 && o.avg < 70, 'amber'], low: ['Poor below 45', o => o.avg < 45, 'rose'] };
+    $('anBands').innerHTML = Object.entries(B).map(([k, [l, f, c]]) => `<button type="button" data-b="${k}" class="text-left p-3 rounded-xl border ${k === band ? 'border-blue-600 ring-2 ring-blue-300' : 'border-slate-200 dark:border-slate-800'} bg-${c}-50 dark:bg-slate-950"><div class="text-[10px] font-bold uppercase text-slate-500">${l}</div><div class="text-2xl font-extrabold text-${c}-600">${t.filter(f).length}</div><div class="text-[10px] text-slate-500">${t.length ? Math.round(t.filter(f).length * 100 / t.length) : 0}% of technicians</div></button>`).join('');
+    $('anBandList').innerHTML = t.filter(B[band][1]).sort((a, b) => b.avg - a.avg).map(o => chip(o)).join('') || '<span class="text-slate-400">No technicians here.</span>';
+  }
+  function attention() {
+    const t = techs().map(o => ({ ...o, risk: o.late + o.idle + o.rep })).filter(o => o.risk).sort((a, b) => b.risk - a.risk).slice(0, 10);
+    $('anAttn').innerHTML = t.map(o => `<button type="button" data-p="${esc(o.n)}" class="w-full flex justify-between gap-2 p-2 rounded-lg bg-slate-50 dark:bg-slate-950 hover:bg-blue-50 dark:hover:bg-blue-950 text-left"><strong class="truncate">${esc(o.n)}</strong><span class="text-slate-500 whitespace-nowrap">Late ${o.late} | Idle ${o.idle} | Repeat ${o.rep}</span></button>`).join('') || '<span class="text-slate-400">Nothing to flag.</span>';
+  }
+  function heat() {
+    const g = Array.from({ length: 7 }, () => Array(24).fill(0)), nm = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    summaryRows.forEach(r => { const wd = new Date(r.dateKey + 'T00:00:00').getDay(); r.tickets.forEach(t => { const hr = Math.floor(t.closeMins / 60); if (hr >= 0 && hr < 24 && wd >= 0) g[wd][hr]++; }); });
+    const max = Math.max(1, ...g.flat());
+    $('anHeat').innerHTML = `<div class="inline-grid gap-0.5 text-[9px]" style="grid-template-columns:34px repeat(24,minmax(22px,1fr))"><span></span>${Array.from({ length: 24 }, (_, i) => `<span class="text-center text-slate-500">${i}</span>`).join('')}
+      ${g.map((row, d) => `<span class="text-slate-500 py-1">${nm[d]}</span>` + row.map((n, hr) => `<span title="${nm[d]} ${hr}:00 - ${n} tickets" class="rounded text-center py-1 ${n / max > 0.55 ? 'text-white' : ''}" style="background:rgba(37,99,235,${n ? 0.1 + n / max * 0.9 : 0.04})">${n || ''}</span>`).join('')).join('')}</div>`;
+  }
+  function compare() {
+    const all = techs(), pick = cmp.map(n => all.find(o => o.n === n)).filter(Boolean);
+    $('anCmpList').innerHTML = all.map(o => `<option value="${esc(o.n)}"></option>`).join('');
+    if (!pick.length) { $('anCmp').innerHTML = '<span class="text-slate-400">Add technicians (or use Top 3 / Bottom 3) to compare.</span>'; return; }
+    const rows = [['Days worked', o => o.days, 1], ['Tickets', o => o.tk, 1], ['Counted visits / day (ranking)', o => +(o.cv / o.days).toFixed(1), 1], ['Avg score', o => o.avg, 1], ['Late days', o => o.late, -1], ['Idle alerts', o => o.idle, -1], ['Repeat visits', o => o.rep, -1], ['Distance (km)', o => Math.round(o.km), 1]];
+    $('anCmp').innerHTML = `<table class="w-full"><thead><tr class="text-slate-500"><th class="p-2 text-left">Metric</th>${pick.map(o => `<th class="p-2 text-left"><button type="button" data-p="${esc(o.n)}" class="font-bold hover:text-blue-600">${esc(o.n)}</button> <button type="button" data-rm="${esc(o.n)}" aria-label="Remove ${esc(o.n)}" class="text-slate-400 hover:text-rose-600">✕</button></th>`).join('')}</tr></thead><tbody>
+      ${rows.map(([l, f, dir]) => { const v = pick.map(f), best = dir > 0 ? Math.max(...v) : Math.min(...v); return `<tr class="border-t border-slate-100 dark:border-slate-800"><td class="p-2 text-slate-500">${l}</td>${v.map(x => `<td class="p-2 ${x === best && pick.length > 1 ? 'font-extrabold text-emerald-600' : ''}">${x}</td>`).join('')}</tr>`; }).join('')}</tbody></table>`;
+  }
+  function render() {
+    if (!summaryRows.length) { sec.querySelectorAll('[id^="an"]').forEach(e => e.innerHTML = '<span class="text-xs text-slate-400">Upload data or try the sample data.</span>'); return; }
+    trend(); bands(); attention(); heat(); compare();
+  }
+  const addCmp = n => { if (n && !cmp.includes(n) && cmp.length < 4) cmp.push(n); compare(); };
+  sec.addEventListener('click', e => {
+    const m = e.target.closest('[data-m]'), b = e.target.closest('[data-b]'), p = e.target.closest('[data-p]'), r = e.target.closest('[data-rm]');
+    if (m) { metric = m.dataset.m; trend(); }
+    if (b) { band = b.dataset.b; bands(); }
+    if (p) openTechProfile(p.dataset.p);
+    if (r) { cmp = cmp.filter(n => n !== r.dataset.rm); compare(); }
+    if (e.target.id === 'anCmpTop') { cmp = techs().sort((a, b) => b.avg - a.avg).slice(0, 3).map(o => o.n); compare(); }
+    if (e.target.id === 'anCmpLow') { cmp = techs().sort((a, b) => a.avg - b.avg).slice(0, 3).map(o => o.n); compare(); }
+  });
+  $('anCmpIn').addEventListener('change', e => { const q = e.target.value.trim().toLowerCase(), o = techs().find(x => x.n.toLowerCase() === q) || techs().find(x => x.n.toLowerCase().includes(q)); addCmp(o && o.n); e.target.value = ''; });
+  const baseSwitch = switchViewTab;
+  switchViewTab = function (t) {
+    baseSwitch(t);
+    const on = t === 'ANALYSIS';
+    sec.classList.toggle('hidden', !on);
+    if (on) { ['lateLoginDashboardSection', 'attendanceSection', 'profileSection'].forEach(i => $(i)?.classList.add('hidden')); render(); }
+  };
+  const baseKpi = updateKPIs;
+  updateKPIs = function () { baseKpi(); if (!sec.classList.contains('hidden')) render(); };
+})();
+</script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const card = 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm';
+  const prev = document.querySelector('[data-view-tab="ANALYSIS"]');
+  const tab = document.createElement('button');
+  tab.type = 'button'; tab.dataset.viewTab = 'DEEP'; tab.textContent = 'Deep Dive'; tab.className = prev.className;
+  prev.after(tab); tab.addEventListener('click', () => switchViewTab('DEEP'));
+  const sec = document.createElement('section');
+  sec.id = 'deepSection'; sec.className = 'hidden space-y-4';
+  sec.innerHTML = `
+    <div class="${card}"><div class="flex flex-wrap justify-between items-center gap-2 mb-1"><h3 class="text-sm font-bold">Productivity vs quality (each dot is a technician)</h3>
+      <button id="dpExport" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold">Export technician ranking (CSV)</button></div>
+      <p class="text-[11px] text-slate-500 mb-2">Right and up is best. Click a dot to open the profile.</p><div id="dpScatter" class="overflow-x-auto"></div></div>
+    <div class="grid lg:grid-cols-2 gap-4">
+      <div class="${card}"><h3 class="text-sm font-bold mb-2">When do technicians start? (first ticket time)</h3><div id="dpLogin"></div></div>
+      <div class="${card}"><h3 class="text-sm font-bold mb-2">Gaps between tickets</h3><div id="dpGaps"></div></div>
+    </div>
+    <div class="grid lg:grid-cols-2 gap-4">
+      <div class="${card}"><h3 class="text-sm font-bold mb-2">Longest gaps</h3><div id="dpLong" class="text-xs space-y-1"></div></div>
+      <div class="${card}"><h3 class="text-sm font-bold mb-2">Meters visited more than once</h3><div id="dpMeters" class="text-xs space-y-1"></div></div>
+    </div>
+    <div class="${card}"><h3 class="text-sm font-bold mb-1">Duplicate closures (same meter, same day)</h3><p class="text-[11px] text-slate-500 mb-2">These count as one visit for score and rank. Click a technician to review.</p><div id="dpDup" class="text-xs space-y-1"></div></div>
+    <div class="${card}"><div class="flex flex-wrap justify-between items-center gap-2 mb-2"><h3 class="text-sm font-bold">Area comparison</h3>
+      <select id="dpLevel" class="text-xs rounded-lg bg-slate-100 dark:bg-slate-800 px-2 py-1"><option value="zone">Zone</option><option value="circle" selected>Circle</option><option value="division">Division</option></select></div>
+      <div id="dpArea" class="overflow-x-auto text-xs"></div></div>`;
+  $('analysisSection').after(sec);
+
+  const sum = (a, f) => a.reduce((s, x) => s + f(x), 0);
+  const none = '<span class="text-xs text-slate-400">Upload data or try the sample data.</span>';
+  const col = s => s >= 70 ? '#10b981' : s >= 45 ? '#f59e0b' : '#f43f5e';
+  const techs = () => {
+    const m = {};
+    summaryRows.forEach(r => (m[r.techName] ||= []).push(r));
+    return Object.entries(m).map(([n, a]) => ({ n, a, zone: a[0].zone, circle: a[0].circle, division: a[0].division, days: a.length, tk: sum(a, r => r.visits), avg: Math.round(sum(a, r => r.score) / a.length),
+      late: a.filter(r => r.lateMins > 0).length, idle: sum(a, r => r.idleCount), rep: sum(a, r => r.repeatMeters.length), km: sum(a, r => r.totalDistKm), cv: sum(a, r => r.rankVisits) }));
+  };
+  const bar = (label, n, max, extra, color = 'bg-blue-600') => `<div class="flex items-center gap-2 text-xs mb-1.5"><span class="w-24 shrink-0 text-slate-500">${label}</span><div class="flex-1 h-4 rounded bg-slate-100 dark:bg-slate-800"><div class="h-full rounded ${color}" style="width:${max ? n / max * 100 : 0}%"></div></div><span class="w-20 text-right font-semibold">${extra}</span></div>`;
+
+  function scatter() {
+    const t = techs(), W = 640, H = 300, mx = Math.max(...t.map(o => o.cv / o.days), 1);
+    const x = o => 40 + o.cv / o.days / mx * (W - 60), y = o => 260 - o.avg / 100 * 240;
+    $('dpScatter').innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="Tickets per day versus average score">
+      ${[0, 50, 100].map(v => `<line x1="40" x2="${W - 20}" y1="${260 - v * 2.4}" y2="${260 - v * 2.4}" stroke="#e2e8f0"/><text x="4" y="${264 - v * 2.4}" font-size="9" fill="#64748b">${v}</text>`).join('')}
+      ${t.map(o => `<circle data-p="${esc(o.n)}" cx="${x(o)}" cy="${y(o)}" r="6" fill="${col(o.avg)}" fill-opacity=".8" stroke="#fff" class="cursor-pointer"><title>${esc(o.n)}: ${(o.cv / o.days).toFixed(1)} counted visits/day, score ${o.avg}</title></circle>`).join('')}
+      <text x="${W / 2}" y="288" font-size="10" text-anchor="middle" fill="#64748b">Counted visits per day (max ${mx.toFixed(1)})</text><text x="2" y="12" font-size="10" fill="#64748b">Avg score</text></svg>`;
+  }
+  function login() {
+    const start = (els.shiftStartInput.value || '09:30').split(':'), sm = (+start[0] || 0) * 60 + (+start[1] || 0);
+    const b = {};
+    summaryRows.forEach(r => { if (!r.tickets.length) return; const f = Math.min(...r.tickets.map(t => t.closeMins)), k = Math.floor(f / 30); b[k] = (b[k] || 0) + 1; });
+    const ks = Object.keys(b).map(Number); if (!ks.length) { $('dpLogin').innerHTML = none; return; }
+    const lo = Math.min(...ks), hi = Math.max(...ks), max = Math.max(...Object.values(b)), n = summaryRows.length;
+    let html = '';
+    for (let k = lo; k <= hi; k++) { const m = k * 30, lbl = `${String(Math.floor(m / 60)).padStart(2, '0')}:${m % 60 ? '30' : '00'}`; html += bar(lbl, b[k] || 0, max, `${b[k] || 0} (${Math.round((b[k] || 0) * 100 / n)}%)`, m >= sm ? 'bg-rose-500' : 'bg-emerald-500'); }
+    $('dpLogin').innerHTML = html + `<p class="text-[11px] text-slate-500 mt-1">Green: before shift start (${els.shiftStartInput.value}). Red: after.</p>`;
+  }
+  function gaps() {
+    const B = [['Under 15 min', 0, 15], ['15-30 min', 15, 30], ['30-60 min', 30, 60], ['1-2 hours', 60, 120], ['Over 2 hours', 120, 1e9]], c = B.map(() => 0), long = [], mt = {};
+    summaryRows.forEach(r => {
+      const ts = [...r.tickets].sort((a, b) => a.closeMins - b.closeMins);
+      ts.forEach((t, i) => {
+        if (t.meterNo) { const o = (mt[t.meterNo] ||= { n: 0, techs: new Set(), days: new Set() }); o.n++; o.techs.add(r.techName); o.days.add(r.dateKey); }
+        if (!i) return; const g = t.closeMins - ts[i - 1].closeMins, k = B.findIndex(x => g >= x[1] && g < x[2]);
+        if (k >= 0) c[k]++; long.push({ n: r.techName, d: r.dateKey, g, a: ts[i - 1].closeTimeLabel, b: t.closeTimeLabel });
+      });
+    });
+    const tot = sum(c, x => x);
+    $('dpGaps').innerHTML = tot ? B.map((x, i) => bar(x[0], c[i], Math.max(...c), `${c[i]} (${Math.round(c[i] * 100 / tot)}%)`, i >= 3 ? 'bg-rose-500' : 'bg-blue-600')).join('') : none;
+    $('dpLong').innerHTML = long.sort((a, b) => b.g - a.g).slice(0, 10).map(o => `<button type="button" data-p="${esc(o.n)}" data-d="${esc(o.d)}" title="Open this day in the profile" class="w-full flex justify-between gap-2 p-2 rounded-lg bg-slate-50 dark:bg-slate-950 hover:bg-blue-50 dark:hover:bg-blue-950 text-left"><span class="truncate"><strong>${esc(o.n)}</strong> <span class="text-slate-500">${esc(o.d)} ${esc(o.a)} to ${esc(o.b)}</span></span><strong class="text-rose-600 whitespace-nowrap">${formatMinsToHM(o.g)}</strong></button>`).join('') || none;
+    $('dpMeters').innerHTML = Object.entries(mt).filter(([, o]) => o.n > 1).sort((a, b) => b[1].n - a[1].n).slice(0, 10).map(([k, o]) => `<button type="button" data-meter="${esc(k)}" title="View all tickets of this meter" class="w-full flex justify-between gap-2 p-2 rounded-lg bg-slate-50 dark:bg-slate-950 hover:bg-purple-50 dark:hover:bg-purple-950 text-left"><strong>${esc(k)}</strong><span class="text-slate-500">${o.n} visits | ${o.techs.size} technician(s) | ${o.days.size} day(s) →</span></button>`).join('') || '<span class="text-slate-400">No repeated meters.</span>';
+  }
+  function area() {
+    const lv = $('dpLevel').value, g = {};
+    techs().forEach(o => (g[o[lv]] ||= []).push(o));
+    const rows = Object.entries(g).map(([k, a]) => ({ k, t: a.length, days: sum(a, o => o.days), tk: sum(a, o => o.tk), avg: Math.round(sum(a, o => o.avg * o.days) / sum(a, o => o.days)), late: sum(a, o => o.late), idle: sum(a, o => o.idle) })).sort((a, b) => b.avg - a.avg);
+    $('dpArea').innerHTML = rows.length ? `<table class="w-full"><thead class="text-slate-500"><tr><th class="p-2 text-left">${lv[0].toUpperCase() + lv.slice(1)}</th><th class="p-2">Technicians</th><th class="p-2">Tickets</th><th class="p-2">Tickets / tech-day</th><th class="p-2">Avg score</th><th class="p-2">Late %</th><th class="p-2">Idle alerts</th></tr></thead><tbody>
+      ${rows.map(r => `<tr class="border-t border-slate-100 dark:border-slate-800 text-center"><td class="p-2 text-left font-bold">${esc(r.k)}</td><td>${r.t}</td><td>${r.tk}</td><td>${(r.tk / r.days).toFixed(1)}</td><td><b style="color:${col(r.avg)}">${r.avg}</b></td><td>${Math.round(r.late * 100 / r.days)}%</td><td>${r.idle}</td></tr>`).join('')}</tbody></table>` : none;
+  }
+  function dupes() {
+    const t = techs().map(o => ({ ...o, dup: o.tk - o.cv })).filter(o => o.dup > 0).sort((a, b) => b.dup - a.dup).slice(0, 10);
+    $('dpDup').innerHTML = t.map(o => `<button type="button" data-p="${esc(o.n)}" class="w-full flex justify-between gap-2 p-2 rounded-lg bg-slate-50 dark:bg-slate-950 hover:bg-blue-50 dark:hover:bg-blue-950 text-left"><strong class="truncate">${esc(o.n)}</strong><span class="text-slate-500 whitespace-nowrap">${o.tk} tickets, ${o.cv} counted, <b class="text-amber-600">${o.dup} duplicate (${Math.round(o.dup * 100 / o.tk)}%)</b></span></button>`).join('') || '<span class="text-slate-400">No duplicate closures found.</span>';
+  }
+  function render() {
+    if (!summaryRows.length) { ['dpScatter', 'dpLogin', 'dpGaps', 'dpLong', 'dpMeters', 'dpArea', 'dpDup'].forEach(i => $(i).innerHTML = none); return; }
+    scatter(); login(); gaps(); area(); dupes();
+  }
+  $('dpLevel').addEventListener('change', area);
+  sec.addEventListener('click', e => {
+    const mt = e.target.closest('[data-meter]');
+    if (mt) return openMeter(mt.dataset.meter);
+    const p = e.target.closest('[data-p]'); if (p) openTechProfile(p.dataset.p, p.dataset.d);
+  });
+  function openMeter(meter) {
+    const list = [];
+    summaryRows.forEach(r => r.tickets.forEach(t => { if (t.meterNo === meter) list.push(t); }));
+    list.sort((a, b) => a.dateKey.localeCompare(b.dateKey) || a.closeMins - b.closeMins);
+    $('batchModalTitle').textContent = `Meter: ${meter} (${list.length} visits)`;
+    $('batchModalSubtitle').textContent = `${new Set(list.map(t => t.techName)).size} technician(s) | ${new Set(list.map(t => t.dateKey)).size} day(s) | all closed tickets`;
+    $('batchModalBody').innerHTML = list.map((t, i) => `
+      <div class="p-3 rounded-xl border border-purple-200 dark:border-purple-900 bg-purple-50/40 dark:bg-purple-950/20 space-y-1.5">
+        <div class="flex flex-wrap items-center justify-between gap-2"><div class="font-bold text-sm">#${i + 1} ${esc(t.ticketRef)}</div><div class="text-[11px] font-semibold">${esc(t.dateKey)} | ${esc(t.closeTimeLabel)}</div></div>
+        <div class="text-xs"><button type="button" data-open-tech="${esc(t.techName)}" data-open-day="${esc(t.dateKey)}" class="font-bold text-blue-600 hover:underline">${esc(t.techName)} (open profile)</button>
+          <span class="text-slate-500">${esc(t.zone)} / ${esc(t.circle)} / ${esc(t.division)}${t.workedIn && t.workedIn !== t.division ? ' | worked in ' + esc(t.workedIn) : ''}</span>
+          ${(t.lat && t.lng) ? `<a href="https://www.google.com/maps?q=${t.lat},${t.lng}" target="_blank" rel="noopener" class="ml-1 text-emerald-600 font-semibold">GPS Pin</a>` : ''}</div>
+        <details><summary class="cursor-pointer font-semibold text-purple-700 dark:text-purple-300 text-xs">All CSV Columns</summary><div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 mt-2">${Object.entries(t.raw).map(([k, v]) => `<div class="p-1.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800"><div class="text-[10px] text-slate-400">${esc(k)}</div><div class="text-[11px] font-semibold break-words">${esc(v)}</div></div>`).join('')}</div></details>
+      </div>`).join('');
+    $('batchModal').classList.remove('hidden');
+  }
+  $('batchModalBody').addEventListener('click', e => { const b = e.target.closest('[data-open-tech]'); if (b) { $('batchModal').classList.add('hidden'); openTechProfile(b.dataset.openTech, b.dataset.openDay); } });
+  $('dpExport').addEventListener('click', () => {
+    if (!summaryRows.length) return;
+    downloadCsv('technician_ranking.csv', [['Rank', 'Technician', 'Zone', 'Circle', 'Division', 'Days worked', 'Tickets', 'Tickets per day', 'Counted visits per day', 'Avg score', 'Late days', 'Idle alerts', 'Repeat visits', 'Distance km'],
+      ...techs().sort((a, b) => b.avg - a.avg).map((o, i) => [i + 1, o.n, o.zone, o.circle, o.division, o.days, o.tk, (o.tk / o.days).toFixed(1), (o.cv / o.days).toFixed(1), o.avg, o.late, o.idle, o.rep, o.km.toFixed(1)])]);
+  });
+  const baseSwitch = switchViewTab;
+  switchViewTab = function (t) {
+    baseSwitch(t);
+    const on = t === 'DEEP';
+    sec.classList.toggle('hidden', !on);
+    if (on) { ['lateLoginDashboardSection', 'attendanceSection', 'profileSection', 'analysisSection'].forEach(i => $(i)?.classList.add('hidden')); render(); }
+  };
+  const baseKpi = updateKPIs;
+  updateKPIs = function () { baseKpi(); if (!sec.classList.contains('hidden')) render(); };
+})();
+</script>
+<style>#pfBody,#pfTimeline,#profileSection{scroll-margin-top:84px}</style>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const card = 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 shadow-sm';
+  const pill = 'px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-blue-100 dark:hover:bg-blue-950 font-semibold';
+  const F = { Zone: els.zoneFilter, Circle: els.circleFilter, Division: els.divisionFilter, Date: els.dateFilter };
+
+  // ---- quick bar: date presets, active filter chips, saved views
+  const bar = document.createElement('section');
+  bar.className = card + ' no-print space-y-2 text-xs';
+  bar.innerHTML = `
+    <div class="flex flex-wrap items-center gap-1.5"><strong class="mr-1">Quick dates</strong>
+      ${[['latest', 'Latest day'], ['3', 'Last 3 days'], ['7', 'Last 7 days'], ['month', 'Latest month'], ['all', 'All dates']].map(([k, t]) => `<button type="button" data-dp="${k}" class="${pill}">${t}</button>`).join('')}
+      <span class="flex-1"></span>
+      <input id="svName" placeholder="Name this view" class="px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 w-32">
+      <button id="svSave" type="button" class="${pill}">Save view</button>
+      <select id="svList" class="rounded-lg bg-slate-100 dark:bg-slate-800 px-2 py-1"><option value="">Saved views</option></select>
+      <button id="svDel" type="button" class="${pill}" aria-label="Delete saved view">Delete</button></div>
+    <div id="chipBar" class="flex flex-wrap items-center gap-1.5"></div>`;
+  const anchor = els.zoneFilter.closest('section') || els.zoneFilter.parentElement.parentElement;
+  anchor.after(bar);
+
+  const dates = () => [...els.dateFilter.options].map(o => o.value).filter(v => v !== 'ALL').sort();
+  const refresh = () => { renderAllCustomDropdowns(); recalculateAndRender(); };
+  function setDates(list) { [...els.dateFilter.options].forEach(o => o.selected = list.includes(o.value)); refresh(); }
+  bar.addEventListener('click', e => {
+    const b = e.target.closest('[data-dp]'); if (!b) return;
+    const d = dates(); if (!d.length) return toast('Load data first');
+    const k = b.dataset.dp, last = d[d.length - 1];
+    setDates(k === 'all' ? [] : k === 'latest' ? [last] : k === 'month' ? d.filter(x => x.slice(0, 7) === last.slice(0, 7)) : d.slice(-Number(k)));
+  });
+
+  function toast(msg) {
+    const t = document.createElement('div');
+    t.setAttribute('role', 'status');
+    t.className = 'fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs shadow-xl';
+    t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2200);
+  }
+  function chips() {
+    const out = [];
+    Object.entries(F).forEach(([n, sel]) => picked(sel).forEach(v => out.push(`<button type="button" data-rm="${n}" data-v="${esc(v)}" class="${pill} bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">${n}: ${esc(v)} ✕</button>`)));
+    activeChips.forEach(k => out.push(`<button type="button" data-rmchip="${k}" class="${pill} bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300">Status: ${k} ✕</button>`));
+    if (els.globalSearch.value.trim()) out.push(`<button type="button" data-rmq="1" class="${pill} bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">Search: ${esc(els.globalSearch.value.trim())} ✕</button>`);
+    $('chipBar').innerHTML = out.length ? out.join('') + `<button type="button" data-clear="1" class="${pill} text-rose-600">Clear all</button>` : '<span class="text-slate-400">No filters applied. Showing everything.</span>';
+  }
+  $('chipBar').addEventListener('click', e => {
+    const r = e.target.closest('[data-rm]'), c = e.target.closest('[data-rmchip]');
+    if (r) {
+      const sel = F[r.dataset.rm]; [...sel.options].forEach(o => { if (o.value === r.dataset.v) o.selected = false; });
+      if (r.dataset.rm === 'Zone' || r.dataset.rm === 'Circle') syncCircleAndDivisionOptions();
+      refresh();
+    }
+    if (c) document.querySelector(`[data-chip="${c.dataset.rmchip}"]`).click();
+    if (e.target.closest('[data-rmq]')) { els.globalSearch.value = ''; recalculateAndRender(); }
+    if (e.target.closest('[data-clear]')) $('btnClearFilters').click();
+  });
+
+  // saved views (browser storage, optional)
+  const store = { get() { try { return JSON.parse(localStorage.getItem('omViews') || '{}'); } catch (e) { return {}; } }, set(v) { try { localStorage.setItem('omViews', JSON.stringify(v)); } catch (e) { toast('Could not save in this browser'); } } };
+  const drawViews = () => { $('svList').innerHTML = '<option value="">Saved views</option>' + Object.keys(store.get()).map(n => `<option>${esc(n)}</option>`).join(''); };
+  $('svSave').addEventListener('click', () => {
+    const n = $('svName').value.trim(); if (!n) return toast('Type a name for the view first');
+    const v = store.get(); v[n] = { f: Object.fromEntries(Object.entries(F).map(([k, s]) => [k, [...picked(s)]])), q: els.globalSearch.value, c: [...activeChips] };
+    store.set(v); drawViews(); $('svList').value = n; $('svName').value = ''; toast('View saved: ' + n);
+  });
+  $('svDel').addEventListener('click', () => { const n = $('svList').value, v = store.get(); if (n) { delete v[n]; store.set(v); drawViews(); toast('Deleted: ' + n); } });
+  $('svList').addEventListener('change', e => {
+    const s = store.get()[e.target.value]; if (!s) return;
+    const set = (sel, list) => [...sel.options].forEach(o => o.selected = list.includes(o.value));
+    set(F.Zone, s.f.Zone); syncCircleAndDivisionOptions(); set(F.Circle, s.f.Circle); syncCircleAndDivisionOptions(); set(F.Division, s.f.Division); set(F.Date, s.f.Date);
+    els.globalSearch.value = s.q; activeChips.clear(); s.c.forEach(k => activeChips.add(k));
+    document.querySelectorAll('[data-chip]').forEach(b => b.classList.remove('ring-2'));
+    refresh(); toast('View loaded: ' + e.target.value);
+  });
+  drawViews();
+
+  // ---- KPI count-up
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const ids = ['kpiTechs', 'kpiTickets', 'kpiLate', 'kpiEarly', 'kpiRepeat'];
+  const baseKpi = updateKPIs;
+  updateKPIs = function () {
+    const old = ids.map(i => parseInt($(i).textContent, 10) || 0);
+    baseKpi(); chips();
+    if (reduce) return;
+    ids.forEach((id, k) => {
+      const to = parseInt($(id).textContent, 10); if (isNaN(to) || to === old[k]) return;
+      const t0 = performance.now();
+      (function step(t) { const p = Math.min(1, (t - t0) / 500); $(id).textContent = Math.round(old[k] + (to - old[k]) * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(step); })(t0);
+    });
+  };
+
+  // ---- Ctrl+K quick jump
+  const tabs = [['Overview', 'ALL'], ['Late Login', 'LATE'], ['Attendance', 'ATTENDANCE'], ['Technician Profile', 'PROFILE'], ['Analysis', 'ANALYSIS'], ['Deep Dive', 'DEEP']];
+  const pal = document.createElement('div');
+  pal.className = 'hidden fixed inset-0 z-50 bg-slate-900/50 flex items-start justify-center pt-24 px-4 no-print';
+  pal.innerHTML = `<div role="dialog" aria-label="Quick jump" class="w-full max-w-lg rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+    <input id="palIn" placeholder="Jump to a tab, technician or action..." class="w-full px-4 py-3 bg-transparent outline-none text-sm border-b border-slate-200 dark:border-slate-800">
+    <div id="palList" class="max-h-80 overflow-y-auto p-2 text-sm"></div><div class="px-4 py-2 text-[10px] text-slate-400 border-t border-slate-200 dark:border-slate-800">Up/Down to move, Enter to open, Esc to close</div></div>`;
+  document.body.appendChild(pal);
+  let items = [], sel = 0;
+  const build = q => {
+    q = q.toLowerCase();
+    const names = [...new Set(summaryRows.map(r => r.techName))];
+    items = [...tabs.map(([t, k]) => ({ t: 'Tab: ' + t, run: () => switchViewTab(k) })),
+      { t: 'Action: Clear all filters', run: () => $('btnClearFilters').click() },
+      { t: 'Action: Switch dark / light mode', run: () => els.themeToggle.click() },
+      { t: 'Action: Copy WhatsApp report', run: () => $('xCopy').click() },
+      ...names.map(n => ({ t: 'Technician: ' + n, run: () => openTechProfile(n) }))].filter(o => o.t.toLowerCase().includes(q)).slice(0, 12);
+    sel = 0; paint();
+  };
+  const paint = () => { $('palList').innerHTML = items.map((o, i) => `<button type="button" data-i="${i}" class="w-full text-left px-3 py-2 rounded-lg ${i === sel ? 'bg-blue-600 text-white' : 'hover:bg-slate-100 dark:hover:bg-slate-800'}">${esc(o.t)}</button>`).join('') || '<div class="px-3 py-2 text-slate-400">No match</div>'; };
+  const closePal = () => pal.classList.add('hidden');
+  const openPal = () => { pal.classList.remove('hidden'); $('palIn').value = ''; build(''); $('palIn').focus(); };
+  const go = i => { const o = items[i]; if (o) { closePal(); o.run(); } };
+  $('palIn').addEventListener('input', e => build(e.target.value));
+  $('palList').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) go(+b.dataset.i); });
+  pal.addEventListener('click', e => { if (e.target === pal) closePal(); });
+  $('palIn').addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown') { sel = Math.min(items.length - 1, sel + 1); paint(); e.preventDefault(); }
+    if (e.key === 'ArrowUp') { sel = Math.max(0, sel - 1); paint(); e.preventDefault(); }
+    if (e.key === 'Enter') go(sel);
+    if (e.key === 'Escape') closePal();
+  });
+  document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); pal.classList.contains('hidden') ? openPal() : closePal(); } });
+  const fab = document.createElement('button');
+  fab.type = 'button'; fab.textContent = 'Quick jump (Ctrl+K)';
+  fab.className = 'no-print fixed bottom-4 left-4 z-20 px-3 py-2 rounded-full bg-slate-900 dark:bg-slate-700 text-white text-xs font-semibold shadow-lg';
+  fab.addEventListener('click', openPal); document.body.appendChild(fab);
+  chips();
+})();
+</script>
+</body>
+</html>
