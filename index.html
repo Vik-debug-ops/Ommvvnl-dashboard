@@ -38,15 +38,16 @@
                 <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white font-extrabold text-sm shadow-md">OM</div>
                 <div>
                     <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight">OMMVVNL Technician Dashboard</h1>
-                    <p id="dataStatus" class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">Upload CSV / XLSX (OMMVVNL auto-filter) or load sample data</p>
+                    <p id="dataStatus" class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">Loading data...</p>
                 </div>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-                <label class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer shadow-sm transition">
+                <label class="owner-only px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer shadow-sm transition">
                     Upload CSV / XLSX
                     <input id="csvInput" type="file" accept=".csv,.xlsx,.xls" class="hidden" />
                 </label>
-                <button id="btnSample" type="button" class="px-3 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 text-xs font-semibold cursor-pointer transition">
+                <button id="btnSync" type="button" class="owner-only px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm">Sync Sheet</button>
+                <button id="btnSample" type="button" class="owner-only px-3 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 text-xs font-semibold cursor-pointer transition">
                     Try Sample Data
                 </button>
                 <button id="btnPrint" type="button" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold cursor-pointer transition">
@@ -948,7 +949,7 @@
 
         function renderSummaryTable() {
             if (!summaryRows.length) {
-                els.summaryTbody.innerHTML = `<tr><td colspan="12" class="p-8 text-center text-slate-400">No data loaded. Upload a CSV/XLSX or click <strong>Try Sample Data</strong>.</td></tr>`;
+                els.summaryTbody.innerHTML = `<tr><td colspan="12" class="p-8 text-center text-slate-400">No data loaded yet.</td></tr>`;
                 return;
             }
             const displayRows = pageRows();
@@ -2152,6 +2153,112 @@ button[data-opt-val][aria-checked="true"]::before { content: "✓"; border-color
   fab.className = 'no-print fixed bottom-4 left-4 z-20 px-3 py-2 rounded-full bg-slate-900 dark:bg-slate-700 text-white text-xs font-semibold shadow-lg';
   fab.addEventListener('click', openPal); document.body.appendChild(fab);
   chips();
+})();
+</script>
+<script>
+// ================== GOOGLE SHEET SYNC ==================
+// 1) Google Sheet: File > Share > Publish to web > choose the sheet tab and "Comma-separated values (.csv)" > Publish.
+// 2) Paste that link in url below. Every visitor then sees the sheet data automatically.
+const SHEET_CONFIG = {
+  url: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRykkYp9dRNmgtXBaGjXpCFl12n0cKWfHIcjx1WYLx14_WEdZ-x-6v8f46HBGvgb4QJhUImQzBTrMpi/pub?gid=1488840994&single=true&output=csv',                 // e.g. 'https://docs.google.com/spreadsheets/d/e/2PACX-.../pub?gid=0&single=true&output=csv'
+  refreshMinutes: 5,       // visitors get fresh data this often (0 = only on page load)
+  ownerHash: '53dd2fcc38503716307168b957899dc8aa0d014a5cbf5fad1a999f07c4c8bb95'    // SHA-256 of the owner passphrase. Default passphrase: change-me-owner (change it!)
+};
+(() => {
+  const $ = id => document.getElementById(id);
+  const sha = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, '0')).join('');
+  const ls = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
+  const toast = msg => { const t = document.createElement('div'); t.setAttribute('role', 'status'); t.className = 'fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs shadow-xl'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2800); };
+  const st = document.createElement('style');
+  st.textContent = 'body:not(.is-owner) .owner-only{display:none!important}';
+  document.head.appendChild(st);
+  const isOwner = () => ls.get('omOwner') === SHEET_CONFIG.ownerHash;
+  const applyOwner = () => document.body.classList.toggle('is-owner', isOwner());
+  applyOwner();
+
+  // ---- loading data
+  let lastText = '', lastError = '', timer = null, loading = false;
+  const sourceUrl = () => (isOwner() && ls.get('omSheetUrl')) || SHEET_CONFIG.url;
+  const clock = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  async function load(force) {
+    const url = sourceUrl();
+    if (!url) { if (!isOwner()) els.dataStatus.textContent = 'No data source configured yet.'; return false; }
+    if (!/output=csv|\/pub\?/.test(url)) { els.dataStatus.textContent = 'Sheet link must be a "Publish to web" CSV link.'; return false; }
+    if (loading) return false; loading = true;
+    if (!lastText) els.dataStatus.textContent = 'Loading data from Google Sheet...';
+    try {
+      const res = await fetch(url + (url.includes('?') ? '&' : '?') + '_=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const blob = await res.blob();
+      if (/^\s*<(!doctype|html)/i.test(await blob.slice(0, 300).text())) throw new Error('the sheet is not published to the web');
+      const sig = blob.size + ':' + await blob.slice(Math.max(0, blob.size - 2000)).text();
+      if (sig === lastText && !force) { loading = false; return true; }
+      els.dataStatus.textContent = `Downloaded ${(blob.size / 1048576).toFixed(1)} MB, reading rows...`;
+      const rows = await new Promise((ok, bad) => {
+        const all = [];
+        Papa.parse(new File([blob], 'sheet.csv'), { skipEmptyLines: true, chunkSize: 1048576,
+          chunk: r => { for (const x of r.data) all.push(x); els.dataStatus.textContent = `Reading Google Sheet: ${Math.min(99, Math.round(r.meta.cursor * 100 / blob.size))}%`; },
+          complete: () => ok(all), error: bad });
+      });
+      lastText = sig; lastError = '';
+      processMatrix(rows, 'Google Sheet');
+      els.dataStatus.textContent += ` • Synced ${clock()}`;
+      loading = false; return true;
+    } catch (err) {
+      console.error(err); loading = false;
+      const m = String(err && err.message || err);
+      lastError = (/failed to fetch|networkerror|load failed/i.test(m) ? 'the browser blocked or could not reach Google' : m) + (location.protocol === 'file:' ? '. This page is opened as a local file: open the website from its GitHub link instead' : '');
+      if (!lastText) els.dataStatus.textContent = 'Could not load the Google Sheet: ' + lastError + '.';
+      else toast('Sheet refresh failed, showing the last loaded data');
+      return false;
+    }
+  }
+  function schedule() {
+    clearInterval(timer);
+    const m = Number(SHEET_CONFIG.refreshMinutes);
+    if (m > 0) timer = setInterval(() => { if (!document.hidden) load(false); }, m * 60000);
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && lastText) load(false); });
+  schedule(); load(true);
+
+  // ---- owner unlock (Ctrl+Shift+O, or open the site with #owner)
+  async function unlock() {
+    if (isOwner()) { toast('Owner mode is already on'); return; }
+    const p = prompt('Owner passphrase');
+    if (!p) return;
+    if (await sha(p) === SHEET_CONFIG.ownerHash) { ls.set('omOwner', SHEET_CONFIG.ownerHash); applyOwner(); toast('Owner mode on'); }
+    else toast('Wrong passphrase');
+  }
+  document.addEventListener('keydown', e => { if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'o') { e.preventDefault(); unlock(); } });
+  if (location.hash === '#owner') { history.replaceState(null, '', location.pathname + location.search); unlock(); }
+  if (location.hash.startsWith('#makehash=')) { const w = decodeURIComponent(location.hash.slice(10)); sha(w).then(x => prompt('Copy this hash into SHEET_CONFIG.ownerHash', x)); }
+
+  // ---- owner panel
+  const panel = document.createElement('div');
+  panel.className = 'hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4 no-print';
+  panel.innerHTML = `<div role="dialog" aria-label="Sync Google Sheet" class="w-full max-w-xl rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl p-5 space-y-3 text-xs">
+    <div class="flex justify-between items-center"><h2 class="text-base font-extrabold">Sync Google Sheet</h2><button id="syClose" type="button" aria-label="Close" class="text-xl px-2">×</button></div>
+    <p class="text-slate-500">Paste the "Publish to web" CSV link of your sheet. It is tested and loaded here for you only. To make it the live source for everyone, put the same link in <b>SHEET_CONFIG.url</b> in the website file.</p>
+    <input id="syUrl" placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?output=csv" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+    <div id="syMsg" class="text-slate-500"></div>
+    <div class="flex flex-wrap gap-2"><button id="syGo" type="button" class="px-3 py-2 rounded-xl bg-emerald-600 text-white font-semibold">Test and load</button>
+      <button id="syNow" type="button" class="px-3 py-2 rounded-xl bg-blue-600 text-white font-semibold">Refresh now</button>
+      <button id="syCopy" type="button" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold">Copy config line</button>
+      <button id="syLock" type="button" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold text-rose-600">Lock owner mode</button></div></div>`;
+  document.body.appendChild(panel);
+  const close = () => panel.classList.add('hidden');
+  $('btnSync').addEventListener('click', () => { $('syUrl').value = ls.get('omSheetUrl') || SHEET_CONFIG.url; $('syMsg').textContent = lastText ? 'Last sync ' + clock() + (SHEET_CONFIG.url ? '' : ' (no public URL set in the file yet)') : ''; panel.classList.remove('hidden'); });
+  $('syClose').addEventListener('click', close);
+  panel.addEventListener('click', e => { if (e.target === panel) close(); });
+  $('syGo').addEventListener('click', async () => {
+    const v = $('syUrl').value.trim(); if (!v) return;
+    ls.set('omSheetUrl', v); lastText = ''; $('syMsg').textContent = 'Loading...';
+    const ok = await load(true); $('syMsg').textContent = ok ? 'Loaded. Rows are now live on this screen.' : 'Failed: ' + (lastError || 'make sure the sheet is published to the web as CSV') + '.'; if (ok) close();
+  });
+  $('syNow').addEventListener('click', async () => { $('syMsg').textContent = 'Refreshing...'; const ok = await load(true); $('syMsg').textContent = ok ? 'Refreshed at ' + clock() : lastError ? 'Failed: ' + lastError + '.' : 'No source set.'; });
+  $('syCopy').addEventListener('click', () => navigator.clipboard.writeText(`url: '${$('syUrl').value.trim()}',`).then(() => toast('Copied. Paste it in SHEET_CONFIG'), () => toast('Copy failed')));
+  $('syLock').addEventListener('click', () => { ls.set('omOwner', null); applyOwner(); close(); toast('Owner mode off'); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
 })();
 </script>
 </body>
