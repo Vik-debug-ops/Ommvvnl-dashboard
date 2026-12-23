@@ -2187,7 +2187,7 @@ const SHEET_CONFIG = {
     if (loading) return false; loading = true;
     if (!lastText) els.dataStatus.textContent = 'Loading data from Google Sheet...';
     try {
-      const res = await fetch(url + (url.includes('?') ? '&' : '?') + '_=' + Date.now(), { cache: 'no-store' });
+      const res = await fetch(url, { cache: 'no-store' });
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const blob = await res.blob();
       if (/^\s*<(!doctype|html)/i.test(await blob.slice(0, 300).text())) throw new Error('the sheet is not published to the web');
