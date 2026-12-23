@@ -570,17 +570,17 @@
             const closeSourceIdx = findColIndex(headers, ['closed by', 'close mode', 'close source', 'closure mode', 'source', 'channel', 'auto close', 'remarks']);
 
             const parsed = [];
-            let skipped = 0, noBV = 0;
+            let skipped = 0, noBV = 0, contrSample = '', bvSample = '';
 
             for (let i = 1; i < matrix.length; i++) {
                 const row = matrix[i];
                 if (!row || row.every(c => !String(c || '').trim())) continue;
 
                 // Contractor comes only from column BP; blank rows are dropped
-                if (!String(row[67] ?? '').toUpperCase().includes('OMMVVNL')) { skipped++; continue; }
+                if (!String(row[67] ?? '').toUpperCase().includes('OMMVVNL')) { skipped++; contrSample ||= String(row[67] ?? '').trim() || '(blank)'; continue; }
 
                 const bv = parseBV(row[BV]);
-                if (!bv) { noBV++; continue; }
+                if (!bv) { noBV++; bvSample ||= String(row[BV] ?? '').trim() || '(blank)'; continue; }
                 const dateKey = bv.dateKey;
                 const closeMins = bv.mins;
                 const meterNo = String((row.length > 25 && row[25]) ? row[25] : (meterFallbackIdx !== -1 ? row[meterFallbackIdx] : '')).trim();
@@ -619,6 +619,12 @@
             const bvNote = ` • Contractor from BP (${headers[67] || 'no header'}) • Close date/time from BV (${headers[BV] || 'no header'})` + (noBV ? `, ${noBV} rows skipped: BV empty or unreadable` : '');
             els.dataStatus.textContent = `${sourceName} • ${parsed.length} OMMVVNL tickets loaded` + (skipped ? ` (${skipped} blank or non-OMMVVNL skipped)` : '');
             els.dataStatus.textContent += bvNote;
+            if (!parsed.length) {
+                const why = [];
+                if (skipped) why.push(`${skipped} rows were skipped because column BP (Contractor) is not OMMVVNL, for example: ${contrSample}`);
+                if (noBV) why.push(`${noBV} rows were skipped because column BV has no readable date and time (needs both, like 21/12/2026 08:13:40), for example: ${bvSample}`);
+                els.dataStatus.textContent = `${sourceName} • 0 tickets loaded out of ${matrix.length - 1} rows. ${why.join('. ') || 'No data rows found under the header.'}`;
+            }
             populateCascadingFilters();
             recalculateAndRender();
         }
