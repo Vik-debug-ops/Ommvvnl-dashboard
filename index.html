@@ -2444,8 +2444,11 @@ const METER_CONFIG = {
     if (S.tech !== tech) { S.tech = tech; S.limit = 25; S.q = ''; }
     const dr = rows.find(r => r.dateKey === day), ok = all.filter(t => (resolve(t) || {}).ok === true).length, no = meterMap ? all.length - ok : 0;
     const cv = rows.reduce((s, r) => s + r.rankVisits, 0);
+    const cc = {};
+    all.forEach(t => { const k = Object.keys(t.raw).find(x => /^contractor/i.test(x)); const v = k ? t.raw[k] : '(no contractor column)'; cc[v] = (cc[v] || 0) + 1; });
+    const ccText = Object.entries(cc).map(([k, v]) => `${esc(k)} (${v})`).join(', ');
     host.className = card + ' space-y-3';
-    host.innerHTML = `<div class="flex flex-wrap justify-between items-center gap-2"><h3 class="text-sm font-bold">Visits and closed tickets</h3><button type="button" data-exp="1" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold">Export CSV</button></div>
+    host.innerHTML = `<div class="flex flex-wrap justify-between items-center gap-2"><div><h3 class="text-sm font-bold">Visits and closed tickets</h3><div class="text-[11px] text-slate-500">Contractor on these tickets: ${ccText}</div></div><button type="button" data-exp="1" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold">Export CSV</button></div>
       <div class="grid grid-cols-2 md:grid-cols-5 gap-2">${tile('Visits on ' + esc(day), dr ? dr.visits : 0, (dr ? dr.rankVisits : 0) + ' counted for ranking')}${tile('Overall visits', all.length, cv + ' counted for ranking')}${tile('Days worked', rows.length, (all.length / rows.length).toFixed(1) + ' tickets per day')}
         ${meterMap ? tile('Resolved', ok, all.length ? Math.round(ok * 100 / all.length) + '% of tickets' : '', 'text-emerald-600') + tile('Not resolved', no, all.length ? Math.round(no * 100 / all.length) + '% of tickets' : '', 'text-rose-600') : tile('Resolved', '-', 'meter file not loaded')}</div>
       <div class="flex flex-wrap items-center gap-1.5 text-xs">${chip('data-sc', 'all', 'All days', S.scope === 'all')}${chip('data-sc', 'day', 'Selected day', S.scope === 'day')}
