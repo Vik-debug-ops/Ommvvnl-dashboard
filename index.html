@@ -571,13 +571,16 @@
 
             const parsed = [];
             let skipped = 0, noBV = 0, contrSample = '', bvSample = '';
+            const contrIdx = (() => { const i = headers.findIndex(x => /^contractor(\s*name)?$/i.test(x)); return i >= 0 ? i : 67; })();
+            const skippedBy = {};
 
             for (let i = 1; i < matrix.length; i++) {
                 const row = matrix[i];
                 if (!row || row.every(c => !String(c || '').trim())) continue;
 
                 // Contractor comes only from column BP; blank rows are dropped
-                if (!String(row[67] ?? '').toUpperCase().includes('OMMVVNL')) { skipped++; contrSample ||= String(row[67] ?? '').trim() || '(blank)'; continue; }
+                const cv = String(row[contrIdx] ?? '').trim();
+                if (cv.toUpperCase() !== 'OMMVVNL') { skipped++; contrSample ||= cv || '(blank)'; skippedBy[cv || '(blank)'] = (skippedBy[cv || '(blank)'] || 0) + 1; continue; }
 
                 const bv = parseBV(row[BV]);
                 if (!bv) { noBV++; bvSample ||= String(row[BV] ?? '').trim() || '(blank)'; continue; }
@@ -616,7 +619,7 @@
             for (const n in areas) home[n] = JSON.parse(Object.entries(areas[n]).sort((a, b) => b[1] - a[1])[0][0]);
             parsed.forEach(t => { t.workedIn = t.division; [t.zone, t.circle, t.division] = home[t.techName]; });
             rawTickets = parsed;
-            const bvNote = ` • Contractor from BP (${headers[67] || 'no header'}) • Close date/time from BV (${headers[BV] || 'no header'})` + (noBV ? `, ${noBV} rows skipped: BV empty or unreadable` : '');
+            const bvNote = ` • Only contractor OMMVVNL (column ${headers[contrIdx] || 'BP'}) • Close date/time from BV (${headers[BV] || 'no header'})` + (noBV ? `, ${noBV} rows skipped: BV empty or unreadable` : '') + (skipped ? ` • Skipped contractors: ${Object.entries(skippedBy).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, v]) => `${k} (${v})`).join(', ')}` : '');
             els.dataStatus.textContent = `${sourceName} • ${parsed.length} OMMVVNL tickets loaded` + (skipped ? ` (${skipped} blank or non-OMMVVNL skipped)` : '');
             els.dataStatus.textContent += bvNote;
             if (!parsed.length) {
@@ -1753,7 +1756,7 @@ button[data-opt-val][aria-checked="true"]::before { content: "✓"; border-color
         <div class="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-8 gap-2 mt-3">
           ${tile('Days worked', n)}${tile('Tickets', tk)}${tile('Counted visits / day', (sum(rows, r => r.rankVisits) / n).toFixed(1))}${tile('Avg score', Math.round(sum(rows, r => r.score) / n), 'text-blue-600')}
           ${tile('Late days', rows.filter(r => r.lateMins > 0).length, 'text-rose-600')}${tile('Idle alerts', sum(rows, r => r.idleCount), 'text-amber-600')}${tile('Distance', sum(rows, r => r.totalDistKm).toFixed(0) + ' km')}${tile('Best day', Math.max(...rows.map(r => r.score)), 'text-emerald-600')}</div></div>
-      <div id="pfTickets" data-tech="${esc(tech)}" data-day="${d.dateKey}"></div>
+      <div id="pfTickets" data-ptech="${esc(tech)}" data-pday="${d.dateKey}"></div>
       <div class="${card}"><div class="flex justify-between items-center mb-2"><h3 class="text-sm font-bold">Daily tickets (click a bar, or use ← → keys)</h3>
         <span class="text-[10px] text-slate-500"><b style="color:#10b981">■</b> 70+ <b style="color:#f59e0b">■</b> 45+ <b style="color:#f43f5e">■</b> below 45</span></div>
         <div class="overflow-x-auto"><svg id="pfChart" width="${Math.max(rows.length * bw + 8, 320)}" height="132" role="img" aria-label="Tickets per day">${bars}</svg></div></div>
@@ -2418,7 +2421,7 @@ const METER_CONFIG = {
   const tile = (k, v, sub = '', c = '') => `<div class="rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3"><div class="text-[10px] uppercase font-bold text-slate-500">${k}</div><div class="text-lg font-extrabold ${c}">${v}</div><div class="text-[10px] text-slate-500">${sub}</div></div>`;
   const chip = (attr, val, label, on) => `<button type="button" ${attr}="${val}" class="px-3 py-1 rounded-full font-bold ${on ? 'bg-blue-600 text-white' : 'bg-slate-100 dark:bg-slate-800'}">${label}</button>`;
   function data(host) {
-    const tech = host.dataset.tech, day = host.dataset.day, rows = summaryRows.filter(r => r.techName === tech);
+    const tech = host.dataset.ptech, day = host.dataset.pday, rows = summaryRows.filter(r => r.techName === tech);
     const all = []; rows.forEach(r => r.tickets.forEach(t => all.push(t)));
     return { tech, day, rows, all };
   }
