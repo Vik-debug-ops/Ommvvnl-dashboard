@@ -1702,6 +1702,7 @@ button[data-opt-val][aria-checked="true"]::before { content: "✓"; border-color
       <input id="pfName" list="pfNames" placeholder="Type or select a technician" class="flex-1 min-w-[200px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
       <datalist id="pfNames"></datalist>
       <button id="pfPrev" type="button" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold">← Prev</button><button id="pfNext" type="button" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold">Next →</button>
+      <button id="pfTix" type="button" class="px-3 py-2 rounded-xl bg-emerald-600 text-white font-semibold">All tickets</button>
       <button id="pfAtt" type="button" class="px-3 py-2 rounded-xl bg-blue-600 text-white font-semibold">Attendance history</button>
       <div id="pfTop" class="w-full flex flex-wrap gap-1.5"></div>
     </div>
@@ -1723,9 +1724,9 @@ button[data-opt-val][aria-checked="true"]::before { content: "✓"; border-color
     const body = $('pfBody');
     if (!summaryRows.length) { body.innerHTML = `<div class="${card} text-xs text-slate-400">Upload data or try the sample data.</div>`; return; }
     $('pfNames').innerHTML = [...new Set(summaryRows.map(r => r.techName))].sort().map(n => `<option value="${esc(n)}"></option>`).join('');
-    const rk = ranked(), list = pfMode === 'top' ? rk.slice(0, 8) : pfMode === 'bottom' ? rk.slice(-8).reverse() : rk;
+    const rk = ranked(), list = pfMode === 'none' ? [] : pfMode === 'top' ? rk.slice(0, 8) : pfMode === 'bottom' ? rk.slice(-8).reverse() : rk;
     const mb = (k, t) => `<button type="button" data-mode="${k}" class="px-3 py-1 rounded-full font-bold ${pfMode === k ? 'bg-blue-600 text-white' : 'bg-slate-100 dark:bg-slate-800'}">${t}</button>`;
-    $('pfTop').innerHTML = `<div class="w-full flex flex-wrap gap-1.5">${mb('top', 'Top 8')}${mb('bottom', 'Bottom 8')}${mb('all', 'All (' + rk.length + ')')}<span class="text-slate-400 py-1">by average score</span></div>
+    $('pfTop').innerHTML = `<div class="w-full flex flex-wrap gap-1.5">${mb('top', 'Top 8')}${mb('bottom', 'Bottom 8')}${mb('all', 'All (' + rk.length + ')')}<span class="text-slate-400 py-1">by average score (click again to unselect)</span></div>
       <div class="w-full flex flex-wrap gap-1.5 ${pfMode === 'all' ? 'max-h-44 overflow-y-auto' : ''}">${list.map(o => `<button type="button" data-t="${esc(o.n)}" class="px-2.5 py-1 rounded-full font-semibold ${o.n === tech ? 'bg-blue-600 text-white' : 'bg-slate-100 dark:bg-slate-800 hover:bg-blue-100 dark:hover:bg-blue-950'}">${esc(o.n)} <span class="opacity-70">${o.avg}</span></button>`).join('')}</div>`;
     if (!summaryRows.some(r => r.techName === tech)) tech = summaryRows[0].techName;
     $('pfName').value = tech;
@@ -1784,9 +1785,10 @@ button[data-opt-val][aria-checked="true"]::before { content: "✓"; border-color
     const t = e.target.closest('[data-t]'), g = e.target.closest('[data-day]');
     if (t) { tech = t.dataset.t; render(); }
     if (g) { day = g.dataset.day; render(); }
-    const md = e.target.closest('[data-mode]'); if (md) { pfMode = md.dataset.mode; render(); }
+    const md = e.target.closest('[data-mode]'); if (md) { pfMode = pfMode === md.dataset.mode ? 'none' : md.dataset.mode; render(); }
     if (e.target.id === 'pfPrev' || e.target.id === 'pfNext') { const l = ranked(), i = l.findIndex(o => o.n === tech) + (e.target.id === 'pfNext' ? 1 : -1); if (l[i]) { tech = l[i].n; render(); } }
     if (e.target.id === 'pfAtt') openTechAttendanceModal(tech);
+    if (e.target.id === 'pfTix') openTickets(tech);
     if (e.target.id === 'pfRoute') openRouteModalByKey(tech, day);
   });
   document.addEventListener('keydown', e => {
@@ -1798,9 +1800,9 @@ button[data-opt-val][aria-checked="true"]::before { content: "✓"; border-color
   const base = renderSummaryTable;
   renderSummaryTable = function () {
     base();
-    [...els.summaryTbody.rows].forEach(tr => { const c = tr.cells[1], m = c && (c.querySelector('button')?.getAttribute('onclick') || '').match(/^openRouteModalByKey\('(.*)','[^']*'\)$/); if (m) c.insertAdjacentHTML('beforeend', `<button type="button" data-prof="${esc(m[1])}" class="text-[10px] font-semibold text-slate-500 hover:text-blue-600">Profile →</button>`); });
+    [...els.summaryTbody.rows].forEach(tr => { const c = tr.cells[1], m = c && (c.querySelector('button')?.getAttribute('onclick') || '').match(/^openRouteModalByKey\('(.*)','[^']*'\)$/); if (m) c.insertAdjacentHTML('beforeend', `<button type="button" data-prof="${esc(m[1])}" class="text-[10px] font-semibold text-slate-500 hover:text-blue-600">Profile →</button><button type="button" data-tix="${esc(m[1])}" class="ml-2 text-[10px] font-semibold text-slate-500 hover:text-blue-600">Tickets →</button>`); });
   };
-  els.summaryTbody.addEventListener('click', e => { const b = e.target.closest('[data-prof]'); if (b) open(b.dataset.prof); });
+  els.summaryTbody.addEventListener('click', e => { const b = e.target.closest('[data-prof]'), x = e.target.closest('[data-tix]'); if (b) open(b.dataset.prof); if (x) openTickets(x.dataset.tix); });
   const prevRecalc = updateKPIs;
   updateKPIs = function () { prevRecalc(); if (!sec.classList.contains('hidden')) render(); };
 })();
@@ -1825,11 +1827,11 @@ button[data-opt-val][aria-checked="true"]::before { content: "✓"; border-color
     <div class="${card}"><h3 class="text-sm font-bold mb-2">When are tickets closed? (weekday x hour)</h3><div id="anHeat" class="overflow-x-auto"></div></div>
     <div class="${card}"><div class="flex flex-wrap items-center gap-2 mb-2 text-xs"><h3 class="text-sm font-bold">Compare technicians (up to 4)</h3>
       <input id="anCmpIn" list="anCmpList" placeholder="Add a technician" class="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800"><datalist id="anCmpList"></datalist>
-      <button id="anCmpTop" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 font-semibold">Top 3</button><button id="anCmpLow" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 font-semibold">Bottom 3</button></div>
+      <button id="anCmpTop" type="button">Top 3</button><button id="anCmpLow" type="button">Bottom 3</button><button id="anCmpClear" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 font-semibold text-rose-600">Clear all</button></div>
       <div id="anCmp" class="overflow-x-auto text-xs"></div></div>`;
   $('profileSection').after(sec);
 
-  let metric = 'visits', band = 'good', cmp = [];
+  let metric = 'visits', band = 'good', cmp = [], preset = '';
   const sum = (a, f) => a.reduce((s, x) => s + f(x), 0);
   const M = {
     visits: ['Tickets / day', d => sum(d, r => r.visits)],
@@ -1874,6 +1876,8 @@ button[data-opt-val][aria-checked="true"]::before { content: "✓"; border-color
       ${g.map((row, d) => `<span class="text-slate-500 py-1">${nm[d]}</span>` + row.map((n, hr) => `<span title="${nm[d]} ${hr}:00 - ${n} tickets" class="rounded text-center py-1 ${n / max > 0.55 ? 'text-white' : ''}" style="background:rgba(37,99,235,${n ? 0.1 + n / max * 0.9 : 0.04})">${n || ''}</span>`).join('')).join('')}</div>`;
   }
   function compare() {
+    const pc = on => 'px-2.5 py-1.5 rounded-lg font-semibold ' + (on ? 'bg-blue-600 text-white' : 'bg-slate-100 dark:bg-slate-800');
+    $('anCmpTop').className = pc(preset === 'top'); $('anCmpLow').className = pc(preset === 'low');
     const all = techs(), pick = cmp.map(n => all.find(o => o.n === n)).filter(Boolean);
     $('anCmpList').innerHTML = all.map(o => `<option value="${esc(o.n)}"></option>`).join('');
     if (!pick.length) { $('anCmp').innerHTML = '<span class="text-slate-400">Add technicians (or use Top 3 / Bottom 3) to compare.</span>'; return; }
@@ -1885,15 +1889,16 @@ button[data-opt-val][aria-checked="true"]::before { content: "✓"; border-color
     if (!summaryRows.length) { sec.querySelectorAll('[id^="an"]').forEach(e => e.innerHTML = '<span class="text-xs text-slate-400">Upload data or try the sample data.</span>'); return; }
     trend(); bands(); attention(); heat(); compare();
   }
-  const addCmp = n => { if (n && !cmp.includes(n) && cmp.length < 4) cmp.push(n); compare(); };
+  const addCmp = n => { if (n && !cmp.includes(n) && cmp.length < 4) { cmp.push(n); preset = ''; } compare(); };
   sec.addEventListener('click', e => {
     const m = e.target.closest('[data-m]'), b = e.target.closest('[data-b]'), p = e.target.closest('[data-p]'), r = e.target.closest('[data-rm]');
     if (m) { metric = m.dataset.m; trend(); }
     if (b) { band = b.dataset.b; bands(); }
     if (p) openTechProfile(p.dataset.p);
-    if (r) { cmp = cmp.filter(n => n !== r.dataset.rm); compare(); }
-    if (e.target.id === 'anCmpTop') { cmp = techs().sort((a, b) => b.avg - a.avg).slice(0, 3).map(o => o.n); compare(); }
-    if (e.target.id === 'anCmpLow') { cmp = techs().sort((a, b) => a.avg - b.avg).slice(0, 3).map(o => o.n); compare(); }
+    if (r) { cmp = cmp.filter(n => n !== r.dataset.rm); preset = ''; compare(); }
+    if (e.target.id === 'anCmpTop') { preset = preset === 'top' ? '' : 'top'; cmp = preset ? techs().sort((a, b) => b.avg - a.avg).slice(0, 3).map(o => o.n) : []; compare(); }
+    if (e.target.id === 'anCmpLow') { preset = preset === 'low' ? '' : 'low'; cmp = preset ? techs().sort((a, b) => a.avg - b.avg).slice(0, 3).map(o => o.n) : []; compare(); }
+    if (e.target.id === 'anCmpClear') { cmp = []; preset = ''; compare(); }
   });
   $('anCmpIn').addEventListener('change', e => { const q = e.target.value.trim().toLowerCase(), o = techs().find(x => x.n.toLowerCase() === q) || techs().find(x => x.n.toLowerCase().includes(q)); addCmp(o && o.n); e.target.value = ''; });
   const baseSwitch = switchViewTab;
@@ -2214,6 +2219,7 @@ button[data-opt-val][aria-checked="true"]::before { content: "✓"; border-color
 const SHEET_CONFIG = {
   url: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRykkYp9dRNmgtXBaGjXpCFl12n0cKWfHIcjx1WYLx14_WEdZ-x-6v8f46HBGvgb4QJhUImQzBTrMpi/pub?gid=1488840994&single=true&output=csv',                 // e.g. 'https://docs.google.com/spreadsheets/d/e/2PACX-.../pub?gid=0&single=true&output=csv'
   refreshMinutes: 5,       // visitors get fresh data this often (0 = only on page load)
+  dataFile: 'data/latest.csv.gz',  // optional: a data file in this website's repository (published from the owner panel). Used first when it exists.
   ownerHash: '53dd2fcc38503716307168b957899dc8aa0d014a5cbf5fad1a999f07c4c8bb95'    // SHA-256 of the owner passphrase. Default passphrase: change-me-owner (change it!)
 };
 (() => {
@@ -2237,36 +2243,70 @@ const SHEET_CONFIG = {
     if (vis) omLoader.show('Syncing Google Sheet...');
     try { return await loadInner(force); } finally { if (vis) omLoader.hide(); }
   }
+  // reading big files in a background worker keeps the page smooth; only OMMVVNL rows are kept
+  const WORKER_SRC = `importScripts('https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js');
+onmessage = async e => {
+  try {
+    let blob = e.data.blob;
+    if (e.data.gz) blob = await new Response(blob.stream().pipeThrough(new DecompressionStream('gzip'))).blob();
+    const kept = []; let ci = -1, head = null;
+    Papa.parse(new File([blob], 'd.csv'), { skipEmptyLines: true, chunkSize: 4194304,
+      chunk: r => { for (const row of r.data) { if (!head) { head = row; ci = row.findIndex(x => /^contractor(\\s*name)?$/i.test(String(x).trim())); if (ci < 0) ci = 67; kept.push(row); } else if (String(row[ci] == null ? '' : row[ci]).trim().toUpperCase() === 'OMMVVNL') kept.push(row); } postMessage({ p: Math.round(r.meta.cursor * 100 / Math.max(1, blob.size)) }); },
+      complete: () => postMessage(e.data.csv ? { csv: Papa.unparse(kept), n: kept.length - 1 } : { rows: kept }),
+      error: err => postMessage({ err: String(err) }) });
+  } catch (err) { postMessage({ err: String(err && err.message || err) }); }
+};`;
+  function viaWorker(blob, gz, csv, label) {
+    return new Promise((ok, bad) => {
+      let w; try { w = new Worker(URL.createObjectURL(new Blob([WORKER_SRC], { type: 'text/javascript' }))); } catch (e) { return bad(e); }
+      w.onmessage = ev => { const d = ev.data; if (d.p != null) { els.dataStatus.textContent = `Reading ${label}: ${Math.min(99, d.p)}%`; return; } w.terminate(); d.err ? bad(new Error(d.err)) : ok(d); };
+      w.onerror = () => { w.terminate(); bad(new Error('worker failed')); };
+      w.postMessage({ blob, gz, csv });
+    });
+  }
+  async function readRows(blob, gz, label) {
+    try { return (await viaWorker(blob, gz, false, label)).rows; } catch (e) { console.warn('Worker unavailable, reading on the main thread', e); }
+    if (gz) blob = await new Response(blob.stream().pipeThrough(new DecompressionStream('gzip'))).blob();
+    return new Promise((ok, bad) => {
+      const all = [];
+      Papa.parse(new File([blob], 'data.csv'), { skipEmptyLines: true, chunkSize: 1048576,
+        chunk: r => { for (const x of r.data) all.push(x); els.dataStatus.textContent = `Reading ${label}: ${Math.min(99, Math.round(r.meta.cursor * 100 / blob.size))}%`; },
+        complete: () => ok(all), error: bad });
+    });
+  }
+  window.omWorkerParse = viaWorker;
   async function loadInner(force) {
+    const own = isOwner() && ls.get('omSheetUrl');
     const url = sourceUrl();
-    if (!url) { if (!isOwner()) els.dataStatus.textContent = 'No data source configured yet.'; return false; }
-    if (!/output=csv|\/pub\?/.test(url)) { els.dataStatus.textContent = 'Sheet link must be a "Publish to web" CSV link.'; return false; }
     if (loading) return false; loading = true;
-    if (!lastText) els.dataStatus.textContent = 'Loading data from Google Sheet...';
+    if (!lastText) els.dataStatus.textContent = 'Loading data...';
     try {
-      const res = await fetch(url, { cache: 'no-store' });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const blob = await res.blob();
-      if (/^\s*<(!doctype|html)/i.test(await blob.slice(0, 300).text())) throw new Error('the sheet is not published to the web');
-      const sig = blob.size + ':' + await blob.slice(Math.max(0, blob.size - 2000)).text();
+      let blob = null, gz = false, label = 'Google Sheet';
+      if (SHEET_CONFIG.dataFile && !own) {
+        try { const r = await fetch(SHEET_CONFIG.dataFile, { cache: 'no-cache' }); if (r.ok) { blob = await r.blob(); gz = true; label = 'Published data'; } } catch (e) { /* no data file yet: use the sheet */ }
+      }
+      if (!blob) {
+        if (!url) { loading = false; if (!isOwner()) els.dataStatus.textContent = 'No data source configured yet.'; return false; }
+        if (!/output=csv|\/pub\?/.test(url)) { loading = false; els.dataStatus.textContent = 'Sheet link must be a "Publish to web" CSV link.'; return false; }
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        blob = await res.blob();
+        if (/^\s*<(!doctype|html)/i.test(await blob.slice(0, 300).text())) throw new Error('the sheet is not published to the web');
+      }
+      const sig = label + blob.size + ':' + await blob.slice(Math.max(0, blob.size - 2000)).text();
       if (sig === lastText && !force) { loading = false; return true; }
       els.dataStatus.textContent = `Downloaded ${(blob.size / 1048576).toFixed(1)} MB, reading rows...`;
-      const rows = await new Promise((ok, bad) => {
-        const all = [];
-        Papa.parse(new File([blob], 'sheet.csv'), { skipEmptyLines: true, chunkSize: 1048576,
-          chunk: r => { for (const x of r.data) all.push(x); els.dataStatus.textContent = `Reading Google Sheet: ${Math.min(99, Math.round(r.meta.cursor * 100 / blob.size))}%`; },
-          complete: () => ok(all), error: bad });
-      });
+      const rows = await readRows(blob, gz, label);
       lastText = sig; lastError = '';
-      processMatrix(rows, 'Google Sheet');
+      processMatrix(rows, label);
       els.dataStatus.textContent += ` • Synced ${clock()}`;
       loading = false; return true;
     } catch (err) {
       console.error(err); loading = false;
       const m = String(err && err.message || err);
       lastError = (/failed to fetch|networkerror|load failed/i.test(m) ? 'the browser blocked or could not reach Google' : m) + (location.protocol === 'file:' ? '. This page is opened as a local file: open the website from its GitHub link instead' : '');
-      if (!lastText) els.dataStatus.textContent = 'Could not load the Google Sheet: ' + lastError + '.';
-      else toast('Sheet refresh failed, showing the last loaded data');
+      if (!lastText) els.dataStatus.textContent = 'Could not load the data: ' + lastError + '.';
+      else toast('Refresh failed, showing the last loaded data');
       return false;
     }
   }
@@ -2373,7 +2413,7 @@ const METER_CONFIG = {
     info = `Meter file: ${meterMap.size} meters | meter column "${head[mi]}" | date column "${head[di]}"` + (bad ? ` | ${bad} rows skipped (unreadable date, e.g. ${sample})` : '');
     return true;
   }
-  const afterLoad = () => { paintRes(); if ($('pfTickets')) fillTickets(true); const m = $('mtMsg'); if (m) m.textContent = info; };
+  const afterLoad = () => { document.dispatchEvent(new Event('om-meter')); paintRes(); if ($('pfTickets')) fillTickets(true); const m = $('mtMsg'); if (m) m.textContent = info; };
   const parse = (file) => new Promise((ok, bad) => { const all = []; Papa.parse(file, { skipEmptyLines: true, chunkSize: 1048576, chunk: r => { for (const x of r.data) all.push(x); }, complete: () => ok(all), error: bad }); });
   async function loadRemote(quiet) {
     const u = url(); if (!u) return;
@@ -2492,6 +2532,209 @@ const METER_CONFIG = {
     omLoader.hide(); afterLoad();
   });
   if (url()) { loadRemote(false); const m = Number(SHEET_CONFIG.refreshMinutes); if (m > 0) setInterval(() => { if (!document.hidden) loadRemote(true); }, m * 60000); }
+})();
+</script>
+<script>
+// ================== TICKET DETAILS + RESOLUTION TABS ==================
+(() => {
+  const $ = id => document.getElementById(id);
+  const card = 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm';
+  const inp = 'px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800';
+  const sum = (a, f) => a.reduce((s, x) => s + f(x), 0);
+  const proto = document.querySelector('[data-view-tab="DEEP"]');
+  const mkTab = (key, label, after) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.viewTab = key; b.textContent = label; b.className = proto.className; after.after(b); b.addEventListener('click', () => switchViewTab(key)); return b; };
+  mkTab('TICKETS', 'Ticket Details', document.querySelector('[data-view-tab="PROFILE"]'));
+  mkTab('RESOLUTION', 'Resolution', proto);
+  const meterOn = () => window.omResolve && omResolve({ meterNo: '', dateKey: '0' }) !== null;
+  const badge = x => !x ? '' : x.ok ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-bold whitespace-nowrap">Resolved | ${esc(x.on)}</span>` : `<span title="${esc(x.why)}" class="px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 font-bold">Not resolved</span>`;
+  const none = '<span class="text-xs text-slate-400">Upload data or wait for the Google Sheet to load.</span>';
+  const pill = (on) => 'px-3 py-1 rounded-full font-bold ' + (on ? 'bg-blue-600 text-white' : 'bg-slate-100 dark:bg-slate-800');
+  const pager = (page, pages, key) => {
+    const nums = [...new Set([1, page - 1, page, page + 1, pages].filter(p => p >= 1 && p <= pages))].sort((a, b) => a - b); let out = '', last = 0;
+    const b = (l, p, on, off) => `<button type="button" data-${key}="${p}" ${off ? 'disabled' : ''} class="min-w-[32px] px-2.5 py-1.5 rounded-lg font-semibold ${on ? 'bg-blue-600 text-white' : 'bg-slate-100 dark:bg-slate-800'} ${off ? 'opacity-40' : ''}">${l}</button>`;
+    out += b('Prev', page - 1, false, page === 1); nums.forEach(p => { if (p - last > 1) out += '<span class="px-1 text-slate-400">…</span>'; out += b(p, p, p === page, false); last = p; }); return out + b('Next', page + 1, false, page === pages);
+  };
+
+  // ----- Ticket Details
+  const td = document.createElement('section'); td.id = 'ticketSection'; td.className = 'hidden space-y-3';
+  td.innerHTML = `<div class="${card} space-y-3"><div class="flex flex-wrap items-center gap-2 text-xs"><strong class="text-sm">Ticket Details</strong>
+      <input id="tdTech" list="tdTechs" placeholder="All technicians (type to pick one)" class="${inp} flex-1 min-w-[200px]"><datalist id="tdTechs"></datalist>
+      <select id="tdDate" class="${inp}"></select>
+      <input id="tdQ" placeholder="Search ticket or meter" class="${inp} min-w-[170px]">
+      <select id="tdSort" class="${inp}"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="tech">By technician</option></select>
+      <button id="tdExp" type="button" class="px-3 py-2 rounded-xl bg-emerald-600 text-white font-semibold">Export CSV</button></div>
+      <div id="tdChips" class="flex flex-wrap items-center gap-1.5 text-xs"></div><div id="tdSummary" class="text-xs text-slate-500"></div></div>
+    <div class="${card}"><div class="overflow-x-auto"><table class="w-full text-xs"><thead class="text-left text-slate-500"><tr><th class="p-2">Date</th><th class="p-2">Time</th><th class="p-2">Technician</th><th class="p-2">Ticket</th><th class="p-2">Meter</th><th class="p-2">Area</th><th class="p-2">Status</th></tr></thead><tbody id="tdBody"></tbody></table></div>
+      <div id="tdPager" class="flex flex-wrap items-center justify-between gap-2 mt-3 text-xs"></div></div>`;
+  $('deepSection').after(td);
+  const TD = { tech: '', status: 'all', date: '', q: '', dup: false, sort: 'new', page: 1, size: 25, open: new Set() };
+  let flatFor = null, flatList = [], cur = [];
+  const flat = () => {
+    if (flatFor === summaryRows) return flatList;
+    const c = {}; flatList = [];
+    summaryRows.forEach(r => r.tickets.forEach(t => { const k = r.techName + '|' + t.dateKey + '|' + (t.meterNo || ''); c[k] = (c[k] || 0) + 1; flatList.push({ t, n: r.techName, k }); }));
+    flatList.forEach(o => { o.dup = !!o.t.meterNo && c[o.k] > 1; }); flatFor = summaryRows; return flatList;
+  };
+  const filt = () => {
+    const q = TD.q.toLowerCase();
+    const a = flat().filter(o => (!TD.tech || o.n === TD.tech) && (!TD.date || o.t.dateKey === TD.date) && (!TD.dup || o.dup) &&
+      (TD.status === 'all' || (omResolve(o.t) || {}).ok === (TD.status === 'ok')) && (!q || `${o.t.ticketRef} ${o.t.meterNo}`.toLowerCase().includes(q)));
+    const s = TD.sort; return a.sort((x, y) => s === 'old' ? x.t.dateKey.localeCompare(y.t.dateKey) || x.t.closeMins - y.t.closeMins : s === 'tech' ? x.n.localeCompare(y.n) || y.t.dateKey.localeCompare(x.t.dateKey) : y.t.dateKey.localeCompare(x.t.dateKey) || x.t.closeMins - y.t.closeMins);
+  };
+  function drawTD() {
+    if (!summaryRows.length) { $('tdBody').innerHTML = `<tr><td colspan="7" class="p-3">${none}</td></tr>`; $('tdPager').innerHTML = ''; $('tdSummary').textContent = ''; return; }
+    const names = [...new Set(summaryRows.map(r => r.techName))].sort(), dates = [...new Set(summaryRows.map(r => r.dateKey))].sort().reverse();
+    $('tdTechs').innerHTML = names.map(n => `<option value="${esc(n)}"></option>`).join('');
+    $('tdDate').innerHTML = '<option value="">All dates</option>' + dates.map(d => `<option ${d === TD.date ? 'selected' : ''}>${esc(d)}</option>`).join('');
+    $('tdTech').value = TD.tech; $('tdSort').value = TD.sort;
+    if (document.activeElement !== $('tdQ')) $('tdQ').value = TD.q;
+    cur = filt();
+    const pages = Math.max(1, Math.ceil(cur.length / TD.size)); TD.page = Math.min(Math.max(1, TD.page), pages);
+    const rows = cur.slice((TD.page - 1) * TD.size, TD.page * TD.size);
+    $('tdChips').innerHTML = (meterOn() ? ['all', 'ok', 'no'].map(k => `<button type="button" data-ts="${k}" class="${pill(TD.status === k)}">${{ all: 'All tickets', ok: 'Resolved', no: 'Not resolved' }[k]}</button>`).join('') : '') +
+      `<button type="button" data-tdup="1" class="${pill(TD.dup)}">Duplicate closures only</button>` + (TD.tech || TD.date || TD.q || TD.dup || TD.status !== 'all' ? '<button type="button" data-tclr="1" class="px-3 py-1 rounded-full font-bold text-rose-600 bg-slate-100 dark:bg-slate-800">Clear filters</button>' : '');
+    const ok = meterOn() ? cur.filter(o => omResolve(o.t).ok).length : 0;
+    $('tdSummary').textContent = `${cur.length} tickets | ${new Set(cur.map(o => o.n)).size} technician(s) | ${new Set(cur.map(o => o.t.dateKey)).size} day(s)` + (meterOn() ? ` | ${ok} resolved, ${cur.length - ok} not resolved` : '') + ` | ${cur.filter(o => o.dup).length} duplicate closures`;
+    $('tdBody').innerHTML = rows.map((o, i) => { const t = o.t, id = TD.page + ':' + i, open = TD.open.has(id);
+      return `<tr data-r="${id}" class="border-t border-slate-100 dark:border-slate-800 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-950"><td class="p-2 font-bold whitespace-nowrap">${esc(t.dateKey)}</td><td class="p-2 whitespace-nowrap">${esc(t.closeTimeLabel)}</td><td class="p-2">${esc(o.n)}</td><td class="p-2">${esc(t.ticketRef)}${o.dup ? ' <span class="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-950 text-amber-700 font-bold">duplicate</span>' : ''}</td><td class="p-2">${esc(t.meterNo || '')}</td><td class="p-2 text-slate-500">${esc(t.workedIn || t.division)}</td><td class="p-2">${badge(omResolve(t))}</td></tr>` +
+        (open ? `<tr><td colspan="7" class="p-3 bg-slate-50 dark:bg-slate-950"><div class="flex flex-wrap gap-2 mb-2"><button type="button" data-tprof="${esc(o.n)}" class="px-3 py-1 rounded-lg bg-blue-600 text-white font-semibold">Open profile</button>${t.lat && t.lng ? `<a href="https://www.google.com/maps?q=${t.lat},${t.lng}" target="_blank" rel="noopener" class="px-3 py-1 rounded-lg bg-emerald-600 text-white font-semibold">GPS Pin</a>` : ''}</div><div class="grid grid-cols-2 md:grid-cols-4 gap-1.5">${Object.entries(t.raw).map(([k, v]) => `<div class="p-1.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800"><div class="text-[10px] text-slate-400">${esc(k)}</div><div class="text-[11px] font-semibold break-words">${esc(v)}</div></div>`).join('')}</div></td></tr>` : ''); }).join('') || '<tr><td colspan="7" class="p-4 text-center text-slate-400">No tickets match these filters.</td></tr>';
+    $('tdPager').innerHTML = `<label class="flex items-center gap-2">Rows per page <select id="tdSize" class="${inp} py-1">${[10, 25, 50, 100].map(s => `<option ${s === TD.size ? 'selected' : ''}>${s}</option>`).join('')}</select></label><span class="text-slate-500">Showing ${cur.length ? (TD.page - 1) * TD.size + 1 : 0}-${Math.min(cur.length, TD.page * TD.size)} of ${cur.length}</span><div class="flex items-center gap-1">${pager(TD.page, pages, 'tp')}</div>`;
+  }
+  td.addEventListener('click', e => {
+    const s = e.target.closest('[data-ts]'), p = e.target.closest('[data-tp]'), r = e.target.closest('[data-r]'), pr = e.target.closest('[data-tprof]');
+    if (s) { TD.status = s.dataset.ts; TD.page = 1; drawTD(); }
+    else if (p && !p.disabled) { TD.page = +p.dataset.tp; drawTD(); }
+    else if (e.target.closest('[data-tdup]')) { TD.dup = !TD.dup; TD.page = 1; drawTD(); }
+    else if (e.target.closest('[data-tclr]')) { Object.assign(TD, { tech: '', status: 'all', date: '', q: '', dup: false, page: 1 }); drawTD(); }
+    else if (pr) openTechProfile(pr.dataset.tprof);
+    else if (r && !e.target.closest('a,button')) { TD.open.has(r.dataset.r) ? TD.open.delete(r.dataset.r) : TD.open.add(r.dataset.r); drawTD(); }
+  });
+  td.addEventListener('change', e => {
+    const id = e.target.id;
+    if (id === 'tdTech') { const v = e.target.value.trim().toLowerCase(), n = [...new Set(summaryRows.map(r => r.techName))].find(x => x.toLowerCase() === v) || (v && [...new Set(summaryRows.map(r => r.techName))].find(x => x.toLowerCase().includes(v))); TD.tech = n || ''; }
+    if (id === 'tdDate') TD.date = e.target.value;
+    if (id === 'tdSort') TD.sort = e.target.value;
+    if (id === 'tdSize') TD.size = +e.target.value;
+    TD.page = 1; TD.open.clear(); drawTD();
+  });
+  let qt; td.addEventListener('input', e => { if (e.target.id === 'tdQ') { clearTimeout(qt); qt = setTimeout(() => { TD.q = e.target.value; TD.page = 1; drawTD(); }, 250); } });
+  $('tdExp').addEventListener('click', () => { if (!cur.length) return; downloadCsv('ticket_details.csv', [['Date', 'Time', 'Technician', 'Ticket', 'Meter', 'Division worked in', 'Duplicate closure', 'Status', 'Online date / reason'], ...cur.map(o => { const x = omResolve(o.t); return [o.t.dateKey, o.t.closeTimeLabel, o.n, o.t.ticketRef, o.t.meterNo, o.t.workedIn || o.t.division, o.dup ? 'Yes' : '', x ? (x.ok ? 'Resolved' : 'Not resolved') : '', x ? (x.ok ? x.on : x.why) : '']; })]); });
+  window.openTickets = (name, opts) => { Object.assign(TD, { tech: name || '', status: 'all', date: '', q: '', dup: false, page: 1 }, opts || {}); TD.open.clear(); switchViewTab('TICKETS'); requestAnimationFrame(() => td.scrollIntoView({ behavior: 'smooth', block: 'start' })); };
+
+  // ----- Resolution analysis
+  const rs = document.createElement('section'); rs.id = 'resolutionSection'; rs.className = 'hidden space-y-4';
+  rs.innerHTML = `<div id="rsTiles" class="grid grid-cols-2 md:grid-cols-5 gap-2"></div>
+    <div class="${card}"><h3 class="text-sm font-bold mb-2">Resolved vs not resolved by day (click a bar to see its tickets)</h3><div id="rsDays" class="overflow-x-auto"></div></div>
+    <div class="${card}"><div class="flex flex-wrap justify-between items-center gap-2 mb-2"><h3 class="text-sm font-bold">By technician</h3><div id="rsSort" class="flex gap-1.5 text-xs"></div></div><div id="rsTech" class="overflow-x-auto text-xs"></div></div>
+    <div class="${card}"><div class="flex flex-wrap justify-between items-center gap-2 mb-2"><h3 class="text-sm font-bold">By area</h3><select id="rsLevel" class="${inp} py-1 text-xs"><option value="zone">Zone</option><option value="circle" selected>Circle</option><option value="division">Division</option></select></div><div id="rsArea" class="overflow-x-auto text-xs"></div></div>`;
+  td.after(rs); $('deepSection').after(rs);
+  const RS = { sort: 'no', limit: 15 };
+  function drawRS() {
+    if (!summaryRows.length) { rs.querySelectorAll('div[id^="rs"]').forEach(e => { if (e.id !== 'rsSort') e.innerHTML = none; }); return; }
+    if (!meterOn()) { $('rsTiles').innerHTML = `<div class="col-span-full ${card} text-xs text-slate-500">The meter online file is not loaded yet, so resolved status is not available. ${document.body.classList.contains('is-owner') ? 'Open Sync Sheet and add the meter file link.' : ''}</div>`; ['rsDays', 'rsTech', 'rsArea', 'rsSort'].forEach(i => $(i).innerHTML = ''); return; }
+    const all = flat(), st = all.map(o => omResolve(o.t)), ok = st.filter(x => x.ok).length, no = all.length - ok, nf = st.filter(x => !x.ok && /not found/.test(x.why)).length;
+    const tile = (k, v, c = '') => `<div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3"><div class="text-[10px] uppercase font-bold text-slate-500">${k}</div><div class="text-2xl font-extrabold ${c}">${v}</div></div>`;
+    $('rsTiles').innerHTML = tile('Tickets', all.length) + tile('Resolved', ok, 'text-emerald-600') + tile('Not resolved', no, 'text-rose-600') + tile('Resolved %', all.length ? Math.round(ok * 100 / all.length) + '%' : '-', 'text-blue-600') + tile('Meter not in file', nf, 'text-amber-600');
+    const by = {}; all.forEach((o, i) => { const d = (by[o.t.dateKey] ||= { ok: 0, no: 0 }); st[i].ok ? d.ok++ : d.no++; });
+    const days = Object.keys(by).sort(), mx = Math.max(...days.map(d => by[d].ok + by[d].no), 1), bw = 30;
+    $('rsDays').innerHTML = `<svg width="${Math.max(days.length * bw + 20, 320)}" height="170" role="img" aria-label="Resolved and not resolved tickets per day">${days.map((d, i) => { const a = by[d].ok / mx * 110, b = by[d].no / mx * 110; return `<g data-rd="${d}" class="cursor-pointer"><title>${d}: ${by[d].ok} resolved, ${by[d].no} not resolved</title><rect x="${i * bw + 6}" y="${130 - a - b}" width="${bw - 10}" height="${b}" fill="#f43f5e"/><rect x="${i * bw + 6}" y="${130 - a}" width="${bw - 10}" height="${a}" fill="#10b981"/><text x="${i * bw + bw / 2 + 1}" y="145" font-size="8" text-anchor="middle" fill="#64748b">${d.slice(8)}</text><text x="${i * bw + bw / 2 + 1}" y="157" font-size="7" text-anchor="middle" fill="#94a3b8">${d.slice(5, 7)}</text></g>`; }).join('')}</svg>`;
+    const T = {}; all.forEach((o, i) => { const x = (T[o.n] ||= { n: o.n, ok: 0, no: 0 }); st[i].ok ? x.ok++ : x.no++; });
+    const list = Object.values(T).map(x => ({ ...x, tot: x.ok + x.no, pc: Math.round(x.ok * 100 / (x.ok + x.no)) }));
+    list.sort(RS.sort === 'no' ? (a, b) => b.no - a.no : RS.sort === 'low' ? (a, b) => a.pc - b.pc || b.tot - a.tot : (a, b) => b.pc - a.pc || b.tot - a.tot);
+    $('rsSort').innerHTML = [['no', 'Most not resolved'], ['low', 'Lowest resolved %'], ['high', 'Highest resolved %']].map(([k, l]) => `<button type="button" data-rsort="${k}" class="${pill(RS.sort === k)}">${l}</button>`).join('');
+    $('rsTech').innerHTML = `<table class="w-full"><thead class="text-slate-500 text-left"><tr><th class="p-2">Technician</th><th class="p-2">Tickets</th><th class="p-2">Resolved</th><th class="p-2">Not resolved</th><th class="p-2 w-40">Resolved %</th></tr></thead><tbody>${list.slice(0, RS.limit).map(x => `<tr data-rt="${esc(x.n)}" title="See not resolved tickets" class="border-t border-slate-100 dark:border-slate-800 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-950"><td class="p-2 font-bold">${esc(x.n)}</td><td class="p-2">${x.tot}</td><td class="p-2 text-emerald-600 font-bold">${x.ok}</td><td class="p-2 text-rose-600 font-bold">${x.no}</td><td class="p-2"><div class="h-2 rounded-full bg-rose-200 dark:bg-rose-950"><div class="h-full rounded-full bg-emerald-500" style="width:${x.pc}%"></div></div><span class="text-slate-500">${x.pc}%</span></td></tr>`).join('')}</tbody></table>` + (list.length > RS.limit ? `<button type="button" data-rmore="1" class="mt-2 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 font-semibold">Show 15 more (${list.length - RS.limit} left)</button>` : '');
+    const lv = $('rsLevel').value, A = {}; all.forEach((o, i) => { const x = (A[o.t[lv]] ||= { ok: 0, no: 0 }); st[i].ok ? x.ok++ : x.no++; });
+    $('rsArea').innerHTML = `<table class="w-full"><thead class="text-slate-500 text-left"><tr><th class="p-2">${lv[0].toUpperCase() + lv.slice(1)}</th><th class="p-2">Tickets</th><th class="p-2">Resolved</th><th class="p-2">Not resolved</th><th class="p-2">Resolved %</th></tr></thead><tbody>${Object.entries(A).sort((a, b) => b[1].no - a[1].no).map(([k, x]) => `<tr class="border-t border-slate-100 dark:border-slate-800"><td class="p-2 font-bold">${esc(k)}</td><td class="p-2">${x.ok + x.no}</td><td class="p-2 text-emerald-600">${x.ok}</td><td class="p-2 text-rose-600">${x.no}</td><td class="p-2">${Math.round(x.ok * 100 / (x.ok + x.no))}%</td></tr>`).join('')}</tbody></table>`;
+  }
+  rs.addEventListener('click', e => {
+    const d = e.target.closest('[data-rd]'), t = e.target.closest('[data-rt]'), s = e.target.closest('[data-rsort]');
+    if (d) openTickets('', { date: d.dataset.rd, status: 'no' });
+    if (t) openTickets(t.dataset.rt, { status: 'no' });
+    if (s) { RS.sort = s.dataset.rsort; drawRS(); }
+    if (e.target.closest('[data-rmore]')) { RS.limit += 15; drawRS(); }
+  });
+  $('rsLevel').addEventListener('change', drawRS);
+
+  // ----- tab switching and refresh
+  const baseSwitch = switchViewTab;
+  switchViewTab = function (t) {
+    baseSwitch(t);
+    td.classList.toggle('hidden', t !== 'TICKETS'); rs.classList.toggle('hidden', t !== 'RESOLUTION');
+    if (t === 'TICKETS' || t === 'RESOLUTION') ['lateLoginDashboardSection', 'attendanceSection'].forEach(i => $(i)?.classList.add('hidden'));
+    if (t === 'TICKETS') drawTD(); if (t === 'RESOLUTION') drawRS();
+  };
+  const redraw = () => { if (!td.classList.contains('hidden')) drawTD(); if (!rs.classList.contains('hidden')) drawRS(); };
+  const baseKpi = updateKPIs; updateKPIs = function () { baseKpi(); redraw(); };
+  document.addEventListener('om-meter', redraw);
+})();
+</script>
+<style>
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes omIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  @keyframes omPop { from { opacity: 0; transform: scale(.96) translateY(6px); } to { opacity: 1; transform: none; } }
+  @keyframes omGrowX { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  @keyframes omRise { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+  @keyframes omDot { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  @keyframes omFade { from { opacity: 0; } to { opacity: 1; } }
+  #lateLoginDashboardSection, #attendanceSection, #profileSection, #analysisSection, #deepSection, #ticketSection, #resolutionSection { animation: omIn .35s ease both; }
+  .om-in { animation: omIn .5s ease both; }
+  [role="dialog"], #routeModal > div, #batchModal > div, #techAttModal > div { animation: omPop .22s ease both; }
+  .h-full[style*="width"] { transform-origin: left center; animation: omGrowX .8s cubic-bezier(.2,.8,.2,1) both; }
+  #pfChart rect, #rsDays rect { transform-box: fill-box; transform-origin: bottom; animation: omRise .6s cubic-bezier(.2,.8,.2,1) both; }
+  #dpScatter circle { transform-box: fill-box; transform-origin: center; animation: omDot .5s ease both; }
+  #summaryTbody tr, #tdBody tr { animation: omFade .3s ease both; }
+  button, select { transition: background-color .15s, transform .1s, box-shadow .15s; }
+  button:active { transform: scale(.97); }
+  body { transition: background-color .3s, color .3s; }
+}
+</style>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  // staggered entrance for the KPI cards
+  const kpi = $('kpiTechs').closest('section');
+  if (kpi) [...kpi.children].forEach((c, i) => { c.classList.add('om-in'); c.style.animationDelay = i * 70 + 'ms'; });
+
+  // ---- owner: publish a big daily CSV to the website itself (smaller + faster than a Google Sheet)
+  const dlg = document.querySelector('[aria-label="Sync Google Sheet"]');
+  const ls = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
+  const guess = () => { const m = location.hostname.match(/^(.+)\.github\.io$/); const seg = location.pathname.split('/').filter(Boolean)[0]; return m ? m[1] + '/' + (seg && !/\.html?$/.test(seg) ? seg : m[1] + '.github.io') : ''; };
+  const box = document.createElement('div');
+  box.className = 'border-t border-slate-200 dark:border-slate-800 pt-3 space-y-2';
+  box.innerHTML = `<div class="font-bold">Publish today's file for everyone (fast, no Google Sheet needed)</div>
+    <p class="text-slate-500">Choose the daily CSV. Only OMMVVNL rows are kept, the file is compressed, and saved in your GitHub repository. Visitors then see it within 1-2 minutes.</p>
+    <div class="grid sm:grid-cols-2 gap-2"><input id="ghRepo" placeholder="owner/repository" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+      <input id="ghTok" type="password" placeholder="GitHub token (saved only in this browser)" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800"></div>
+    <div class="flex flex-wrap gap-2"><label class="px-3 py-2 rounded-xl bg-blue-600 text-white font-semibold cursor-pointer">Choose CSV and publish<input id="ghFile" type="file" accept=".csv" class="hidden"></label>
+      <button id="ghForget" type="button" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold">Forget token</button></div><div id="ghMsg" class="text-slate-500"></div>`;
+  dlg.appendChild(box);
+  $('btnSync').addEventListener('click', () => { $('ghRepo').value = ls.get('omGhRepo') || guess(); $('ghTok').value = ls.get('omGhToken') || ''; $('ghMsg').textContent = ''; });
+  $('ghForget').addEventListener('click', () => { ls.set('omGhToken', null); $('ghTok').value = ''; $('ghMsg').textContent = 'Token removed from this browser.'; });
+  $('ghFile').addEventListener('change', async e => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    const msg = t => { $('ghMsg').textContent = t; };
+    const repo = $('ghRepo').value.trim(), tok = $('ghTok').value.trim();
+    if (!/^[\w.-]+\/[\w.-]+$/.test(repo) || !tok) return msg('Enter the repository as owner/repository and your GitHub token first.');
+    ls.set('omGhRepo', repo); ls.set('omGhToken', tok);
+    omLoader.show('Reading the file...');
+    try {
+      const res = await omWorkerParse(f, false, true, f.name);
+      if (!res.n) throw new Error('No OMMVVNL rows were found in this file.');
+      omLoader.text('Compressing...');
+      const gz = await new Response(new Blob([res.csv]).stream().pipeThrough(new CompressionStream('gzip'))).blob();
+      omLoader.text(`Uploading ${(gz.size / 1048576).toFixed(1)} MB to GitHub...`);
+      const b64 = await new Promise((ok, bad) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result).split(',')[1]); fr.onerror = bad; fr.readAsDataURL(gz); });
+      const api = `https://api.github.com/repos/${repo}/contents/${SHEET_CONFIG.dataFile}`, hd = { Authorization: 'Bearer ' + tok, Accept: 'application/vnd.github+json' };
+      let sha; const g = await fetch(api, { headers: hd });
+      if (g.ok) sha = (await g.json()).sha; else if (g.status !== 404) throw new Error(g.status === 401 ? 'GitHub did not accept the token (401).' : g.status === 404 ? 'repository not found' : 'GitHub error ' + g.status);
+      const put = await fetch(api, { method: 'PUT', headers: { ...hd, 'Content-Type': 'application/json' }, body: JSON.stringify({ message: 'Update dashboard data ' + new Date().toISOString(), content: b64, sha }) });
+      if (!put.ok) throw new Error('GitHub upload failed (' + put.status + '): ' + ((await put.json().catch(() => ({}))).message || ''));
+      processMatrix(Papa.parse(res.csv, { skipEmptyLines: true }).data, 'Published data');
+      els.dataStatus.textContent += ' • Just published';
+      msg(`Done. ${res.n} OMMVVNL tickets published (${(gz.size / 1048576).toFixed(1)} MB). Visitors will see it in 1-2 minutes.`);
+    } catch (err) { console.error(err); msg('Could not publish: ' + err.message); }
+    omLoader.hide();
+  });
 })();
 </script>
 </body>
