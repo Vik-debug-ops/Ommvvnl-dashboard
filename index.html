@@ -573,6 +573,8 @@
             let skipped = 0, noBV = 0, contrSample = '', bvSample = '';
             const contrIdx = (() => { const i = headers.findIndex(x => /^contractor(\s*name)?$/i.test(x)); return i >= 0 ? i : 67; })();
             const skippedBy = {};
+            const nameIdx = /technician/i.test(headers[66] || '') ? 66 : techIdx;
+            let smtSkipped = 0;
 
             for (let i = 1; i < matrix.length; i++) {
                 const row = matrix[i];
@@ -580,6 +582,7 @@
 
                 // Contractor comes only from column BP; blank rows are dropped
                 const cv = String(row[contrIdx] ?? '').trim();
+                if (/\sSMT$/.test(String(row[nameIdx] ?? '').trim())) { smtSkipped++; continue; }
                 if (cv.toUpperCase() !== 'OMMVVNL') { skipped++; contrSample ||= cv || '(blank)'; skippedBy[cv || '(blank)'] = (skippedBy[cv || '(blank)'] || 0) + 1; continue; }
 
                 const bv = parseBV(row[BV]);
@@ -619,7 +622,7 @@
             for (const n in areas) home[n] = JSON.parse(Object.entries(areas[n]).sort((a, b) => b[1] - a[1])[0][0]);
             parsed.forEach(t => { t.workedIn = t.division; [t.zone, t.circle, t.division] = home[t.techName]; });
             rawTickets = parsed;
-            const bvNote = ` • Only contractor OMMVVNL (column ${headers[contrIdx] || 'BP'}) • Close date/time from BV (${headers[BV] || 'no header'})` + (noBV ? `, ${noBV} rows skipped: BV empty or unreadable` : '') + (skipped ? ` • Skipped contractors: ${Object.entries(skippedBy).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, v]) => `${k} (${v})`).join(', ')}` : '');
+            const bvNote = ` • Only contractor OMMVVNL (column ${headers[contrIdx] || 'BP'}) • Close date/time from BV (${headers[BV] || 'no header'})` + (noBV ? `, ${noBV} rows skipped: BV empty or unreadable` : '') + (smtSkipped ? ` • ${smtSkipped} rows skipped: technician name ends with SMT` : '') + (skipped ? ` • Skipped contractors: ${Object.entries(skippedBy).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, v]) => `${k} (${v})`).join(', ')}` : '');
             els.dataStatus.textContent = `${sourceName} • ${parsed.length} OMMVVNL tickets loaded` + (skipped ? ` (${skipped} blank or non-OMMVVNL skipped)` : '');
             els.dataStatus.textContent += bvNote;
             if (!parsed.length) {
@@ -2122,7 +2125,7 @@ button[data-opt-val][aria-checked="true"]::before { content: "✓"; border-color
   updateKPIs = function () {
     const old = ids.map(i => parseInt($(i).textContent, 10) || 0);
     baseKpi(); chips();
-    if (reduce) return;
+    if (document.documentElement.classList.contains('om-off')) return;
     ids.forEach((id, k) => {
       const to = parseInt($(id).textContent, 10); if (isNaN(to) || to === old[k]) return;
       const t0 = performance.now();
@@ -2177,7 +2180,7 @@ button[data-opt-val][aria-checked="true"]::before { content: "✓"; border-color
 #omLoader .ring { animation: omSpin 1.1s linear infinite; transform-origin: 50% 50%; }
 #omLoader .bolt { animation: omPulse 1.4s ease-in-out infinite; transform-origin: 50% 50%; }
 #omLoader .slide { animation: omSlide 1.4s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { #omLoader .ring, #omLoader .bolt, #omLoader .slide { animation: none; } }
+html.om-off *:not(#omLoader):not(#omLoader *) { animation: none !important; transition: none !important; }
 </style>
 <script>
 (() => {
@@ -2249,19 +2252,19 @@ onmessage = async e => {
   try {
     let blob = e.data.blob;
     if (e.data.gz) blob = await new Response(blob.stream().pipeThrough(new DecompressionStream('gzip'))).blob();
-    const kept = []; let ci = -1, head = null;
+    const kept = []; let ci = -1, ti = -1, head = null;
     Papa.parse(new File([blob], 'd.csv'), { skipEmptyLines: true, chunkSize: 4194304,
-      chunk: r => { for (const row of r.data) { if (!head) { head = row; ci = row.findIndex(x => /^contractor(\\s*name)?$/i.test(String(x).trim())); if (ci < 0) ci = 67; kept.push(row); } else if (String(row[ci] == null ? '' : row[ci]).trim().toUpperCase() === 'OMMVVNL') kept.push(row); } postMessage({ p: Math.round(r.meta.cursor * 100 / Math.max(1, blob.size)) }); },
+      chunk: r => { for (const row of r.data) { if (!head) { head = row; ci = row.findIndex(x => /^contractor(\\s*name)?$/i.test(String(x).trim())); if (ci < 0) ci = 67; ti = row.findIndex(x => /^technician(\\s*name)?$/i.test(String(x).trim())); if (ti < 0) ti = 66; kept.push(row); } else if (e.data.plain || (String(row[ci] == null ? '' : row[ci]).trim().toUpperCase() === 'OMMVVNL' && !/\\sSMT$/.test(String(row[ti] == null ? '' : row[ti]).trim()))) kept.push(row); } postMessage({ p: Math.round(r.meta.cursor * 100 / Math.max(1, blob.size)) }); },
       complete: () => postMessage(e.data.csv ? { csv: Papa.unparse(kept), n: kept.length - 1 } : { rows: kept }),
       error: err => postMessage({ err: String(err) }) });
   } catch (err) { postMessage({ err: String(err && err.message || err) }); }
 };`;
-  function viaWorker(blob, gz, csv, label) {
+  function viaWorker(blob, gz, csv, label, plain) {
     return new Promise((ok, bad) => {
       let w; try { w = new Worker(URL.createObjectURL(new Blob([WORKER_SRC], { type: 'text/javascript' }))); } catch (e) { return bad(e); }
       w.onmessage = ev => { const d = ev.data; if (d.p != null) { els.dataStatus.textContent = `Reading ${label}: ${Math.min(99, d.p)}%`; return; } w.terminate(); d.err ? bad(new Error(d.err)) : ok(d); };
       w.onerror = () => { w.terminate(); bad(new Error('worker failed')); };
-      w.postMessage({ blob, gz, csv });
+      w.postMessage({ blob, gz, csv, plain });
     });
   }
   async function readRows(blob, gz, label) {
@@ -2364,6 +2367,7 @@ onmessage = async e => {
 // Publish the meter sheet to the web as CSV and paste its link below. Leave the column names empty to auto-detect.
 const METER_CONFIG = {
   url: '',            // e.g. 'https://docs.google.com/spreadsheets/d/e/2PACX-.../pub?gid=0&single=true&output=csv'
+  dataFile: 'data/meter.csv.gz',   // optional: meter file published from the owner panel (used first when it exists)
   meterColumn: '',    // optional: header text or column letter of the meter number
   dateColumn: ''      // optional: header text or column letter of the online date
 };
@@ -2373,7 +2377,7 @@ const METER_CONFIG = {
   const ls = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
   const owner = () => ls.get('omOwner') === SHEET_CONFIG.ownerHash;
   const norm = s => String(s == null ? '' : s).trim().toUpperCase();
-  const dayKey = v => { const s = String(v == null ? '' : v).trim(); if (!s) return null; const p = parseBV(/\d:\d\d/.test(s) ? s : s + ' 00:00'); return p && p.dateKey; };
+  const dt = v => { const s = String(v == null ? '' : v).trim(); if (!s) return null; const hasT = /\d:\d\d/.test(s), p = parseBV(hasT ? s : s + ' 00:00'); return p && { d: p.dateKey, m: hasT ? p.mins : null }; };
   let meterMap = null, info = '', sig = '', stamp = '';
   const url = () => (owner() && ls.get('omMeterUrl')) || METER_CONFIG.url;
   const clock = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -2381,10 +2385,12 @@ const METER_CONFIG = {
   // resolved status of one ticket: null (no meter file), or { ok, on, why }
   const resolve = t => {
     if (!meterMap) return null;
-    const ds = meterMap.get(norm(t.meterNo));
-    if (!ds) return { ok: false, why: 'Meter not found in the online file' };
-    const d = ds.find(x => x >= t.dateKey);
-    return d ? { ok: true, on: d } : { ok: false, why: 'Last online ' + ds[ds.length - 1] + ', before the close date' };
+    const es = meterMap.get(norm(t.meterNo));
+    if (!es) return { ok: false, why: 'Meter not found in the online file' };
+    // online after the ticket's BV submission: a later day, or the same day at or after that time (date-only entries count for the same day)
+    const e = es.find(x => x.d > t.dateKey || (x.d === t.dateKey && (x.m === null || x.m >= t.closeMins)));
+    const f = x => x.d + (x.m !== null ? ' ' + String(Math.floor(x.m / 60)).padStart(2, '0') + ':' + String(x.m % 60).padStart(2, '0') : '');
+    return e ? { ok: true, on: f(e) } : { ok: false, why: 'Last online ' + f(es[es.length - 1]) + ', not after the submission' };
   };
   window.omResolve = resolve;
 
@@ -2403,30 +2409,39 @@ const METER_CONFIG = {
     if (mi < 0 || di < 0) { info = `Meter file: could not find the ${mi < 0 ? 'meter' : 'date'} column. Headers found: ${head.filter(Boolean).slice(0, 12).join(', ')}`; return false; }
     const map = new Map(); let bad = 0, sample = '';
     for (let i = hi + 1; i < rows.length; i++) {
-      const r = rows[i], m = norm(r[mi]), d = dayKey(r[di]);
+      const r = rows[i], m = norm(r[mi]), d = dt(r[di]);
       if (!m) continue;
       if (!d) { bad++; sample ||= String(r[di] == null ? '' : r[di]).trim() || '(blank)'; continue; }
-      (map.get(m) || map.set(m, new Set()).get(m)).add(d);
+      (map.get(m) || map.set(m, []).get(m)).push(d);
     }
     if (!map.size) { info = `Meter file: no usable rows. Meter column "${head[mi]}", date column "${head[di]}", example date value: ${sample || '(none)'}`; return false; }
-    meterMap = new Map([...map].map(([k, v]) => [k, [...v].sort()]));
+    meterMap = new Map([...map].map(([k, v]) => [k, v.sort((a, b) => a.d.localeCompare(b.d) || (a.m === null ? -1 : a.m) - (b.m === null ? -1 : b.m))]));
     info = `Meter file: ${meterMap.size} meters | meter column "${head[mi]}" | date column "${head[di]}"` + (bad ? ` | ${bad} rows skipped (unreadable date, e.g. ${sample})` : '');
     return true;
   }
   const afterLoad = () => { document.dispatchEvent(new Event('om-meter')); paintRes(); if ($('pfTickets')) fillTickets(true); const m = $('mtMsg'); if (m) m.textContent = info; };
   const parse = (file) => new Promise((ok, bad) => { const all = []; Papa.parse(file, { skipEmptyLines: true, chunkSize: 1048576, chunk: r => { for (const x of r.data) all.push(x); }, complete: () => ok(all), error: bad }); });
+  async function readPlain(blob, gz) {
+    try { return (await omWorkerParse(blob, gz, false, 'meter file', true)).rows; } catch (e) { console.warn('Worker unavailable for the meter file', e); }
+    if (gz) blob = await new Response(blob.stream().pipeThrough(new DecompressionStream('gzip'))).blob();
+    return parse(new File([blob], 'meter.csv'));
+  }
   async function loadRemote(quiet) {
-    const u = url(); if (!u) return;
+    const u = url();
     if (!quiet) omLoader.show('Loading meter online data...');
     try {
-      const res = await fetch(u, { cache: 'no-store' });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const blob = await res.blob();
-      if (/^\s*<(!doctype|html)/i.test(await blob.slice(0, 300).text())) throw new Error('the meter sheet is not published to the web');
-      const s = blob.size + ':' + await blob.slice(Math.max(0, blob.size - 2000)).text();
+      let blob = null, gz = false;
+      if (METER_CONFIG.dataFile && !(owner() && ls.get('omMeterUrl'))) { try { const r = await fetch(METER_CONFIG.dataFile, { cache: 'no-cache' }); if (r.ok) { blob = await r.blob(); gz = true; } } catch (e) { /* none published yet */ } }
+      if (!blob) {
+        if (!u) return;
+        const res = await fetch(u, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        blob = await res.blob();
+        if (/^\s*<(!doctype|html)/i.test(await blob.slice(0, 300).text())) throw new Error('the meter sheet is not published to the web');
+      }
+      const s = (gz ? 'f' : 's') + blob.size + ':' + await blob.slice(Math.max(0, blob.size - 2000)).text();
       if (s === sig && meterMap) return;
-      const rows = await parse(new File([blob], 'meter.csv'));
-      if (ingest(rows)) { sig = s; stamp = clock(); }
+      if (ingest(await readPlain(blob, gz))) { sig = s; stamp = clock(); }
     } catch (e) { console.error(e); info = 'Meter file could not be loaded: ' + (/failed to fetch/i.test(String(e.message)) ? 'the browser blocked or could not reach Google' : e.message); }
     finally { if (!quiet) omLoader.hide(); afterLoad(); }
   }
@@ -2531,7 +2546,7 @@ const METER_CONFIG = {
     try { if (ingest(await parse(f))) stamp = clock() + ' (file)'; } catch (err) { info = 'Could not read the file: ' + err.message; }
     omLoader.hide(); afterLoad();
   });
-  if (url()) { loadRemote(false); const m = Number(SHEET_CONFIG.refreshMinutes); if (m > 0) setInterval(() => { if (!document.hidden) loadRemote(true); }, m * 60000); }
+  if (url() || METER_CONFIG.dataFile) { loadRemote(false); const m = Number(SHEET_CONFIG.refreshMinutes); if (m > 0) setInterval(() => { if (!document.hidden) loadRemote(true); }, m * 60000); }
 })();
 </script>
 <script>
@@ -2669,7 +2684,7 @@ const METER_CONFIG = {
 })();
 </script>
 <style>
-@media (prefers-reduced-motion: no-preference) {
+@media all {
   @keyframes omIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
   @keyframes omPop { from { opacity: 0; transform: scale(.96) translateY(6px); } to { opacity: 1; transform: none; } }
   @keyframes omGrowX { from { transform: scaleX(0); } to { transform: scaleX(1); } }
@@ -2691,6 +2706,14 @@ const METER_CONFIG = {
 <script>
 (() => {
   const $ = id => document.getElementById(id);
+  const lsA = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
+  const root = document.documentElement, saved = lsA.get('omAnim');
+  root.classList.toggle('om-off', saved ? saved === 'off' : matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const at = document.createElement('button');
+  at.type = 'button'; at.className = 'no-print fixed bottom-4 z-20 px-3 py-2 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-semibold shadow-lg border border-slate-200 dark:border-slate-700'; at.style.left = '236px';
+  const paint = () => { const off = root.classList.contains('om-off'); at.textContent = 'Animations: ' + (off ? 'Off' : 'On'); at.setAttribute('aria-pressed', String(!off)); };
+  at.addEventListener('click', () => { root.classList.toggle('om-off'); lsA.set('omAnim', root.classList.contains('om-off') ? 'off' : 'on'); paint(); });
+  document.body.appendChild(at); paint();
   // staggered entrance for the KPI cards
   const kpi = $('kpiTechs').closest('section');
   if (kpi) [...kpi.children].forEach((c, i) => { c.classList.add('om-in'); c.style.animationDelay = i * 70 + 'ms'; });
@@ -2706,9 +2729,34 @@ const METER_CONFIG = {
     <div class="grid sm:grid-cols-2 gap-2"><input id="ghRepo" placeholder="owner/repository" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
       <input id="ghTok" type="password" placeholder="GitHub token (saved only in this browser)" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800"></div>
     <div class="flex flex-wrap gap-2"><label class="px-3 py-2 rounded-xl bg-blue-600 text-white font-semibold cursor-pointer">Choose CSV and publish<input id="ghFile" type="file" accept=".csv" class="hidden"></label>
+      <label class="px-3 py-2 rounded-xl bg-indigo-600 text-white font-semibold cursor-pointer">Choose METER file and publish<input id="ghMeter" type="file" accept=".csv" class="hidden"></label>
       <button id="ghForget" type="button" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold">Forget token</button></div><div id="ghMsg" class="text-slate-500"></div>`;
   dlg.appendChild(box);
   $('btnSync').addEventListener('click', () => { $('ghRepo').value = ls.get('omGhRepo') || guess(); $('ghTok').value = ls.get('omGhToken') || ''; $('ghMsg').textContent = ''; });
+  $('ghMeter').addEventListener('change', async e => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    const msg = t => { $('ghMsg').textContent = t; };
+    const repo = $('ghRepo').value.trim(), tok = $('ghTok').value.trim();
+    if (!/^[\w.-]+\/[\w.-]+$/.test(repo) || !tok) return msg('Enter the repository as owner/repository and your GitHub token first.');
+    ls.set('omGhRepo', repo); ls.set('omGhToken', tok);
+    omLoader.show('Reading the meter file...');
+    try {
+      const res = await omWorkerParse(f, false, true, f.name, true);
+      if (!res.n) throw new Error('The meter file has no rows.');
+      omLoader.text('Compressing...');
+      const gz = await new Response(new Blob([res.csv]).stream().pipeThrough(new CompressionStream('gzip'))).blob();
+      omLoader.text(`Uploading ${(gz.size / 1048576).toFixed(1)} MB to GitHub...`);
+      const b64 = await new Promise((ok, bad) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result).split(',')[1]); fr.onerror = bad; fr.readAsDataURL(gz); });
+      const api = `https://api.github.com/repos/${repo}/contents/${METER_CONFIG.dataFile}`, hd = { Authorization: 'Bearer ' + tok, Accept: 'application/vnd.github+json' };
+      let sha; const g = await fetch(api, { headers: hd });
+      if (g.ok) sha = (await g.json()).sha; else if (g.status !== 404) throw new Error(g.status === 401 ? 'GitHub did not accept the token (401).' : 'GitHub error ' + g.status);
+      const put = await fetch(api, { method: 'PUT', headers: { ...hd, 'Content-Type': 'application/json' }, body: JSON.stringify({ message: 'Update meter file ' + new Date().toISOString(), content: b64, sha }) });
+      if (!put.ok) throw new Error('GitHub upload failed (' + put.status + '): ' + ((await put.json().catch(() => ({}))).message || ''));
+      const ok = omMeter.ingest(Papa.parse(res.csv, { skipEmptyLines: true }).data);
+      msg(ok ? `Done. Meter file published (${res.n} rows, ${(gz.size / 1048576).toFixed(1)} MB). Visitors will see it in 1-2 minutes.` : 'Uploaded, but the columns could not be read. Check the heading names in the file.');
+    } catch (err) { console.error(err); msg('Could not publish the meter file: ' + err.message); }
+    omLoader.hide();
+  });
   $('ghForget').addEventListener('click', () => { ls.set('omGhToken', null); $('ghTok').value = ''; $('ghMsg').textContent = 'Token removed from this browser.'; });
   $('ghFile').addEventListener('change', async e => {
     const f = e.target.files[0]; e.target.value = ''; if (!f) return;
