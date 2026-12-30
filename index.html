@@ -2294,7 +2294,7 @@ onmessage = async e => {
   function viaWorker(blob, gz, csv, label, plain, extra) {
     return new Promise((ok, bad) => {
       let w; try { w = new Worker(URL.createObjectURL(new Blob([WORKER_SRC], { type: 'text/javascript' }))); } catch (e) { return bad(e); }
-      w.onmessage = ev => { const d = ev.data; if (d.p != null) { els.dataStatus.textContent = `Reading ${label}: ${Math.min(99, d.p)}%`; return; } w.terminate(); d.err ? bad(new Error(d.err)) : ok(d); };
+      w.onmessage = ev => { const d = ev.data; if (d.p != null) { if (!(extra && extra.meter)) els.dataStatus.textContent = `Reading ${label}: ${Math.min(99, d.p)}%`; return; } w.terminate(); d.err ? bad(new Error(d.err)) : ok(d); };
       w.onerror = () => { w.terminate(); bad(new Error('worker failed')); };
       w.postMessage({ blob, gz, csv, plain, ...(extra || {}) });
     });
@@ -2843,7 +2843,7 @@ const METER_CONFIG = {
 <style>
 :root { --sbw: 232px; }
 body.sb-collapsed { --sbw: 68px; }
-#omSidebar { position: fixed; left: 0; top: var(--hh, 92px); bottom: 0; width: var(--sbw); z-index: 25; padding: 10px 8px; overflow-y: auto; overflow-x: hidden; transition: width .25s ease, transform .25s ease; animation: omSideIn .5s ease both; }
+#omSidebar { position: fixed; left: 0; top: var(--hh, 92px); bottom: 0; width: var(--sbw); z-index: 25; padding: 10px 8px; overflow-y: auto; overflow-x: hidden; transition: width .25s ease, transform .25s ease; }
 @keyframes omSideIn { from { opacity: 0; transform: translateX(-24px); } to { opacity: 1; transform: none; } }
 #omSidebar .sb-head { display: flex; align-items: center; justify-content: space-between; padding: 2px 6px 8px; }
 #omSidebar .sb-title, #omSidebar .sb-group { font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #94a3b8; }
@@ -2858,7 +2858,8 @@ body.sb-collapsed #omSidebar .sb-group { visibility: hidden; height: 6px; paddin
 body.sb-collapsed #omSidebar .sb-head { justify-content: center; }
 body.sb-collapsed #omSidebar .view-tab-btn { justify-content: center; padding: 10px 0; }
 #sbBack { display: none; }
-@media (min-width: 768px) { main { margin-left: var(--sbw); transition: margin-left .25s ease; } body > button.fixed.left-4 { left: calc(var(--sbw) + 16px) !important; transition: left .25s ease; } #sbMenu { display: none !important; } }
+body.om-focus main > :not(.om-keep):not([id$="Section"]) { display: none !important; }
+@media (min-width: 768px) { #omSidebar { animation: omSideIn .5s ease backwards; } body main { margin-left: var(--sbw) !important; transition: margin-left .25s ease; } body > button.fixed.left-4 { left: calc(var(--sbw) + 16px) !important; transition: left .25s ease; } #sbMenu { display: none !important; } }
 @media (max-width: 767px) {
   #omSidebar { width: 232px; transform: translateX(-105%); box-shadow: 0 0 40px rgba(0,0,0,.25); }
   body.sb-open #omSidebar { transform: none; }
@@ -2902,6 +2903,15 @@ body.sb-collapsed #omSidebar .view-tab-btn { justify-content: center; padding: 1
   menu.className = 'px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-bold mr-2 shrink-0';
   const left = header.querySelector(':scope > div > div:first-child'); if (left) left.prepend(menu);
   menu.addEventListener('click', () => document.body.classList.toggle('sb-open'));
+  // every tab except Overview shows only the filters and its own content (no long scroll past the Overview blocks)
+  const main = document.querySelector('main'), top = el => { while (el && el.parentElement !== main) el = el.parentElement; return el; };
+  [els.zoneFilter, $('chipBar')].forEach(e => { const t = top(e); if (t) t.classList.add('om-keep'); });
+  const baseSwitch = switchViewTab;
+  switchViewTab = function (t) {
+    baseSwitch(t);
+    document.body.classList.toggle('om-focus', t !== 'ALL');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
   back.addEventListener('click', () => document.body.classList.remove('sb-open'));
   holder.addEventListener('click', e => { if (e.target.closest('[data-view-tab]') && small()) document.body.classList.remove('sb-open'); });
 })();
