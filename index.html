@@ -574,6 +574,8 @@
             const contrIdx = (() => { const i = headers.findIndex(x => /^contractor(\s*name)?$/i.test(x)); return i >= 0 ? i : 67; })();
             const skippedBy = {};
             const nameIdx = /technician/i.test(headers[66] || '') ? 66 : techIdx;
+            const matIdx = (() => { const i = headers.findIndex(x => /^material\s*to\s*change$/i.test(x)); return i >= 0 ? i : 33; })();
+            const ACTS = [['Meter Change', /meter\s*change/i], ['SIM Change', /sim\s*change/i], ['NIC Change', /nic\s*change/i], ['CT Change', /ct\s*change/i]];
             let smtSkipped = 0;
 
             for (let i = 1; i < matrix.length; i++) {
@@ -608,6 +610,7 @@
                     circle: String(row[circleIdx] || 'Default Circle').trim(),
                     division: String(row[divIdx] || 'Default Div').trim(),
                     meterNo,
+                    act: ACTS.filter(([, re]) => re.test(String(row[matIdx] ?? ''))).map(([n]) => n).join(', '),
                     isWebClosed,
                     get raw() { const o = {}; headers.forEach((k, j) => { const v = String(row[j] ?? "").trim(); if (k && v) o[k] = v; }); return o; }
                 });
@@ -2401,15 +2404,18 @@ const METER_CONFIG = {
   const clock = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
   // resolved status of one ticket: null (no meter file), or { ok, on, why }
+  const WIN = 24 * 60 * 60000;
   const resolve = t => {
     if (!meterMap) return null;
-    const es = meterMap.get(norm(t.meterNo));
-    if (!es) return { ok: false, why: 'Meter not found in the online file', last: null };
-    // online after the ticket's BV submission: a later day, or the same day at or after that time (date-only entries count for the same day)
-    const e = es.find(x => x.d > t.dateKey || (x.d === t.dateKey && (x.m === null || x.m >= t.closeMins)));
+    const es = meterMap.get(norm(t.meterNo)), sub = toMs(t.dateKey, t.closeMins);
     const f = x => x.d + (x.m !== null ? ' ' + String(Math.floor(x.m / 60)).padStart(2, '0') + ':' + String(x.m % 60).padStart(2, '0') : '');
-    const last = es[es.length - 1];
-    return e ? { ok: true, on: f(e), last } : { ok: false, why: 'Last online ' + f(last) + ', not after the submission', last };
+    const at = x => toMs(x.d, x.m === null ? 1439 : x.m);
+    const e = es && es.find(x => { const d = at(x) - sub; return d >= 0 && d <= WIN; });
+    const last = es ? es[es.length - 1] : null;
+    if (e) return { ok: true, by: 'online', on: 'online ' + f(e) + (t.act ? ' + ' + t.act : ''), last, act: t.act || '' };
+    if (t.act) return { ok: true, by: 'activity', on: t.act, last, act: t.act };
+    if (!es) return { ok: false, why: 'Meter not found in the online file', last: null };
+    return { ok: false, why: at(last) < sub ? 'Last online ' + f(last) + ', before the submission' : 'Last online ' + f(last) + ', more than 24 hours after the submission', last };
   };
   window.omResolve = resolve;
 
@@ -2525,6 +2531,7 @@ const METER_CONFIG = {
     const top = Object.entries(per).sort((a, b) => b[1] - a[1]).slice(0, 5);
     $('resBody').innerHTML = `<div class="flex flex-wrap items-baseline gap-x-6 gap-y-1"><span><b class="text-2xl text-emerald-600">${ok}</b> resolved (${pc}%)</span><span><b class="text-2xl text-rose-600">${no}</b> not resolved (${tot ? 100 - pc : 0}%)</span><span class="text-slate-500">of ${tot} tickets</span></div>
       <div class="h-2.5 rounded-full bg-rose-200 dark:bg-rose-950 overflow-hidden"><div class="h-full bg-emerald-500" style="width:${pc}%"></div></div>
+      <div class="text-[11px] text-slate-500">Resolved = the meter was online within 24 hours after the submission, or a Meter / SIM / NIC / CT change was done.</div>
       ${top.length ? '<div class="flex flex-wrap items-center gap-1.5 pt-1"><span class="text-slate-500">Most not resolved:</span>' + top.map(([n, c]) => `<button type="button" data-rp="${esc(n)}" class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-blue-100 dark:hover:bg-blue-950 font-semibold">${esc(n)} <span class="text-rose-600">${c}</span></button>`).join('') + '</div>' : ''}`;
   }
   res.addEventListener('click', e => { const b = e.target.closest('[data-rp]'); if (b) openTechProfile(b.dataset.rp); });
@@ -2533,7 +2540,7 @@ const METER_CONFIG = {
 
   // ---- Technician Profile: visits and closed tickets
   const S = { tech: '', scope: 'all', status: 'all', q: '', limit: 25 };
-  const badge = x => !x ? '' : x.ok ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-bold">Resolved | online ${esc(x.on)}</span>` : `<span title="${esc(x.why)}" class="px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 font-bold">Not resolved</span>`;
+  const badge = x => !x ? '' : x.ok ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-bold">Resolved | ${esc(x.on)}</span>` : `<span title="${esc(x.why)}" class="px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 font-bold">Not resolved</span>`;
   const tile = (k, v, sub = '', c = '') => `<div class="rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3"><div class="text-[10px] uppercase font-bold text-slate-500">${k}</div><div class="text-lg font-extrabold ${c}">${v}</div><div class="text-[10px] text-slate-500">${sub}</div></div>`;
   const chip = (attr, val, label, on) => `<button type="button" ${attr}="${val}" class="px-3 py-1 rounded-full font-bold ${on ? 'bg-blue-600 text-white' : 'bg-slate-100 dark:bg-slate-800'}">${label}</button>`;
   function data(host) {
@@ -2697,7 +2704,7 @@ const METER_CONFIG = {
 
   // ----- Resolution analysis
   const rs = document.createElement('section'); rs.id = 'resolutionSection'; rs.className = 'hidden space-y-4';
-  rs.innerHTML = `<div id="rsTiles" class="grid grid-cols-2 md:grid-cols-6 gap-2"></div>
+  rs.innerHTML = `<div id="rsTiles" class="grid grid-cols-2 md:grid-cols-4 gap-2"></div>
     <div class="${card}"><h3 class="text-sm font-bold mb-2">Resolved vs not resolved by day (click a bar to see its tickets)</h3><div id="rsDays" class="overflow-x-auto"></div></div>
     <div class="grid lg:grid-cols-2 gap-4"><div class="${card}"><h3 class="text-sm font-bold mb-2">How long not-resolved tickets have been waiting</h3><div id="rsWait"></div></div><div class="${card}"><h3 class="text-sm font-bold mb-2">When did the meters last come online?</h3><div id="rsFresh"></div></div></div>
     <div class="${card}"><h3 class="text-sm font-bold mb-2">Oldest not-resolved tickets (click to open the technician)</h3><div id="rsOld" class="text-xs space-y-1"></div></div>
@@ -2710,7 +2717,7 @@ const METER_CONFIG = {
     if (!meterOn()) { $('rsTiles').innerHTML = `<div class="col-span-full ${card} text-xs text-slate-500">The meter online file is not loaded yet, so resolved status is not available. ${document.body.classList.contains('is-owner') ? 'Open Publish Data and publish the meter file.' : ''}</div>`; ['rsDays', 'rsTech', 'rsArea', 'rsSort', 'rsWait', 'rsFresh', 'rsOld'].forEach(i => $(i).innerHTML = ''); return; }
     const all = flat(), st = all.map(o => omResolve(o.t)), ok = st.filter(x => x.ok).length, no = all.length - ok, nf = st.filter(x => !x.ok && /not found/.test(x.why)).length;
     const tile = (k, v, c = '') => `<div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3"><div class="text-[10px] uppercase font-bold text-slate-500">${k}</div><div class="text-2xl font-extrabold ${c}">${v}</div></div>`;
-    $('rsTiles').innerHTML = tile('Tickets', all.length) + tile('Resolved', ok, 'text-emerald-600') + tile('Not resolved', no, 'text-rose-600') + tile('Resolved %', all.length ? Math.round(ok * 100 / all.length) + '%' : '-', 'text-blue-600') + tile('Meter not in file', nf, 'text-amber-600');
+    $('rsTiles').innerHTML = tile('Tickets', all.length) + tile('Resolved', ok, 'text-emerald-600') + tile('Not resolved', no, 'text-rose-600') + tile('Resolved %', all.length ? Math.round(ok * 100 / all.length) + '%' : '-', 'text-blue-600') + tile('Meter not in file', nf, 'text-amber-600') + tile('Resolved only by activity', st.filter(x => x.ok && x.by === 'activity').length, 'text-indigo-600') + `<div class="col-span-full text-[11px] text-slate-500">Rule: Resolved when the meter's last online time is within 24 hours after the BV submission, or when Meter Change, SIM Change, NIC Change or CT Change is recorded in "Material to change" (column AH). Everything else is Not resolved.</div>`;
     const ref = omMeterRef(), toMs = omToMs, wait = [0, 0, 0, 0], fresh = [0, 0, 0, 0, 0], oldest = []; let silent = 0;
     const bar = (l, n, mx, c) => `<div class="flex items-center gap-2 text-xs mb-1.5"><span class="w-40 shrink-0 text-slate-500">${l}</span><div class="flex-1 h-4 rounded bg-slate-100 dark:bg-slate-800"><div class="h-full rounded ${c}" style="width:${mx ? n / mx * 100 : 0}%"></div></div><span class="w-12 text-right font-semibold">${n}</span></div>`;
     if (ref) all.forEach((o, i) => {
@@ -2719,7 +2726,7 @@ const METER_CONFIG = {
       if (!x.ok) { const days = Math.max(0, (ref - toMs(o.t.dateKey, o.t.closeMins)) / 86400000); wait[days < 1 ? 0 : days < 3 ? 1 : days < 7 ? 2 : 3]++; oldest.push({ o, days }); }
     });
     if (ref) {
-      $('rsTiles').insertAdjacentHTML('beforeend', tile('Resolved, offline now', silent, 'text-amber-600') + `<div class="col-span-full text-[11px] text-slate-500">Waiting time and "last online" are measured up to the latest reading in the meter file (${new Date(ref).toISOString().slice(0, 16).replace('T', ' ')}). "Resolved, offline now" means the meter came online after the fix but has not been heard from for more than 24 hours.</div>`);
+      const ruleNote = $('rsTiles').querySelector('.col-span-full'); ruleNote.insertAdjacentHTML('beforebegin', tile('Resolved, offline now', silent, 'text-amber-600')); ruleNote.insertAdjacentHTML('afterend', `<div class="col-span-full text-[11px] text-slate-500">Waiting time and "last online" are measured up to the latest reading in the meter file (${new Date(ref).toISOString().slice(0, 16).replace('T', ' ')}). "Resolved, offline now" means the meter came online after the fix but has not been heard from for more than 24 hours.</div>`);
       const mw = Math.max(...wait, 1), mf = Math.max(...fresh, 1);
       $('rsWait').innerHTML = [['Under 1 day', 'bg-emerald-500'], ['1 to 3 days', 'bg-amber-400'], ['3 to 7 days', 'bg-orange-500'], ['Over 7 days', 'bg-rose-500']].map(([l, c], i) => bar(l, wait[i], mw, c)).join('');
       $('rsFresh').innerHTML = [['Online under 6 hours ago', 'bg-emerald-500'], ['6 to 24 hours ago', 'bg-lime-500'], ['1 to 3 days ago', 'bg-amber-400'], ['More than 3 days ago', 'bg-rose-500'], ['Meter not in the file', 'bg-slate-400']].map(([l, c], i) => bar(l, fresh[i], mf, c)).join('');
