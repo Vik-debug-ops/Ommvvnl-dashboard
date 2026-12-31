@@ -2210,22 +2210,27 @@ button:hover:not(:disabled) { transform: translateY(-1px); }
     </svg>
     <div id="omLoaderMsg" class="mt-3 text-sm font-bold text-slate-800 dark:text-slate-100">Loading...</div>
     <div class="mt-1 text-[11px] text-slate-500">Large sheets can take up to a minute. Please keep this page open.</div>
-    <div class="mt-4 h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden"><div class="slide h-full w-2/5 rounded-full bg-blue-600"></div></div></div>`;
+    <div class="mt-4 h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden"><div class="slide h-full w-2/5 rounded-full bg-blue-600"></div></div><button id="omLoaderSkip" type="button" class="hidden mt-4 text-xs font-semibold underline text-slate-500">Hide this and keep working</button></div>`;
   document.body.appendChild(ov);
-  let n = 0, timer = null;
+  let n = 0, timer = null, skipT = null, dogT = null;
+  const skip = document.getElementById('omLoaderSkip');
+  const force = () => { n = 0; clearTimeout(timer); clearTimeout(skipT); clearTimeout(dogT); timer = skipT = dogT = null; skip.classList.add('hidden'); ov.classList.add('hidden'); };
   const api = window.omLoader = {
-    show(msg) { n++; if (msg) document.getElementById('omLoaderMsg').textContent = msg; if (!timer) timer = setTimeout(() => ov.classList.remove('hidden'), 200); },
+    show(msg) { n++; if (msg) document.getElementById('omLoaderMsg').textContent = msg; if (!timer) { timer = setTimeout(() => ov.classList.remove('hidden'), 200); skipT = setTimeout(() => skip.classList.remove('hidden'), 6000); dogT = setTimeout(force, 90000); } },
     text(msg) { document.getElementById('omLoaderMsg').textContent = msg; },
-    hide() { n = Math.max(0, n - 1); if (!n) { clearTimeout(timer); timer = null; ov.classList.add('hidden'); } }
+    hide() { n = Math.max(0, n - 1); if (!n) force(); }
   };
-  // follow the status line for uploads and big files
+  skip.addEventListener('click', force);
+  // follow the status line for uploads and big files (with protection against a status that never finishes)
   const st = document.getElementById('dataStatus');
-  let own = false;
+  let own = false, last = 0;
   new MutationObserver(() => {
     const t = st.textContent, busy = /^(Loading|Downloaded|Reading|Parsing)/.test(t);
+    if (busy) last = Date.now();
     if (busy && !own) { own = true; api.show(t); } else if (busy) api.text(t.replace(/\.\.\.$/, ''));
     else if (own) { own = false; api.hide(); }
   }).observe(st, { childList: true, characterData: true, subtree: true });
+  setInterval(() => { if (own && Date.now() - last > 25000) { own = false; api.hide(); } }, 5000);
 })();
 </script>
 <script>
@@ -2282,20 +2287,21 @@ onmessage = async e => {
             const id = String(row[mi] == null ? '' : row[mi]).trim().toUpperCase(); if (!id) continue;
             const v = String(row[oi] == null ? '' : row[oi]).trim(), m = v.match(/^(\\d{4}-\\d{2}-\\d{2})[T ](\\d{2}:\\d{2})/), val = m ? m[1] + ' ' + m[2] : v;
             if (val > mx) mx = val;
-            if (!need || need.has(id)) kept.push([id, val]);
+            if (!need || need.has(id) || id === '__REF__') kept.push([id, val]);
           } else if (e.data.plain || (String(row[ci] == null ? '' : row[ci]).trim().toUpperCase() === 'OMMVVNL' && !/\\sSMT$/.test(String(row[ti] == null ? '' : row[ti]).trim()))) kept.push(row);
         }
         postMessage({ p: Math.round(r.meta.cursor * 100 / Math.max(1, blob.size)) });
       },
-      complete: () => { if (!failed) postMessage(e.data.csv ? { csv: Papa.unparse(kept), n: kept.length - 1, mx } : { rows: kept, mx }); },
+      complete: () => { if (e.data.meter && e.data.need && e.data.csv && mx) kept.push(['__REF__', mx]); if (!failed) postMessage(e.data.csv ? { csv: Papa.unparse(kept), n: kept.length - 1, mx } : { rows: kept, mx }); },
       error: err => postMessage({ err: String(err) }) });
   } catch (err) { postMessage({ err: String(err && err.message || err) }); }
 };`;
   function viaWorker(blob, gz, csv, label, plain, extra) {
     return new Promise((ok, bad) => {
       let w; try { w = new Worker(URL.createObjectURL(new Blob([WORKER_SRC], { type: 'text/javascript' }))); } catch (e) { return bad(e); }
-      w.onmessage = ev => { const d = ev.data; if (d.p != null) { if (!(extra && extra.meter)) els.dataStatus.textContent = `Reading ${label}: ${Math.min(99, d.p)}%`; return; } w.terminate(); d.err ? bad(new Error(d.err)) : ok(d); };
-      w.onerror = () => { w.terminate(); bad(new Error('worker failed')); };
+      const to = setTimeout(() => { w.terminate(); bad(new Error('reading took too long')); }, 300000);
+      w.onmessage = ev => { const d = ev.data; if (d.p != null) { if (!(extra && extra.meter)) els.dataStatus.textContent = `Reading ${label}: ${Math.min(99, d.p)}%`; return; } clearTimeout(to); w.terminate(); d.err ? bad(new Error(d.err)) : ok(d); };
+      w.onerror = () => { clearTimeout(to); w.terminate(); bad(new Error('worker failed')); };
       w.postMessage({ blob, gz, csv, plain, ...(extra || {}) });
     });
   }
@@ -2431,6 +2437,7 @@ const METER_CONFIG = {
       const t = toMs(d.d, d.m); if (t > top) top = t;
       (map.get(m) || map.set(m, []).get(m)).push(d);
     }
+    map.delete('__REF__');
     if (!map.size) { info = `Meter file: no usable rows. Device column "${head[mi]}", date column "${head[di]}", example date value: ${sample || '(none)'}`; return false; }
     meterMap = new Map([...map].map(([k, v]) => [k, v.sort((a, b) => a.d.localeCompare(b.d) || (a.m === null ? -1 : a.m) - (b.m === null ? -1 : b.m))]));
     const mxd = mx ? dt(mx) : null; refMs = mxd ? toMs(mxd.d, mxd.m) : top;
@@ -2443,6 +2450,29 @@ const METER_CONFIG = {
     if (gz) blob = await new Response(blob.stream().pipeThrough(new DecompressionStream('gzip'))).blob();
     return parse(new File([blob], 'meter.csv'));
   }
+  // fallback: read the file piece by piece and keep only the listed meters (never the whole file in memory)
+  async function readNeeded(blob, gz, need) {
+    if (gz) blob = await new Response(blob.stream().pipeThrough(new DecompressionStream('gzip'))).blob();
+    const set = new Set(need);
+    return new Promise((ok, bad) => {
+      const kept = []; let mi = -1, oi = -1, head = false, mx = '';
+      Papa.parse(new File([blob], 'meter.csv'), { skipEmptyLines: true, chunkSize: 4194304,
+        chunk: (r, pr) => {
+          for (const row of r.data) {
+            if (!head) {
+              head = true; const f = re => row.findIndex(x => re.test(String(x).trim()));
+              mi = f(/^device\s*id$/i); if (mi < 0) mi = f(/meter|device|msn|serial/i); oi = f(/^last\s*online$/i); if (oi < 0) oi = f(/online|last/i);
+              if (mi < 0 || oi < 0) { pr.abort(); bad(new Error('could not find the Device ID and Last online columns')); return; }
+              kept.push(['Device ID', 'Last online']); continue;
+            }
+            const id = norm(row[mi]); if (!id) continue;
+            const v = String(row[oi] == null ? '' : row[oi]).trim(), m = v.match(/^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2})/), val = m ? m[1] + ' ' + m[2] : v;
+            if (val > mx) mx = val;
+            if (set.has(id) || id === '__REF__') kept.push([id, val]);
+          }
+        }, complete: () => ok({ rows: kept, mx }), error: bad });
+    });
+  }
   // keep the compressed meter file in memory and read only the meters that appear in today's tickets
   async function rebuild() {
     if (!mBlob) return;
@@ -2450,16 +2480,16 @@ const METER_CONFIG = {
     busy = true;
     try {
       const need = [...new Set(rawTickets.map(t => norm(t.meterNo)).filter(Boolean))];
+      if (need.length && !meterMap) { info = 'Reading the meter file in the background. You can keep using the dashboard.'; paintRes(); }
       if (!need.length) { info = 'Meter file received. It will be matched as soon as ticket data is loaded.'; return; }
       needCount = need.length;
       try {
-        const res = await omWorkerParse(mBlob, mGz, false, 'meter file', true, { meter: true, need });
+        let res;
+        try { res = await omWorkerParse(mBlob, mGz, false, 'meter file', true, { meter: true, need }); }
+        catch (e) { console.warn('Background reader unavailable for the meter file', e); res = await readNeeded(mBlob, mGz, need); }
         if (res.rows.length <= 1) { meterMap = new Map(); refMs = 0; info = `Meter file: none of the ${need.length} ticket meters were found in it.`; }
         else ingest(res.rows, res.mx);
-      } catch (e) {
-        console.warn('Worker unavailable for the meter file', e);
-        try { ingest(await readPlain(mBlob, mGz)); } catch (err) { info = 'Meter file could not be read: ' + err.message; }
-      }
+      } catch (err) { info = 'Meter file could not be read: ' + err.message; }
     } finally { busy = false; afterLoad(); if (again) { again = false; rebuild(); } }
   }
   async function loadRemote(quiet) {
@@ -2474,7 +2504,7 @@ const METER_CONFIG = {
     } catch (e) { console.error(e); info = 'Meter file could not be loaded: ' + e.message; }
     finally { if (!quiet) omLoader.hide(); afterLoad(); }
   }
-  window.omMeter = { ingest: rows => { const ok = ingest(rows); afterLoad(); return ok; }, setBlob: async (b, gz) => { mBlob = b; mGz = gz; sig = ''; stamp = clock(); await rebuild(); return !!(meterMap && meterMap.size); }, reload: () => loadRemote(false) };
+  window.omMeter = { ingest: rows => { const ok = ingest(rows); afterLoad(); return ok; }, setBlob: async (b, gz) => { mBlob = b; mGz = gz; sig = ''; stamp = clock(); again = true; await rebuild(); while (busy || again) await new Promise(r => setTimeout(r, 100)); return !!(meterMap && meterMap.size); }, reload: () => loadRemote(false), clear: () => { mBlob = null; meterMap = null; info = ''; sig = ''; refMs = 0; afterLoad(); } };
   const basePM = processMatrix;
   processMatrix = function () { const r = basePM.apply(this, arguments); if (mBlob) setTimeout(rebuild, 0); return r; };
 
@@ -2575,7 +2605,7 @@ const METER_CONFIG = {
     catch (err) { info = 'Could not read the file: ' + err.message; afterLoad(); }
     omLoader.hide();
   });
-  if (METER_CONFIG.dataFile) { loadRemote(false); const m = Number(SHEET_CONFIG.refreshMinutes); if (m > 0) setInterval(() => { if (!document.hidden) loadRemote(true); }, m * 60000); }
+  if (METER_CONFIG.dataFile && !/[?&]nometer\b/.test(location.search) && ls.get('omNoMeter') !== '1') { loadRemote(true); const m = Number(SHEET_CONFIG.refreshMinutes); if (m > 0) setInterval(() => { if (!document.hidden) loadRemote(true); }, m * 60000); }
 })();
 </script>
 <script>
@@ -2785,6 +2815,7 @@ const METER_CONFIG = {
       <input id="ghTok" type="password" placeholder="GitHub token (saved only in this browser)" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800"></div>
     <div class="flex flex-wrap gap-2"><label class="px-3 py-2 rounded-xl bg-blue-600 text-white font-semibold cursor-pointer">Choose CSV and publish<input id="ghFile" type="file" accept=".csv" class="hidden"></label>
       <label class="px-3 py-2 rounded-xl bg-indigo-600 text-white font-semibold cursor-pointer">Choose METER file and publish<input id="ghMeter" type="file" accept=".csv" class="hidden"></label>
+      <button id="ghRemove" type="button" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold text-rose-600">Remove published meter file</button>
       <button id="ghForget" type="button" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold">Forget token</button></div><div id="ghMsg" class="text-slate-500"></div>`;
   dlg.appendChild(box);
   $('btnSync').addEventListener('click', () => { $('ghRepo').value = ls.get('omGhRepo') || guess(); $('ghTok').value = ls.get('omGhToken') || ''; $('ghMsg').textContent = ''; });
@@ -2794,10 +2825,12 @@ const METER_CONFIG = {
     const repo = $('ghRepo').value.trim(), tok = $('ghTok').value.trim();
     if (!/^[\w.-]+\/[\w.-]+$/.test(repo) || !tok) return msg('Enter the repository as owner/repository and your GitHub token first.');
     ls.set('omGhRepo', repo); ls.set('omGhToken', tok);
+    const need = [...new Set(rawTickets.map(t => String(t.meterNo || '').trim().toUpperCase()).filter(Boolean))];
+    if (!need.length) return msg('Load today\'s ticket data first (publish the ticket file, then this one), so that only the listed meters are kept.');
     omLoader.show('Reading the meter file...');
     try {
-      const res = await omWorkerParse(f, false, true, f.name, true, { meter: true });
-      if (!res.n) throw new Error('The meter file has no rows.');
+      const res = await omWorkerParse(f, false, true, f.name, true, { meter: true, need });
+      if (res.n < 2) throw new Error('None of the ticket meters were found in this file.');
       omLoader.text('Compressing...');
       const gz = await new Response(new Blob([res.csv]).stream().pipeThrough(new CompressionStream('gzip'))).blob();
       omLoader.text(`Uploading ${(gz.size / 1048576).toFixed(1)} MB to GitHub...`);
@@ -2808,9 +2841,23 @@ const METER_CONFIG = {
       const put = await fetch(api, { method: 'PUT', headers: { ...hd, 'Content-Type': 'application/json' }, body: JSON.stringify({ message: 'Update meter file ' + new Date().toISOString(), content: b64, sha }) });
       if (!put.ok) throw new Error('GitHub upload failed (' + put.status + '): ' + ((await put.json().catch(() => ({}))).message || ''));
       const ok = await omMeter.setBlob(gz, true);
-      msg(ok ? `Done. Meter file published (${res.n} meters, only Device ID and Last online kept, ${(gz.size / 1048576).toFixed(1)} MB). Visitors will see it in 1-2 minutes.` : 'Uploaded, but the columns could not be read. Check the heading names in the file.');
+      msg(ok ? `Done. Meter file published (${res.n - 1} of ${need.length} ticket meters, only Device ID and Last online kept, ${(gz.size / 1048576).toFixed(1)} MB). Visitors will see it in 1-2 minutes.` : 'Uploaded, but the columns could not be read. Check the heading names in the file.');
     } catch (err) { console.error(err); msg('Could not publish the meter file: ' + err.message); }
     omLoader.hide();
+  });
+  $('ghRemove').addEventListener('click', async () => {
+    const msg = t => { $('ghMsg').textContent = t; };
+    const repo = $('ghRepo').value.trim(), tok = $('ghTok').value.trim();
+    if (!/^[\w.-]+\/[\w.-]+$/.test(repo) || !tok) return msg('Enter the repository and your GitHub token first.');
+    try {
+      const api = `https://api.github.com/repos/${repo}/contents/${METER_CONFIG.dataFile}`, hd = { Authorization: 'Bearer ' + tok, Accept: 'application/vnd.github+json' };
+      const g = await fetch(api, { headers: hd });
+      if (g.status === 404) return msg('There is no published meter file.');
+      if (!g.ok) throw new Error('GitHub error ' + g.status);
+      const del = await fetch(api, { method: 'DELETE', headers: { ...hd, 'Content-Type': 'application/json' }, body: JSON.stringify({ message: 'Remove meter file', sha: (await g.json()).sha }) });
+      if (!del.ok) throw new Error('GitHub delete failed (' + del.status + ')');
+      omMeter.clear(); msg('The meter file was removed. Visitors will stop loading it within 1-2 minutes.');
+    } catch (err) { msg('Could not remove it: ' + err.message); }
   });
   $('ghForget').addEventListener('click', () => { ls.set('omGhToken', null); $('ghTok').value = ''; $('ghMsg').textContent = 'Token removed from this browser.'; });
   $('ghFile').addEventListener('change', async e => {
