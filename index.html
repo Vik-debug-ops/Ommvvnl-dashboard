@@ -557,7 +557,7 @@
             const headers = matrix[0].map(h => String(h || '').trim());
             const contractorIdx = findColIndex(headers, ['contractor', 'contracter', 'vendor']);
             const techIdx = findColIndex(headers, ['technician', 'user name', 'emp name', 'lineman', 'name']);
-            const userIdIdx = findColIndex(headers, ['styra technician user id', 'technician user id', 'user id', 'userid', 'user_id', 'technician id', 'emp id', 'email', 'id']);
+            const userIdIdx = findColIndex(headers, ['user id', 'emp id', 'id']);
             const ticketIdx = findColIndex(headers, ['ticket', 'complaint', 'ref', 'docket']);
             const dateIdx = findColIndex(headers, ['close date', 'closed date', 'date', 'created']);
             const timeIdx = findColIndex(headers, ['close time', 'closed time', 'time', 'timestamp']);
@@ -679,15 +679,15 @@
         els.btnSample.addEventListener('click', () => {
             const sample = [
                 ['Contractor Name', 'Technician', 'User ID', 'Ticket Ref', 'Close Date', 'Close Time', 'Lat', 'Lng', 'Zone', 'Circle', 'Division', ...Array(14).fill('Info'), 'Meter No (Z)'],
-                ['OMMVVNL', 'Manoj Kumar', 'manojrajrawat34@gmail.com', 'TK-9001', '2026-12-01', '09:50', '26.8680', '80.9850', 'Lucknow', 'Indira Nagar', 'Div-A', ...Array(14).fill('-'), 'MTR-5501'],
-                ['OMMVVNL', 'Manoj Kumar', 'manojrajrawat34@gmail.com', 'TK-9002', '2026-12-01', '11:25', '26.8820', '81.0010', 'Lucknow', 'Indira Nagar', 'Div-A', ...Array(14).fill('-'), 'MTR-5502'],
-                ['OMMVVNL', 'Manoj Kumar', 'manojrajrawat34@gmail.com', 'TK-9003', '2026-12-01', '13:10', '26.8950', '81.0220', 'Lucknow', 'Indira Nagar', 'Div-A', ...Array(14).fill('-'), 'MTR-5501'],
-                ['OMMVVNL', 'Manoj Kumar', 'manojrajrawat34@gmail.com', 'TK-9004', '2026-12-02', '10:05', '26.8710', '80.9900', 'Lucknow', 'Indira Nagar', 'Div-A', ...Array(14).fill('-'), 'MTR-5501'],
-                ['OMMVVNL', 'Pankaj Yadav', 'py7863455@gmail.com', 'TK-9010', '2026-12-01', '10:40', '26.8467', '80.9462', 'Lucknow', 'Gomti Nagar', 'Div-B', ...Array(14).fill('-'), 'MTR-7709'],
-                ['OMMVVNL', 'Pankaj Yadav', 'py7863455@gmail.com', 'TK-9011', '2026-12-01', '11:30', '26.8550', '80.9600', 'Lucknow', 'Gomti Nagar', 'Div-B', ...Array(14).fill('-'), 'MTR-7710'],
-                ['OMMVVNL', 'Pankaj Yadav', 'py7863455@gmail.com', 'TK-9012', '2026-12-01', '18:20', '26.8620', '80.9750', 'Lucknow', 'Gomti Nagar', 'Div-B', ...Array(14).fill('-'), 'MTR-7709'],
-                ['OMMVVNL', 'Kamlesh Kumar', 'kamleshmg14@gmail.com', 'TK-9020', '2026-12-02', '09:20', '26.4499', '80.3319', 'Kanpur', 'Kanpur Central', 'Div-K1', ...Array(14).fill('-'), 'MTR-8801'],
-                ['OMMVVNL', 'Kamlesh Kumar', 'kamleshmg14@gmail.com', 'TK-9021', '2026-12-02', '10:15', '26.4620', '80.3510', 'Kanpur', 'Kanpur Central', 'Div-K1', ...Array(14).fill('-'), 'MTR-8802'],
+                ['OMMVVNL', 'Rahul Sharma', 'OM101', 'TK-9001', '2026-12-01', '09:50', '26.8680', '80.9850', 'Lucknow', 'Indira Nagar', 'Div-A', ...Array(14).fill('-'), 'MTR-5501'],
+                ['OMMVVNL', 'Rahul Sharma', 'OM101', 'TK-9002', '2026-12-01', '11:25', '26.8820', '81.0010', 'Lucknow', 'Indira Nagar', 'Div-A', ...Array(14).fill('-'), 'MTR-5502'],
+                ['OMMVVNL', 'Rahul Sharma', 'OM101', 'TK-9003', '2026-12-01', '13:10', '26.8950', '81.0220', 'Lucknow', 'Indira Nagar', 'Div-A', ...Array(14).fill('-'), 'MTR-5501'],
+                ['OMMVVNL', 'Rahul Sharma', 'OM101', 'TK-9004', '2026-12-02', '10:05', '26.8710', '80.9900', 'Lucknow', 'Indira Nagar', 'Div-A', ...Array(14).fill('-'), 'MTR-5501'],
+                ['OMMVVNL', 'Amit Verma', 'OM102', 'TK-9010', '2026-12-01', '10:40', '26.8467', '80.9462', 'Lucknow', 'Gomti Nagar', 'Div-B', ...Array(14).fill('-'), 'MTR-7709'],
+                ['OMMVVNL', 'Amit Verma', 'OM102', 'TK-9011', '2026-12-01', '11:30', '26.8550', '80.9600', 'Lucknow', 'Gomti Nagar', 'Div-B', ...Array(14).fill('-'), 'MTR-7710'],
+                ['OMMVVNL', 'Amit Verma', 'OM102', 'TK-9012', '2026-12-01', '18:20', '26.8620', '80.9750', 'Lucknow', 'Gomti Nagar', 'Div-B', ...Array(14).fill('-'), 'MTR-7709'],
+                ['OMMVVNL', 'Suresh Yadav', 'OM103', 'TK-9020', '2026-12-02', '09:20', '26.4499', '80.3319', 'Kanpur', 'Kanpur Central', 'Div-K1', ...Array(14).fill('-'), 'MTR-8801'],
+                ['OMMVVNL', 'Suresh Yadav', 'OM103', 'TK-9021', '2026-12-02', '10:15', '26.4620', '80.3510', 'Kanpur', 'Kanpur Central', 'Div-K1', ...Array(14).fill('-'), 'MTR-8802'],
                 ['OTHER', 'Ignore Me', 'X99', 'TK-9999', '2026-12-01', '09:00', '26.8', '80.9', 'Lucknow', 'Gomti Nagar', 'Div-B', ...Array(14).fill('-'), 'MTR-0000']
             ];
             processMatrix(sample.map((r, i) => { const o = r.slice(); while (o.length < BV) o.push(''); o[BV] = i ? `${r[4]} ${r[5]}` : 'Closed On'; o[67] = r[0]; return o; }), 'Sample OMMVVNL Data');
@@ -2136,7 +2136,7 @@ button[data-opt-val][aria-checked="true"]::before { content: "✓"; border-color
   };
 
   // ---- Ctrl+K quick jump
-  const tabs = [['Overview', 'ALL'], ['Late Login', 'LATE'], ['Executive', 'EXECUTIVE'], ['Attendance', 'ATTENDANCE'], ['Technician Profile', 'PROFILE'], ['Ticket Details', 'TICKETS'], ['Analysis', 'ANALYSIS'], ['Deep Dive', 'DEEP'], ['Resolution', 'RESOLUTION']];
+  const tabs = [['Overview', 'ALL'], ['Late Login', 'LATE'], ['Attendance', 'ATTENDANCE'], ['Technician Profile', 'PROFILE'], ['Analysis', 'ANALYSIS'], ['Deep Dive', 'DEEP']];
   const pal = document.createElement('div');
   pal.className = 'hidden fixed inset-0 z-50 bg-slate-900/50 flex items-start justify-center pt-24 px-4 no-print';
   pal.innerHTML = `<div role="dialog" aria-label="Quick jump" class="w-full max-w-lg rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
@@ -2404,13 +2404,12 @@ const METER_CONFIG = {
   const clock = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
   // resolved status of one ticket: null (no meter file), or { ok, on, why }
-  // Resolved if meter comes online ANY time on or after the technician's ticket close date/time (no 24h limit), or if a change activity is recorded
   const resolve = t => {
     if (!meterMap) return null;
     const es = meterMap.get(norm(t.meterNo)), sub = toMs(t.dateKey, t.closeMins);
     const f = x => x.d + (x.m !== null ? ' ' + String(Math.floor(x.m / 60)).padStart(2, '0') + ':' + String(x.m % 60).padStart(2, '0') : '');
     const at = x => toMs(x.d, x.m === null ? 1439 : x.m);
-    const e = es && es.find(x => at(x) >= sub);
+    const e = es && es.find(x => at(x) - sub >= 0);
     const last = es ? es[es.length - 1] : null;
     if (e) return { ok: true, by: 'online', on: 'online ' + f(e) + (t.act ? ' + ' + t.act : ''), last, act: t.act || '' };
     if (t.act) return { ok: true, by: 'activity', on: t.act, last, act: t.act };
@@ -2531,7 +2530,7 @@ const METER_CONFIG = {
     const top = Object.entries(per).sort((a, b) => b[1] - a[1]).slice(0, 5);
     $('resBody').innerHTML = `<div class="flex flex-wrap items-baseline gap-x-6 gap-y-1"><span><b class="text-2xl text-emerald-600">${ok}</b> resolved (${pc}%)</span><span><b class="text-2xl text-rose-600">${no}</b> not resolved (${tot ? 100 - pc : 0}%)</span><span class="text-slate-500">of ${tot} tickets</span></div>
       <div class="h-2.5 rounded-full bg-rose-200 dark:bg-rose-950 overflow-hidden"><div class="h-full bg-emerald-500" style="width:${pc}%"></div></div>
-      <div class="text-[11px] text-slate-500">Resolved = the meter came online any time on or after the ticket close date/time, or a Meter / SIM / NIC / CT change was done.</div>
+      <div class="text-[11px] text-slate-500">Resolved = the meter came online any time after the submission, or a Meter / SIM / NIC / CT change was done.</div>
       ${top.length ? '<div class="flex flex-wrap items-center gap-1.5 pt-1"><span class="text-slate-500">Most not resolved:</span>' + top.map(([n, c]) => `<button type="button" data-rp="${esc(n)}" class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-blue-100 dark:hover:bg-blue-950 font-semibold">${esc(n)} <span class="text-rose-600">${c}</span></button>`).join('') + '</div>' : ''}`;
   }
   res.addEventListener('click', e => { const b = e.target.closest('[data-rp]'); if (b) openTechProfile(b.dataset.rp); });
@@ -2717,7 +2716,7 @@ const METER_CONFIG = {
     if (!meterOn()) { $('rsTiles').innerHTML = `<div class="col-span-full ${card} text-xs text-slate-500">The meter online file is not loaded yet, so resolved status is not available. ${document.body.classList.contains('is-owner') ? 'Open Publish Data and publish the meter file.' : ''}</div>`; ['rsDays', 'rsTech', 'rsArea', 'rsSort', 'rsWait', 'rsFresh', 'rsOld'].forEach(i => $(i).innerHTML = ''); return; }
     const all = flat(), st = all.map(o => omResolve(o.t)), ok = st.filter(x => x.ok).length, no = all.length - ok, nf = st.filter(x => !x.ok && /not found/.test(x.why)).length;
     const tile = (k, v, c = '') => `<div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3"><div class="text-[10px] uppercase font-bold text-slate-500">${k}</div><div class="text-2xl font-extrabold ${c}">${v}</div></div>`;
-    $('rsTiles').innerHTML = tile('Tickets', all.length) + tile('Resolved', ok, 'text-emerald-600') + tile('Not resolved', no, 'text-rose-600') + tile('Resolved %', all.length ? Math.round(ok * 100 / all.length) + '%' : '-', 'text-blue-600') + tile('Meter not in file', nf, 'text-amber-600') + tile('Resolved only by activity', st.filter(x => x.ok && x.by === 'activity').length, 'text-indigo-600') + `<div class="col-span-full text-[11px] text-slate-500">Rule: Resolved whenever the meter comes online any time on or after the BV close date/time, or when Meter Change, SIM Change, NIC Change or CT Change is recorded in "Material to change" (column AH). Everything else is Not resolved.</div>`;
+    $('rsTiles').innerHTML = tile('Tickets', all.length) + tile('Resolved', ok, 'text-emerald-600') + tile('Not resolved', no, 'text-rose-600') + tile('Resolved %', all.length ? Math.round(ok * 100 / all.length) + '%' : '-', 'text-blue-600') + tile('Meter not in file', nf, 'text-amber-600') + tile('Resolved only by activity', st.filter(x => x.ok && x.by === 'activity').length, 'text-indigo-600') + `<div class="col-span-full text-[11px] text-slate-500">Rule: Resolved when the meter's last online time is after the BV submission (any time later), or when Meter Change, SIM Change, NIC Change or CT Change is recorded in "Material to change" (column AH). Everything else is Not resolved.</div>`;
     const ref = omMeterRef(), toMs = omToMs, wait = [0, 0, 0, 0], fresh = [0, 0, 0, 0, 0], oldest = []; let silent = 0;
     const bar = (l, n, mx, c) => `<div class="flex items-center gap-2 text-xs mb-1.5"><span class="w-40 shrink-0 text-slate-500">${l}</span><div class="flex-1 h-4 rounded bg-slate-100 dark:bg-slate-800"><div class="h-full rounded ${c}" style="width:${mx ? n / mx * 100 : 0}%"></div></div><span class="w-12 text-right font-semibold">${n}</span></div>`;
     if (ref) all.forEach((o, i) => {
@@ -2774,9 +2773,9 @@ const METER_CONFIG = {
   @keyframes omRise { from { transform: scaleY(0); } to { transform: scaleY(1); } }
   @keyframes omDot { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
   @keyframes omFade { from { opacity: 0; } to { opacity: 1; } }
-  #lateLoginDashboardSection, #attendanceSection, #profileSection, #analysisSection, #deepSection, #ticketSection, #resolutionSection, #executiveSection { animation: omIn .35s ease both; }
+  #lateLoginDashboardSection, #attendanceSection, #profileSection, #analysisSection, #deepSection, #ticketSection, #resolutionSection { animation: omIn .35s ease both; }
   .om-in { animation: omIn .5s ease both; }
-  [role="dialog"], #routeModal > div, #batchModal > div, #techAttModal > div, #execDetailModal > div { animation: omPop .22s ease both; }
+  [role="dialog"], #routeModal > div, #batchModal > div, #techAttModal > div { animation: omPop .22s ease both; }
   .h-full[style*="width"] { transform-origin: left center; animation: omGrowX .8s cubic-bezier(.2,.8,.2,1) both; }
   #pfChart rect, #rsDays rect { transform-box: fill-box; transform-origin: bottom; animation: omRise .6s cubic-bezier(.2,.8,.2,1) both; }
   #dpScatter circle { transform-box: fill-box; transform-origin: center; animation: omDot .5s ease both; }
@@ -2895,1231 +2894,228 @@ const METER_CONFIG = {
 })();
 </script>
 <script>
-// ================== EXECUTIVE ORGANOGRAM & PERFORMANCE TAB ==================
-// Refers to sheet "O&M Technician":
-// - Col F (index 5): Designation -> Active headcount counts ONLY "O&M Technician" and "O&M Technician (MI Technician Transfer)"
-// - Col K (index 10): Status -> Active headcount counts ONLY "Active"
-// - Col M (index 12): Executive Name
-// - Col P (index 15): Styra Technician User ID (matched against ticket technician User ID)
-const EXEC_CONFIG = {
-  dataFile: 'data/executive.csv.gz',
-  sheetName: 'O&M Technician'
-};
-const DEFAULT_EXEC_ROWS = [["S.No.","Circle","Department","Employee Name","Employee No.","Designation","Reporting Manager","DOJ","Contact No.","Email ID","Status","LWD","Executive Name","Divison","Technician's Divison","Styra Technician User ID","Styra Technician User Name"],["1","Pilibhit","O&M","Abhishek Kumar","3599574","O&M System Meter Technician","Raj Pratap Singh","","","","In-Active","","Akash Rajpoot","EDD PILIBHIT_DIV382041","-","rathour8583@gmail.com","Abhishek Kumar BISALPUR"],["2","Badaun","O&M","Dharmendra","3642740","O&M Technician (MI Technician Transfer)","Raj Pratap Singh","","","","Active","","Amit Sharma","EDD III BADAUN_DIV381813","EDD II BADAUN_DIV381812","dharmendraraja12@gmail.com","Dharmendra BADAUN"],["3","Badaun","O&M","Kapil Kumar","3641134","O&M Technician (MI Technician Transfer)","Raj Pratap Singh","","","","In-Active","","-","-","-","-","-"],["4","Bareilly","O&M","Vipin Kumar Kashyap","3651104","O&M System Meter Technician","Raj Pratap Singh","","","","In-Active","","Mukesh Maurya","EUDD I BAREILLY_DIV341911","-","ak19179@gmail.com","Vipin Kumar Kashyap BAREILLY SMT"],["5","Bareilly","O&M","Tarun Kumar Pathak","3650975","O&M System Meter Technician","Raj Pratap Singh","","","","In-Active","","Mukesh Maurya","EUDD I BAREILLY_DIV341911","-","pathaktarun47@gmail.com","Tarun Kumar Pathak BAREILLY SMT"],["6","Pilibhit","O&M","Sushil Kumar","3642710","O&M Technician","Raj Pratap Singh","","","","In-Active","","-","-","-","-","-"],["7","Pilibhit","O&M","Alok Kumar","2642735","O&M Technician","Raj Pratap Singh","","","","In-Active","","-","-","-","-","-"],["8","Lucknow TG 2","O&M","Manoj Kumar","3651225","O&M Technician","Raj Pratap Singh","","","","Active","","Gyanendra Singh","EUDD_CHINHAT_DIV372626","EUDD_GOMTINAGAR_DIV372622","manojrajrawat34@gmail.com","Manoj Kumar GOMTINAGAR"],["9","Lucknow TG 2","O&M","Pankaj Yadav","3664293","O&M Technician","Raj Pratap Singh","","","","Active","","Abhishek Mishra","EUDD_INDIRA_NGR_DIV372691","EUDD_MUNSIPULIA_DIV372692","py7863455@gmail.com","Pankaj Yadav INDIRA NAGAR"],["10","Badaun","O&M","Anuj Kumar","3678820","O&M Technician","Raj Pratap Singh","","","","In-Active","","Amit Sharma","EDD I BADAUN_DIV381811","EDD IV BADAUN UJHANI_DIV381814","anujkumar8454@gmail.com","ANUJ KUMAR BADAUN"],["11","Lucknow TG 1","O&M","Kamlesh Kumar","3683457","O&M Technician","Raj Pratap Singh","","","","Active","","Rituraj","EDD_BKT_DIV362603","EDD_BKT_DIV362603","kamleshmg14@gmail.com","Kamlesh Kumar PURANIA"],["12","Lucknow CG-1","O&M","Mukesh Gautam","3683451","O&M Technician","Raj Pratap Singh","","","","In-Active","","-","-","-","-","-"],["13","Shahjahanpur","O&M","Abhishek Rathod","3672273","O&M Technician","Raj Pratap Singh","","","","Active","","Manoj Kumar","EDD I SHAHJAHANPUR_DIV382133","EDD II SHAHJAHANPUR_DIV382132","abhishekrathaur323@gmail.com","Abhishek Kumar Rathaur SHAHJAHANPUR"],["14","Shahjahanpur","O&M","Abhishek Singh","3682311","O&M Technician","Raj Pratap Singh","","","","In-Active","","Manoj Kumar","EDD I SHAHJAHANPUR_DIV382133","-","abhisheksinghrajabhaiya@gmail.com","Abhishek Kumar Singh SHAHJAHANPUR"],["15","Pilibhit","O&M","Narendra Kumar Srivastva","3698581","O&M System Meter Technician","Raj Pratap Singh","","","","Active","","Akash Rajpoot","EDD PILIBHIT_DIV382041","-","narendrakumarsrivastava380@gmail.com","Narendra Kumar Srivastava PILIBHIT SMT"],["16","Bareilly","O&M","Abhimannyu Srivastav","3705661","O&M Technician","Raj Pratap Singh","","","","Active","","Mukesh Maurya","EUDD I BAREILLY_DIV341911","EUDD II BAREILLY_DIV341912","Abhimannyushrivastav100@gmail.com","Abhimannyu Srivastav BAREILLY"],["17","Badaun","O&M","Sachin Kumar","3705786","O&M Technician","Raj Pratap Singh","","","","Active","","Amit Sharma","EDD I BADAUN_DIV381811","EDD I BADAUN_DIV381811","nemchandprajapati763@gmail.com","SACHIN BADAUN"],["18","Lucknow CG-1","O&M","Jagat Narayan","3712092","O&M Technician","Raj Pratap Singh","","","","In-Active","","-","-","-","-","-"],["19","Lucknow CG-2","O&M","Vinod Kumar","3754596","O&M Technician","Raj Pratap Singh","","","","Active","","Lala Singh","EUDD_AISHBAGH_DIV312631","EUDD_AISHBAGH_DIV312631","vk3349869@gmail.com","Vinod Kumar CHOWK"],["20","Bareilly","O&M","Prashant Kumar Jha","3781015","O&M Technician","Raj Pratap Singh","","","","In-Active","","Jitendra Ojha","EUDD III BAREILLY_DIV341913","-","prant8191@gmail.com","Prashant Kumar Jha BAREILLY"],["21","Shahjahanpur","O&M","Avinsh Kumar Rathour","3781435","O&M Technician","Raj Pratap Singh","","","","Active","","Manoj Kumar","EDD I SHAHJAHANPUR_DIV382133","EDD II SHAHJAHANPUR_DIV382132","Jeeturathour262@gmali.com","Avnish Kumar Rathour SHAHJAHANPUR"],["22","Lucknow CG-1","O&M","Kapil Mishra","INTL483","O&M System Meter Technician","Raj Pratap Singh","","","","Active","","Vidhyanshu Pandy","NADAR GANJ_DIV302641","-","km348999@gmail.com","Kapil Mishra LUCKNOW SMT"],["23","Lucknow CG-1","O&M","Suraj Bharti","3780996","O&M Technician","Raj Pratap Singh","","","","Active","","Sushil Kumar","DUBAGGA_DIV302642","DUBAGGA_DIV302642","surajbharti8953@gmail.com","Suraj Bharti LUCKNOW"],["24","Pilibhit","O&M","Prabhakar Bharti","3781120","O&M Technician","Raj Pratap Singh","","","","Active","","Abhimanyu Kushwaha","EDD PURANPUR_DIV382042","EDD PURANPUR_DIV382042","prabhakarbharti021@gmail.com","Prabhakar Bharti PURANPUR"],["25","Bareilly","O&M","Surendra Singh","3781096","O&M Technician","Raj Pratap Singh","","","","Active","","Bablu","EDD I BAREILLY_DIV341921","EDD I BAREILLY_DIV341921","surendrasinghrana88@gmail.com","Surendra Rana BAREILLY"],["26","Lucknow CG-2","O&M","Kaushalendra Singh Yadav","3808489","O&M Technician","Raj Pratap Singh","","","","Active","","Sunil Kumar kanoujia","EUDD_THAKURGANJ_DIV312683","EUDD_THAKURGANJ_DIV312683","kaushalendrayadav84@gmail.com","Kaushalendra Yadav CHOWK"],["27","Lucknow CG-1","O&M","Sanjoo Yadav","3816661","O&M Technician","Raj Pratap Singh","","","","In-Active","","-","-","-","-","-"],["28","Badaun","O&M","Deepak Kumar","3816631","O&M Technician","Raj Pratap Singh","","","","In-Active","","-","-","-","-","-"],["29","Pilibhit","O&M","Saddam Hussain","3816671","O&M System Meter Technician","Raj Pratap Singh","","","","Active","","Akash Rajpoot","EDD PILIBHIT_DIV382041","-","saddamrazauhusain2@gmail.com","Saddam Hushain PILIBHIT SMT"],["30","Lucknow TG 1","O&M","Akash Mishra","INTL530","O&M Technician","Raj Pratap Singh","","","","In-Active","","-","-","-","-","-"],["31","Shahjahanpur","O&M","Sandeep Kumar","3819114","O&M Technician","Raj Pratap Singh","","","","Active","","Manoj Kumar","EDD JALALABAD_DIV382135","EDD POWAYAN_DIV382134","sk10971858@gmail.com","Sandeep Kumar SHAHJAHANPUR"],["32","Lucknow CG-1","O&M","Surya Kumar","3841228","O&M Technician","Raj Pratap Singh","","","","Active","","Vidhyanshu Pandy","NADAR GANJ_DIV302641","NADAR GANJ_DIV302641","Suryapal5191@gmail.com","Surya Pal LUCKNOW"],["33","Lucknow CG-1","O&M","Anit Kumar","3840771","O&M Technician","Raj Pratap Singh","","","","In-Active","","-","-","-","-","-"],["34","Bareilly","O&M","Sachin Mishra","3841131","O&M Technician","Raj Pratap Singh","","","","Active","","Mukesh Maurya","EUDD I BAREILLY_DIV341911","EUDD II BAREILLY_DIV341912","sm2622776@gmail.com","SACHIN MISHRA BAREILLY"],["35","Pilibhit","O&M","Ashish Kumar","3870768","O&M Technician","Raj Pratap Singh","","","","In-Active","","Akash Rajpoot","EDD PILIBHIT_DIV382041","-","sheetalgangwar676@gmail.com","Ashish Kumar PILIBHIT"],["36","Lucknow CG-1","O&M","Mahendra Singh","3870842","O&M Technician","Raj Pratap Singh","","","","In-Active","","-","-","-","-","-"],["37","Pilibhit","O&M","Ajay Kumar","3870693","O&M Technician","Raj Pratap Singh","","","","Active","","Akash Rajpoot","EDD PILIBHIT_DIV382041","EDD PILIBHIT_DIV382041","kajay04403@gmail.com","Ajay Kumar PILIBHIT"],["38","Pilibhit","O&M","Rajveer Sagar","3870845","O&M Technician","Raj Pratap Singh","","","","Active","","Akash Rajpoot","EDD PILIBHIT_DIV382041","EDD PILIBHIT_DIV382041","rajveer3322110000@gmail.com","Rajveer PILIBHIT"],["39","Bareilly","O&M","Jatin Singh","3870844","O&M Technician","Raj Pratap Singh","","","","Active","","Mukesh Maurya","EUDD I BAREILLY_DIV341911","EUDD I BAREILLY_DIV341911","rajthakur.rt525@gmail.com","Jatin Singh BAREILLY"],["40","Shahjahanpur","O&M","Anshu Pratap","INTL577","O&M Technician","Raj Pratap Singh","","","","Active","","Manoj Kumar","EDD I SHAHJAHANPUR_DIV382133","EDD II SHAHJAHANPUR_DIV382132","anshupratap058412@gmail.com","Anshu Pratap SHAHJAHANPUR"],["41","Lucknow CG-1","O&M","Ajeet Kumar","3870735","O&M Technician","Raj Pratap Singh","","","","In-Active","","Kuldeep Kumar","MOHAN LAL GANJ_DIV302645","-","ajeet276142@gmail.com","Ajeet Kumar LUCKNOW"],["42","Lucknow TG 1","O&M","Santosh Kumar","3881792","O&M Technician","Raj Pratap Singh","","","","Active","","Ajay Prakash","EUDD_RAHEEM_NGR_DIV362602","EUDD_DALIGANJ_DIV362601","sk77810976916@gmail.com","Santosh Kumar Sharma PURANIA"],["43","Lucknow CG-1","O&M","Pappu Yadav","3881697","O&M Technician","Raj Pratap Singh","","","","Active","","Rohit Kumar","MALIHABAD_DIV302646","MALIHABAD_DIV302646","pappuyadav167841@gmail.com","Pappu Yadav LUCKNOW"],["44","Pilibhit","O&M","Nitin Singh","3884791","O&M Technician","Raj Pratap Singh","","","","Active","","Abhimanyu Kushwaha","EDD PURANPUR_DIV382042","EDD PURANPUR_DIV382042","gopisingh234n@gmail.com","Nitin Singh PILIBHIT"],["45","Lucknow TG 1","O&M","Arun Kumar","3884841","O&M Technician (MI Technician Transfer)","Raj Pratap Singh","","","","Active","","Nihal Mishra","EUDD_MAHANAGAR_DIV362663","EUDD_SITAPUR_RD_DIV362665","arunku9380@gmail.com","Arun Kumar MAHANAGAR"],["46","Bareilly","O&M","Amir Hassan","3888635","O&M Technician","Raj Pratap Singh","","","","In-Active","","Bablu","EDD I BAREILLY_DIV341921","EDD AONLA_DIV341924","aamirhassan5783@gmail.com","Aamir Hassan BAREILLY"],["47","Lucknow TG 2","O&M","Shubham Yadav","3888626","O&M Technician","Raj Pratap Singh","","","","Active","","Abhishek Mishra","EUDD_INDIRA_NGR_DIV372691","EUDD_INDIRA_NGR_DIV372691","shubhamyadav658191@gmail.com","shubham yadav INDIRA NAGAR"],["48","Badaun","O&M","Vipin Kumar","3901362","O&M Technician","Raj Pratap Singh","","","","Active","","Vishal Singh","EDD III BADAUN_DIV381813","EDD III BADAUN_DIV381813","vipinpathakbasai@gmail.com","Vipin Kumar BADAUN"],["49","Pilibhit","O&M","Gajendra Pal","3898511","O&M Technician","Raj Pratap Singh","","","","Active","","Akash Rajpoot","EDD PILIBHIT_DIV382041","EDD BISALPUR_DIV382043","gkumar90988@gmail.com","Gajendra Pal BISALPUR"],["50","Lucknow TG 2","O&M","Chotye Laal","3898505","O&M Technician","Raj Pratap Singh","","","","Active","","Gyanendra Singh","EUDD_CHINHAT_DIV372626","EUDD_CHINHAT_DIV372626","chotelal123@gmail.com","Chotey Lal GOMTINAGAR"],["51","Lucknow TG 1","O&M","Ansh","3898492","O&M Technician","Raj Pratap Singh","","","","Active","","Nihal Mishra","EUDD_MAHANAGAR_DIV362663","EUDD_MAHANAGAR_DIV362663","anshdixit1115@gmail.com","Ansh Dixit MAHANAGAR"],["52","Pilibhit","O&M","Arjun Kumar","3901952","O&M Technician","Raj Pratap Singh","","","","Active","","Akash Rajpoot","EDD PILIBHIT_DIV382041","EDD PILIBHIT_DIV382041","arjunkumarpbt@gmail.com","Arjun Kumar PILIBHIT"],["53","Lucknow TG 1","O&M","Himanshu Tiwari","3901810","O&M Technician","Raj Pratap Singh","","","","Active","","Rituraj","EDD_BKT_DIV362603","EDD_BKT_DIV362603","himanshutiwari18206@gmail.com","Himanshu Tiwari PURANIA"],["54","Bareilly","O&M","Akash Gangwar","3901773","O&M Technician","Raj Pratap Singh","","","","Active","","Jitendra Ojha","EUDD III BAREILLY_DIV341913","EUDD III BAREILLY_DIV341913","akashgangwar1001@gmail.com","Akash Gangwar BAREILLY"],["55","Lucknow CG-1","O&M","Manoj Kumar","3902468","O&M Technician","Raj Pratap Singh","","","","In-Active","","-","-","-","-","-"],["56","Lucknow TG 1","O&M","Sharad Kumar","3903331","O&M Technician","Raj Pratap Singh","","","","Active","","Rituraj","EUDD_RAHEEM_NGR_DIV362602","EUDD_RAHEEM_NGR_DIV362602","sharadkumar3d@gmail.com","Sharad Kumar PURANIA"],["57","Lucknow CG-1","O&M","Sujeet","3911444","O&M Technician","Raj Pratap Singh","","","","Active","","Vidhyanshu Pandy","NADAR GANJ_DIV302641","NADAR GANJ_DIV302641","sujeetrawat9444@gmail.com","Sujeet Kumar Rawat LUCKNOW"],["58","Lucknow CG-1","O&M","Suraj Kumar Gautam","INTL605","O&M Technician","Raj Pratap Singh","","","","In-Active","","-","-","-","-","-"],["59","Lucknow CG-1","O&M","Arpit Awasthi","INTL609","O&M Technician","Raj Pratap Singh","","","","In-Active","","-","-","-","-","-"],["60","Lucknow CG-2","O&M","Abhijeet Arya","INTL620","O&M Technician","Raj Pratap Singh","","","","In-Active","","Amit Sharma","EUDD_RAJBHAWAN_DIV312614","-","arya.abhijeet007@gmail.com","Abhijeet Arya LUCKNOW"],["61","Bareilly","O&M","Mohd Wasiq","SM0336","O&M Technician","Raj Pratap Singh","","","","In-Active","","-","-","-","-","-"],["62","Lucknow CG-2","O&M","Uma Kant","INTL1110","O&M Technician","Raj Pratap Singh","","","","In-Active","","Vineet Pandey","EUDD_AMINABAD_DIV312615","-","umak0829@gamil.com","Umakant RAJBHAWAN"],["63","Lucknow CG-2","O&M","Akhilesh Verma","INTL1914","O&M Technician","Raj Pratap Singh","","","","Active","","Sunil Kumar kanoujia","EUDD_THAKURGANJ_DIV312683","EUDD_CHOWK_DIV312681","akhileshv871@gmail.com","Akhilesh Verma LUCKNOW"],["64","Shahjahanpur","O&M","Somveer","SM0333","O&M Technician","Raj Pratap Singh","","","","In-Active","","Manoj Kumar","EDD I SHAHJAHANPUR_DIV382133","-","-","-"],["65","Badaun","O&M","Sushil Kumar Mishra","INTL1109","O&M Technician","Raj Pratap Singh","","","","Active","","Vishal Singh","EDD III BADAUN_DIV381813","EDD III BADAUN_DIV381813","deepakmishra892367@gmail.com","Sushil Kumar Mishra BADAUN"],["66","Badaun","O&M","Saurabh Sharma","INTL1107","O&M Technician","Raj Pratap Singh","","","","Active","","Vishal Singh","EDD III BADAUN_DIV381813","EDD III BADAUN_DIV381813","saurabhsharma01995@gmail.com","Saurabh Sharma BADAUN"],["67","Badaun","O&M","Shivautar","INTL1108","O&M Technician","Raj Pratap Singh","","","","In-Active","","Vishal Singh","EDD I BADAUN_DIV381811","-","autar278@gamil.com","Shivautar BADAUN"],["68","Bareilly","O&M","Mohd Parwaaz Alam","INTL1113","O&M Technician","Raj Pratap Singh","","","","Active","","Bablu","EDD I BAREILLY_DIV341921","EDD I BAREILLY_DIV341921","parwaazalam411@gmil.com","Mohd Parwaaz Alam BAREILLY"],["69","Lucknow CG-2","O&M","Promod Kumar Yadav","INTL1111","O&M Technician","Raj Pratap Singh","","","","Active","","Vineet Pandey","EUDD_AMINABAD_DIV312615","EUDD_AMINABAD_DIV312615","yadavpramod4546@gmail.com","Pramod Kumar Yadav RAJBHAWAN"],["70","Bareilly","O&M","Ritik Gangwar","INTL1112","O&M Technician","Raj Pratap Singh","","","","In-Active","","Bablu","EDD I BAREILLY_DIV341921","EDD I BAREILLY_DIV341921","ritikgangwar14313@gmail.com","Ritik Gangwar BAREILLY"],["71","Lucknow CG-2","O&M","Vishal Singh","SM1701","O&M Technician","Raj Pratap Singh","","","","In-Active","","-","-","-","-","-"],["72","Pilibhit","O&M","Vishal Mourya","INTL2014","O&M Technician","Raj Pratap Singh","","","","Active","","Akash Rajpoot","EDD PILIBHIT_DIV382041","EDD PILIBHIT_DIV382041","maurya27199@gmail.com","Vishal PILBHIT"],["73","Lucknow CG-1","O&M","Aman Kumar","SM1703","O&M Technician","Raj Pratap Singh","","","","In-Active","","-","-","-","-","-"],["74","Lucknow CG-1","O&M","Anand Kumar","INTL2015","O&M Technician","Raj Pratap Singh","","","","Active","","Rohit Kumar","MALIHABAD_DIV302646","MALIHABAD_DIV302646","gautamsir26@gmail.com","Anand Gautam LUCKNOW"],["75","Lucknow CG-1","O&M","Subham Vishwakarma","SM1706","O&M Technician","Raj Pratap Singh","","","","In-Active","","Vidhyanshu Pandy","NADAR GANJ_DIV302641","-","svishwakarma8423@gmail.com","Shubham Vishwakarma LUCKNOW"],["76","Lucknow CG-1","O&M","Rajjan","SM1707","O&M Technician","Raj Pratap Singh","","","","In-Active","","-","-","-","-","-"],["77","Bareilly","O&M","Nirmal Kumar","3934684","O&M Technician","Raj Pratap Singh","","","","Active","","Jitendra Ojha","EUDD III BAREILLY_DIV341913","EUDD IV BAREILLY_DIV341914","normalbaba750035@gmail.com","Nirmal BAREILLY"],["78","Shahjahanpur","O&M","Himanshu Mishra","SM1886","O&M Technician","Raj Pratap Singh","","","","In-Active","","Manoj Kumar","EDD I SHAHJAHANPUR_DIV382133","-","-","-"],["79","Pilibhit","O&M","Manoj Kumar","INTL2017","O&M Technician","Raj Pratap Singh","","","","Active","","Abhimanyu Kushwaha","EDD PURANPUR_DIV382042","EDD PURANPUR_DIV382042","manojsss8954@gmail.com","Manoj Kumar PURANPUR"],["80","Bareilly","O&M","Udit Sharma","INTL2018","O&M Technician","Raj Pratap Singh","","","","Active","","Bablu","EDD I BAREILLY_DIV341921","EDD II BAREILLY_DIV341922","udit04295@gmail.com","Udit Sharma BAREILLY"],["81","Bareilly","O&M","Harish Chandra Yadav","SM1889","O&M Technician","Raj Pratap Singh","","","","In-Active","","-","-","-","-","-"],["82","Lucknow CG-1","O&M","Surya Kant Sharma","SM1890","O&M Technician","Raj Pratap Singh","","","","In-Active","","Abhishek Gupta","-","-","suryakant7408@gmail.com","Suryakant Sharma LUCKNOW"],["83","Lucknow CG-2","O&M","Rafeeq Ahmad","INTL1857","O&M Technician","Raj Pratap Singh","","","","Active","","Lala Singh","EUDD_AISHBAGH_DIV312631","EUDD_UPTRON_DIV312635","ateekahmad42993@gmail.com","Rafeeq Ahmad TALKATORA"],["84","Badaun","O&M","Akash Sagar","INTL1851","O&M Technician","Raj Pratap Singh","","","","Active","","Amit Sharma","EDD I BADAUN_DIV381811","EDD I BADAUN_DIV381811","akashkumar703747@gmail.comTL","Akash Sagar BADAUN"],["85","Badaun","O&M","Ajay Kumar","SM1933","O&M Technician","Raj Pratap Singh","","","","In-Active","","-","-","-","-","-"],["86","Pilibhit","O&M","Dinesh Gangwar","INTL1852","O&M Technician","Raj Pratap Singh","","","","Active","","Akash Rajpoot","EDD PILIBHIT_DIV382041","EDD PILIBHIT_DIV382041","dineshgangwar640@gmail.com","Dinesh PILIBHIT"],["87","Pilibhit","O&M","Faijan","INTL2013","O&M Technician","Raj Pratap Singh","","","","Active","","Akash Rajpoot","EDD PILIBHIT_DIV382041","EDD PILIBHIT_DIV382041","mohdfaizan9058554961@gmail.com","Faijan PILIBHIT"],["88","Pilibhit","O&M","Prem Pal","INTL1853","O&M Technician","Raj Pratap Singh","","","","Active","","Akash Rajpoot","EDD PILIBHIT_DIV382041","EDD BISALPUR_DIV382043","ppal30611@gmail.comTL","Prem Pal PILIBHIT"],["89","Pilibhit","O&M","Rahul Kumar","INTL1854","O&M Technician","Raj Pratap Singh","","","","In-Active","","Abhimanyu Kushwaha","EDD PURANPUR_DIV382042","-","rahulbharti40173@gmail.comTL","Rahul kumar PURANPUR"],["90","Lucknow CG-1","O&M","Ravi Kumar","SM1948","O&M Technician","Raj Pratap Singh","","","","In-Active","","Vidhyanshu Pandy","NADAR GANJ_DIV302641","-","-","Ravi Kumar"],["91","Lucknow CG-2","O&M","Rahul Kumar","INTL2020","O&M Technician","Raj Pratap Singh","","","","Active","","Sunil Kumar kanoujia","EUDD_THAKURGANJ_DIV312683","EUDD_RESIDENCY_DIV312682","rk217740@gmail.com","Rahul Kumar CHOWK"],["92","Lucknow CG-1","O&M","Saravan Kumar","SM1940","O&M Technician","Raj Pratap Singh","","","","In-Active","","-","-","-","-","-"],["93","Lucknow CG-1","O&M","Sukhlal","SM1941","O&M Technician","Raj Pratap Singh","","","","In-Active","","-","-","-","-","-"],["94","Lucknow CG-1","O&M","Rohit Kumar","SM1942","O&M Technician","Raj Pratap Singh","","","","In-Active","","-","-","-","-","-"],["95","Shahjahanpur","O&M","Aditya Kumar","INTL1855","O&M Technician","Raj Pratap Singh","","","","Active","","Manoj Kumar","EDD I SHAHJAHANPUR_DIV382133","EDD I SHAHJAHANPUR_DIV382133","adityashankhwar012@gmail.comTL","Aditya Kumar SHAJAHANPUR"],["96","Shahjahanpur","O&M","Ravi Kumar","INTL2022","O&M Technician","Raj Pratap Singh","","","","Active","","Manoj Kumar","EDD I SHAHJAHANPUR_DIV382133","EDD POWAYAN_DIV382134","rathaurravi888@SPECTRUM.com","Ravi Kumar SHAHJAHANPUR"],["97","Bareilly","O&M","Rehan Raja","SM1945","O&M Technician","Raj Pratap Singh","","","","In-Active","","-","-","-","-","-"],["98","Bareilly","O&M","Arvind Saxena","SM1946","O&M Technician","Raj Pratap Singh","","","","In-Active","","-","-","-","-","-"],["99","Lucknow CG-1","O&M","Gobind","SM1947","O&M Technician","Raj Pratap Singh","","","","In-Active","","-","-","-","-","-"],["100","Lucknow CG-1","O&M","Ravi Kumar","INTL2025","O&M Technician","Raj Pratap Singh","","","","Active","","Rohit Kumar","MALIHABAD_DIV302646","MALIHABAD_DIV302646","ravik335785@gmail.com","Ravi Kumar LUCKNOW"],["101","Lucknow CG-2","O&M","Ram Lakhan","SM1949","O&M Technician","Raj Pratap Singh","","","","In-Active","","-","-","-","-","-"],["102","Lucknow CG-2","O&M","Kaushal Kumar","SM1950","O&M Technician","Raj Pratap Singh","","","","In-Active","","-","-","-","-","-"],["103","Bareilly","O&M","Anam Ahmad","SM1951","O&M Technician","Raj Pratap Singh","","","","In-Active","","-","-","-","-","-"],["104","Bareilly","O&M","Akshay","INTL1856","O&M Technician","Raj Pratap Singh","","","","Active","","Jitendra Ojha","EUDD III BAREILLY_DIV341913","EUDD IV BAREILLY_DIV341914","akshay9456290118@gmail.com","Akshay BAREILLY"],["105","Badaun","O&M","Vinod Kumar","3964006","O&M Technician","Raj Pratap Singh","","","","Active","","Vishal Singh","EDD III BADAUN_DIV381813","EDD II BADAUN_DIV381812","rahularya612@gmail.com","Vinod Kumar BADAUN"],["106","Badaun","O&M","Vishal Sahu","3964017","O&M Technician","Raj Pratap Singh","","","","In-Active","","-","-","-","-","-"],["107","Bareilly","O&M","Raj Kamal","3969781","O&M Technician","Raj Pratap Singh","","","","In-Active","","Bablu","EDD I BAREILLY_DIV341921","-","-","Raj Kamal BAREILLY"],["108","Pilibhit","O&M","Pradeep Kumar","3945923","O&M Technician","Raj Pratap Singh","","","","Active","","Akash Rajpoot","EDD PILIBHIT_DIV382041","EDD BISALPUR_DIV382043","pradeep.sharmabis123@gmail.com","Pradeep Kumar BISALPUR"],["109","Lucknow CG-1","O&M","Raghuveer Prasad","3963981","O&M Technician","Raj Pratap Singh","","","","Active","","Rohit Kumar","MALIHABAD_DIV302646","MALIHABAD_DIV302646","praghuveer0910@gmail.com","Raghuveer Prasad LUCKNOW"],["110","Lucknow TG 2","O&M","Ajay Kumar","3976328","O&M Technician","Raj Pratap Singh","","","","In-Active","","Abhishek Mishra","EUDD_INDIRA_NGR_DIV372691","EUDD_MUNSIPULIA_DIV372692","ajaylko4321@gmail.com","Ajay kumar INDIRA NAGAR"],["111","Bareilly","O&M","Chandrasen Rathour","3982186","O&M Technician","Raj Pratap Singh","","","","Active","","Bablu","EDD I BAREILLY_DIV341921","EDD AONLA_DIV341924","chandrasenrathour35@gmail.comTL","Chandrasen Rathour BAREILLY"],["112","Shahjahanpur","O&M","Deepu Singh","3982212","O&M Technician","Raj Pratap Singh","","","","Active","","Manoj Kumar","EDD I SHAHJAHANPUR_DIV382133","EDD I SHAHJAHANPUR_DIV382133","deeputhakur8127323514@gmail.comTL","Deepu Singh SHAHJAHANPUR"],["113","Lucknow CG-1","O&M","Dileep Kumar Rawat","3976590","O&M Technician","Raj Pratap Singh","","","","Active","","Kuldeep Kumar","MOHAN LAL GANJ_DIV302645","MOHAN LAL GANJ_DIV302645","dkrawat705@gmail.com","Dileep Kumar LUCKNOW"],["114","Shahjahanpur","O&M","Mandeep Kumar Gautam","3976794","O&M Technician","Raj Pratap Singh","","","","Active","","Manoj Kumar","EDD I SHAHJAHANPUR_DIV382133","EDD POWAYAN_DIV382134","mpg424954@gmail.comTL","Mandeep kumar gautam SHAHJAHANPUR"],["115","Lucknow CG-1","O&M","Mukesh Kumar Yadav","3982228","O&M Technician","Raj Pratap Singh","","","","In-Active","","Sushil Kumar","DUBAGGA_DIV302642","-","-","Mukesh Kumar Yadav LUCKNOW"],["116","Bareilly","O&M","Net Ram","3976084","O&M Technician","Raj Pratap Singh","","","","In-Active","","Bablu","EDD I BAREILLY_DIV341921","-","-","-"],["117","Lucknow CG-2","O&M","Raj Kumar","3982291","O&M Technician","Raj Pratap Singh","","","","In-Active","","Vineet Pandey","EUDD_AMINABAD_DIV312615","-","-","-"],["118","Lucknow CG-1","O&M","Sachin Kumar Gautam","3982279","O&M Technician","Raj Pratap Singh","","","","In-Active","","Vidhyanshu Pandy","NADAR GANJ_DIV302641","-","-","-"],["119","Lucknow CG-2","O&M","Abhishek Kumar","3983480","O&M Technician","Raj Pratap Singh","","","","Active","","Lala Singh","EUDD_AISHBAGH_DIV312631","EUDD_RAJAJIPURM_DIV312634","ak4442142@gmail.com","Abhishek Kumar TALKATORA"],["120","Lucknow CG-1","O&M","Santosh Kumar","3982299","O&M Technician","Raj Pratap Singh","","","","Active","","Vidhyanshu Pandy","NADAR GANJ_DIV302641","NADAR GANJ_DIV302641","sksantosh051088@gmail.com","Santosh Kumar LUCKNOW"],["121","Shahjahanpur","O&M","Satendra Verma","3976862","O&M Technician","Raj Pratap Singh","","","","Active","","Adarsh Kumar","EDD JALALABAD_DIV382135","EDD TILHAR_DIV382131","vermasatendraspn@gmail.com","Satendra Verma SHAHJAHANPUR"],["122","Lucknow CG-1","O&M","Vijay Kumar","3976106","O&M Technician","Raj Pratap Singh","","","","Active","","Kuldeep Kumar","MOHAN LAL GANJ_DIV302645","MOHAN LAL GANJ_DIV302645","rajputvijay965@gmail.com","Vijay Kumar LUCKNOW"],["123","Lucknow TG 2","O&M","Vimlesh Kumar","3976141","O&M Technician","Raj Pratap Singh","","","","Active","","Gyanendra Singh","EUDD_CHINHAT_DIV372626","EUDD_CHINHAT_DIV372626","vimaleshyadav356@gmail.com","Vimlesh kumar MAHANAGAR"],["124","Lucknow CG-1","O&M","Rakesh Kumar","3982262","O&M Technician","Raj Pratap Singh","","","","In-Active","","Sushil Kumar","DUBAGGA_DIV302642","-","-","Rakesh Kumar LUCKNOW"],["125","Pilibhit","O&M","Saddam Husain","3981009","O&M Technician","Raj Pratap Singh","","","","In-Active","","Akash Rajpoot","EDD PILIBHIT_DIV382041","EDD PILIBHIT_DIV382041","gtanishq44@gmail.com","Saddam Hushain PILIBHIT"],["126","Bareilly","O&M","Jaswant Singh","3930827","O&M Technician (MI Technician Transfer)","Raj Pratap Singh","","","","In-Active","","Bablu","EDD I BAREILLY_DIV341921","-","jaswantsingh863071@gmail.comTL","Jaswant Singh BAREILLY"],["127","Badaun","O&M","Sumit Kumar","3993760","O&M Technician","Raj Pratap Singh","","","","Active","","Vishal Singh","EDD III BADAUN_DIV381813","EDD II BADAUN_DIV381812","sumityadavbdn08@gmail.com","Sumit Kumar BADAUN"],["128","Shahjahanpur","O&M","Anurag Kumar","3966670","O&M Technician","Raj Pratap Singh","","","","In-Active","","Adarsh Kumar","EDD JALALABAD_DIV382135","-","anuraagsrivastava87@gmail.com","Anurag Kumar Srivastava SHAHJAHANPUR"],["129","Shahjahanpur","O&M","Muneesh Kumar","3993755","O&M Technician","Raj Pratap Singh","","","","Active","","Adarsh Kumar","EDD JALALABAD_DIV382135","EDD TILHAR_DIV382131","muneesh72530@gmail.comTL","muneesh kumar SHAHJAHANPUR"],["130","Shahjahanpur","O&M","Ishu Verma","3993645","O&M System Meter Technician","Raj Pratap Singh","","","","Active","","Manoj Kumar","EDD I SHAHJAHANPUR_DIV382133","-","ishuverma13647@gmail.com","Ishu Verma SHAHJAHANPUR SMT"],["131","Lucknow CG-2","O&M","Anil Kumar","3993772","O&M Technician","Raj Pratap Singh","","","","Active","","Vineet Pandey","EUDD_AMINABAD_DIV312615","EUDD_HUSAINGANJ_DIV312611","anilyadav7280@gmail.com","Anil Kumar RAJBHAWAN"],["132","Lucknow CG-2","O&M","Dipak Kumar","3984869","O&M Technician","Raj Pratap Singh","","","","In-Active","","Vineet Pandey","EUDD_RAJBHAWAN_DIV312614","EUDD_RAJBHAWAN_DIV312614","deepakvishwakarma96598@gmail.com","Dipak Kumar Vishwakarma RAJBHAWAN"],["133","Lucknow TG 1","O&M","Modh Arzu","3984979","O&M Technician","Raj Pratap Singh","","","","Active","","Nihal Mishra","EUDD_MAHANAGAR_DIV362663","EUDD_UNIVERSITY_DIV362661","arzumohmmad@gmail.com","Mohammad Arzu MAHANAGAR"],["134","Lucknow CG-1","O&M","Mukesh Pal","4002856","O&M Technician","Raj Pratap Singh","","","","Active","","Vidhyanshu Pandy","NADAR GANJ_DIV302641","NADAR GANJ_DIV302641","mukesh6578901@gmail.com","Mukesh Pal LUCKNOW"],["135","Lucknow CG-1","O&M","Shobhit Srivastav","4002900","O&M Technician","Raj Pratap Singh","","","","Active","","Vidhyanshu Pandy","NADAR GANJ_DIV302641","EUDD_ALAMBAGH_DIV302671","shrivastavashobhit62@gmail.com","Shobhit Srivastava LUCKNOW"],["136","Lucknow CG-1","O&M","Suraj Kumar","4007504","O&M System Meter Technician","Raj Pratap Singh","","","","In-Active","","Vidhyanshu Pandy","MOHAN LAL GANJ_DIV302645","-","surajsinghsk70800@gmail.com","Suraj Kumar LUCKNOW SMT"],["137","Lucknow CG-1","O&M","Abdul Raheem","4007634","O&M System Meter Technician","Raj Pratap Singh","","","","In-Active","","Sushil Kumar","DUBAGGA_DIV302642","-","abdulraheemsalmnai089@gmail.com","Abdulrahim LUCKNOW SMT"],["138","Lucknow CG-1","O&M","Ankur Dixit","4002987","O&M System Meter Technician","Raj Pratap Singh","","","","In-Active","","Vidhyanshu Pandy","NADAR GANJ_DIV302641","-","-","-"],["139","Lucknow CG-1","O&M","Mohammad Javed Khan","4011926","O&M System Meter Technician","Raj Pratap Singh","","","","In-Active","","Vidhyanshu Pandy","NADAR GANJ_DIV302641","-","-","-"],["140","Lucknow CG-1","O&M","Ainul Quza","4011763","O&M System Meter Technician","Raj Pratap Singh","","","","In-Active","","Vidhyanshu Pandy","NADAR GANJ_DIV302641","-","-","-"],["141","Lucknow CG-1","O&M","Manish Pal","3993743","O&M Technician","Raj Pratap Singh","","","","In-Active","","Vidhyanshu Pandy","NADAR GANJ_DIV302641","-","-","-"],["142","Lucknow CG-1","O&M","Amarnath","4016841","O&M System Meter Technician","Raj Pratap Singh","","","","Active","","Kuldeep Kumar","MOHAN LAL GANJ_DIV302645","-","temp7355701270_email@sobrit.com","Amarnath Verma LUCKNOW SMT"],["143","Lucknow TG 1","O&M","Anubhav","4011900","O&M Technician","Raj Pratap Singh","","","","In-Active","","Rituraj","EDD_BKT_DIV362603","-","Kumaranubhav10449@gmail.com","Anubhav kumar PURANIA"],["144","Lucknow TG 1","O&M","Mukesh Kumar","4011884","O&M Technician","Raj Pratap Singh","","","","In-Active","","Ajay Prakash","EDD_BKT_DIV362603","-","-","-"],["145","Pilibhit","O&M","Satya Parkash","4002733","O&M System Meter Technician","Raj Pratap Singh","","","","Active","","Akash Rajpoot","EDD PILIBHIT_DIV382041","-","sp022830pbt@gmail.com","SATYA PRAKASH PILIBHIT SMT"],["146","Pilibhit","O&M","Mohd Azlem","4007497","O&M System Meter Technician","Raj Pratap Singh","","","","In-Active","","Akash Rajpoot","EDD PILIBHIT_DIV382041","-","-","-"],["147","Pilibhit","O&M","Jitendra Kumar","4011479","O&M System Meter Technician","Raj Pratap Singh","","","","In-Active","","Akash Rajpoot","EDD PILIBHIT_DIV382041","-","-","-"],["148","Pilibhit","O&M","Ravi","4021895","O&M System Meter Technician","Raj Pratap Singh","","","","In-Active","","Akash Rajpoot","EDD PILIBHIT_DIV382041","-","-","-"],["149","Pilibhit","O&M","Sonu Singh","4011487","O&M System Meter Technician","Raj Pratap Singh","","","","In-Active","","Akash Rajpoot","EDD PILIBHIT_DIV382041","-","-","-"],["150","Pilibhit","O&M","Naval","4018994","O&M System Meter Technician","Raj Pratap Singh","","","","Active","","Akash Rajpoot","EDD PILIBHIT_DIV382041","-","sg726881@gmail.com","Naval kishor PILIBHIT SMT"],["151","Pilibhit","O&M","Bhagvat","4018979","O&M System Meter Technician","Raj Pratap Singh","","","","In-Active","","Akash Rajpoot","EDD PILIBHIT_DIV382041","-","-","-"],["152","Pilibhit","O&M","Ajay Kumar","4018963","O&M System Meter Technician","Raj Pratap Singh","","","","Active","","Akash Rajpoot","EDD PILIBHIT_DIV382041","-","ajaykumar9675382599@gmail.com","AJAY KUMAR PILIBHIT SMT"],["153","Pilibhit","O&M","Ajay Singh","4007638","O&M System Meter Technician","Raj Pratap Singh","","","","Active","","Abhimanyu Kushwaha","EDD PURANPUR_DIV382042","-","ajaysinghpup20000@gmail.comTL","Ajay Singh PILIBHIT SMT"],["154","Badaun","O&M","Shivam Pathak","4007631","O&M System Meter Technician","Raj Pratap Singh","","","","In-Active","","Adarsh Singh","EDD III BADAUN_DIV381813","-","SP4178551@GMAIL.COM","Shivam Pathak Pathak"],["155","Badaun","O&M","Naresh Pal Singh","4007626","O&M System Meter Technician","Raj Pratap Singh","","","","Active","","Vishal Singh","EDD III BADAUN_DIV381813","-","palsinghnaresh2@gmail.com","Naresh Pal Singh BADAUN SMT"],["156","Badaun","O&M","Rajeev Mishra","4023579","O&M System Meter Technician","Raj Pratap Singh","","","","Active","","Vishal Singh","EDD III BADAUN_DIV381813","-","rj5891082@gmail.com","RAJIV KUMAR MISHRA"],["157","Badaun","O&M","Surjeet Diwakar","4023580","O&M System Meter Technician","Raj Pratap Singh","","","","Active","","Vishal Singh","EDD III BADAUN_DIV381813","-","diwakarsurjeet1342@gmail.com","SURJEET DIWAKAR BADAUN SMT"],["158","Badaun","O&M","Rajesh Kumar","4007640","O&M Technician","Raj Pratap Singh","","","","Active","","Amit Sharma","EDD I BADAUN_DIV381811","EDD IV BADAUN UJHANI_DIV381814","rk230490@gmail.com","Rajesh Kumar BADAUN"],["159","Lucknow CG-1","O&M","Anurag Maurya","4007628","O&M System Meter Technician","Raj Pratap Singh","","","","Active","","Rohit Kumar","MALIHABAD_DIV302646","-","gunnumaurya0563@gmail.com","Anurag Maurya LUCKNOW SMT"],["160","Lucknow CG-1","O&M","Hansraj Rawat","4016856","O&M System Meter Technician","Raj Pratap Singh","","","","In-Active","","Rohit Kumar","MALIHABAD_DIV302646","-","-","-"],["161","Lucknow TG 2","O&M","Puneet Kumar Rana","4011613","O&M System Meter Technician","Raj Pratap Singh","","","","Active","","Gyanendra Singh","EUDD_RAJBHAWAN_DIV312614","-","puneetranaji7@gmail.com","Puneet kumar Rana RAJBHAWANM SMT"],["162","Lucknow CG-2","O&M","Krishana Kant Bharati","4018450","O&M System Meter Technician","Raj Pratap Singh","","","","Active","","Vineet Pandey","EUDD_RAJBHAWAN_DIV312614","-","krishanbharti756@gmail.com","Krishana Kant RAJBHAWAN SMT"],["163","Lucknow CG-2","O&M","Brijesh Singh","4011827","O&M Technician","Raj Pratap Singh","","","","In-Active","","Amit Sharma","EUDD_RAJBHAWAN_DIV312614","-","-","-"],["164","Shahjahanpur","O&M","Jeet Singh","4018842","O&M System Meter Technician","Raj Pratap Singh","","","","In-Active","","Adarsh Kumar","EDD JALALABAD_DIV382135","-","js06041995@gmail.com","Jeet Singh SHAHJAHANPUR SMT"],["165","Shahjahanpur","O&M","Subhash Kumar","4008661","O&M Technician","Raj Pratap Singh","","","","Active","","Manoj Kumar","EDD JALALABAD_DIV382135","-","r75637268@gmail.com","Subhash Chandra SHAHJAHANPUR SMT"],["166","Shahjahanpur","O&M","Pratham Tiwari","4018992","O&M System Meter Technician","Raj Pratap Singh","","","","In-Active","","Adarsh Kumar","EDD JALALABAD_DIV382135","-","-","Pratham Tiwari SHAHJAHANPUR SMT"],["167","Shahjahanpur","O&M","Anuj Kumar Singh","4008660","O&M System Meter Technician","Raj Pratap Singh","","","","Active","","Manoj Kumar","EDD JALALABAD_DIV382135","-","8009522216anu@gmail.com","ANUJ KUMAR SINGH SHAHJAHANPUR SMT"],["168","Shahjahanpur","O&M","Rajeev Kumar Singh","4011681","O&M System Meter Technician","Raj Pratap Singh","","","","Active","","Adarsh Kumar","EDD JALALABAD_DIV382135","-","rajeevkumar01dumka@gmail.com","Rajeev Kumar SHAHJAHANPUR SMT"],["169","Shahjahanpur","O&M","Jagdish Singh","4018447","O&M System Meter Technician","Raj Pratap Singh","","","","In-Active","","Adarsh Kumar","EDD JALALABAD_DIV382135","-","-","-"],["170","Bareilly","O&M","Gaurav Kumar","4011979","O&M System Meter Technician","Raj Pratap Singh","","","","Active","","Jitendra Ojha","EUDD III BAREILLY_DIV341913","-","kumargaurav758@gmail.comTL","Gaurav kumar BAREILLY SMT"],["171","Bareilly","O&M","Jitesh Kumar Mishra","4011650","O&M System Meter Technician","Raj Pratap Singh","","","","Active","","Jitendra Ojha","EUDD III BAREILLY_DIV341913","-","jiteshmishrauppcl@gmail.comTL","Jitesh Kumar Mishra BAREILLY SMT"],["172","Bareilly","O&M","Sachin Sagar","4011956","O&M System Meter Technician","Raj Pratap Singh","","","","Active","","Jitendra Ojha","EUDD III BAREILLY_DIV341913","-","sachinsagar7786@gmail.comTL","Sachin sagar BAREILLY SMT"],["173","Badaun","O&M","Arpit Kumar","4018445","O&M System Meter Technician","Raj Pratap Singh","","","","Active","","Vishal Singh","EDD I BADAUN_DIV381811","-","arpitpal419@gmail.com","Arpit Kumar BADAUN SMT"],["174","Badaun","O&M","Rahul Yadav","4018449","O&M System Meter Technician","Raj Pratap Singh","","","","In-Active","","Vishal Singh","EDD III BADAUN_DIV381813","-","rahylyadavyadav93667@gmail.com","RAHUL YADAV BADAUN SMT"],["175","Badaun","O&M","Perminder Kumar","4018976","O&M System Meter Technician","Raj Pratap Singh","","","","In-Active","","Vishal Singh","EDD I BADAUN_DIV381811","-","-","-"],["176","Badaun","O&M","Brajesh","4018828","O&M System Meter Technician","Raj Pratap Singh","","","","Active","","Vishal Singh","EDD III BADAUN_DIV381813","-","ajeetsaxena69@gmail.com","BRAJESH BADAUN"],["177","Badaun","O&M","Achal Sharma","4018798","O&M System Meter Technician","Raj Pratap Singh","","","","In-Active","","Adarsh Singh","EDD III BADAUN_DIV381813","-","ajaypathak6076@gmail.com","Achal sharma BADAUN SMT"],["178","Badaun","O&M","Narottam Sakya","4023578","O&M System Meter Technician","Raj Pratap Singh","","","","Active","","Vishal Singh","EDD III BADAUN_DIV381813","-","shakyanarottam90@gmail.com","Nrottam Shakya BADAUN SMT"],["179","Badaun","O&M","Abhishek Saxena","4018444","O&M System Meter Technician","Raj Pratap Singh","","","","Active","","Vishal Singh","EDD I BAREILLY_DIV341921","-","eraabhishek43@gmail.comTL","ABHISHEK KUMAR BAREILLY SMT"],["180","Bareilly","O&M","Girraj Babu","4025164","O&M System Meter Technician","Raj Pratap Singh","","","","Active","","Bablu","EDD I BAREILLY_DIV341921","-","ruderpertap9@gmail.comTL","Girraj Babu BAREILLY SMT"],["181","Pilibhit","O&M","Prashuram","4022069","O&M System Meter Technician","Raj Pratap Singh","","","","Active","","Akash Rajpoot","EDD PILIBHIT_DIV382041","-","parshuramrajpoot550@gmail.com","parshuram PILIBHIT SMT"],["182","Pilibhit","O&M","Shoeb Raza","4020218","O&M System Meter Technician","Raj Pratap Singh","","","","Active","","Akash Rajpoot","EDD PILIBHIT_DIV382041","-","muhammadrohil6388@gmail.com","Shoeb Raza PILIBHIT SMT"],["183","Badaun","O&M","Vijnesh","4025202","O&M System Meter Technician","Raj Pratap Singh","","","","Active","","Vishal Singh","EDD I BADAUN_DIV381811","-","vijnesh1515@gmail.com","VIJNESH KUMAR BADAUN SMT"],["184","Badaun","O&M","Aman Gupta","4023575","O&M System Meter Technician","Raj Pratap Singh","","","","Active","","Vishal Singh","EDD I BADAUN_DIV381811","-","amangupta123568@gmail.com","Aman Gupta BADAUN SMT"],["185","Badaun","O&M","Aditya Sharma","4050254","O&M Technician","Raj Pratap Singh","","","","In-Active","","Adarsh Singh","EDD III BADAUN_DIV381813","-","-","Aditya Sharma BADAUN"],["186","Badaun","O&M","Ashok Kumar","4054917","O&M Technician","Raj Pratap Singh","","","","Active","","Vishal Singh","EDD III BADAUN_DIV381813","EDD II BADAUN_DIV381812","ashokk54055@gmail.com","Ashok Kumar BADAUN"],["187","Pilibhit","O&M","Sudheer Mishra","4054940","O&M Technician","Raj Pratap Singh","","","","Active","","Akash Rajpoot","EDD PILIBHIT_DIV382041","EDD PILIBHIT_DIV382041","OMSudheermishra878@gmail.comTL","Sudheer Mishra PILIBHIT"],["188","Shahjahanpur","O&M","Rishabh Pal","4027820","O&M System Meter Technician","Raj Pratap Singh","","","","In-Active","","Adarsh Kumar","EDD JALALABAD_DIV382135","-","rp4908909@gmail.com","Rishabh Pal SHAHJAHANPUR"],["189","Shahjahanpur","O&M","Vipin Kumar","4056538","O&M System Meter Technician","Raj Pratap Singh","","","","Active","","Manoj Kumar","EDD JALALABAD_DIV382135","-","vipinkumar15159@gmail.com","Vipin Kumar shahjahapur SMT"],["190","Shahjahanpur","O&M","Sachin Kumar","4056498","O&M System Meter Technician","Raj Pratap Singh","","","","Active","","Manoj Kumar","EDD JALALABAD_DIV382135","-","sachinraj705460@gmail.com","Sachin raj SHAHJAHANPUR SMT"],["191","Shahjahanpur","O&M","Rahul Singh","4056452","O&M System Meter Technician","Raj Pratap Singh","","","","In-Active","","Adarsh Kumar","EDD JALALABAD_DIV382135","-","rahulsinghkushwaha866@gmail.com","Rahul singh SHAHJAHANPUR SMT"],["192","Pilibhit","O&M","Pradeep Kumar","4054943","O&M Technician","Raj Pratap Singh","","","","In-Active","","Abhimanyu Kushwaha","EDD PURANPUR_DIV382042","-","OMprdeepy073@gmail.comTL","Pradeep Kumar PURANPUR"],["193","Pilibhit","O&M","Sunil Kumar","4054949","O&M Technician","Raj Pratap Singh","","","","Active","","Abhimanyu Kushwaha","EDD PURANPUR_DIV382042","EDD PURANPUR_DIV382042","OMsunilpbt.kumar99@gmail.comTL","Sunil kumar PURANPUR"],["194","Pilibhit","O&M","Ravindra Kumar","4036001","O&M System Meter Technician","Raj Pratap Singh","","","","Active","","Abhimanyu Kushwaha","EDD PURANPUR_DIV382042","-","OMravindrakumar07074@gmail.comTL","Ravindra Kumar PILIBHIT SMT"],["195","Lucknow CG-1","O&M","Akhilesh Kumar","4027798","O&M System Meter Technician","Raj Pratap Singh","","","","Active","","Vidhyanshu Pandy","NADAR GANJ_DIV302641","-","rajakhilesh6766@gmail.com","Akhileshe kumar LUCKNOW"],["196","Lucknow CG-1","O&M","Pushpendra","4027855","O&M System Meter Technician","Raj Pratap Singh","","","","In-Active","","Vidhyanshu Pandy","NADAR GANJ_DIV302641","-","-","-"],["197","Lucknow CG-1","O&M","Suraj Kumar Sharma","4054981","O&M Technician","Raj Pratap Singh","","","","Active","","Sushil Kumar","DUBAGGA_DIV302642","DUBAGGA_DIV302642","surajsarma539@gmail.com","Suraj Kumar Sharma LUCKNOW"],["198","Lucknow CG-1","O&M","Faijan Sidiqque","4029189","O&M System Meter Technician","Raj Pratap Singh","","","","In-Active","","Sushil Kumar","DUBAGGA_DIV302642","DUBAGGA_DIV302642","faizansiddiqui436920@gmail.com","Mohammad Faizaan Siddiqui LUCKNOW SMT"],["199","Lucknow CG-1","O&M","Shailendra Kumar","4054934","O&M Technician","Raj Pratap Singh","","","","In-Active","","Kuldeep Kumar","MOHAN LAL GANJ_DIV302645","MOHAN LAL GANJ_DIV302645","shailendraku932@gmail.com","Shailendra kumar LUCKNOW"],["200","Lucknow CG-1","O&M","Rajesh Kumar","4027877","O&M System Meter Technician","Raj Pratap Singh","","","","Active","","Kuldeep Kumar","MOHAN LAL GANJ_DIV302645","-","kumarrajesh43823@gmail.com","Rajesh kumar LUCKNOW SMT"],["201","Lucknow CG-2","O&M","Ashok Kumar","4036217","O&M Technician","Raj Pratap Singh","","","","In-Active","","Amit Sharma","EUDD_RAJBHAWAN_DIV312614","-","asok9856@gmail.com","Ashok Kumar RAJBHAWAN"],["202","Lucknow TG 1","O&M","Durgesh Awasthi","4012783","O&M System Meter Technician","Raj Pratap Singh","","","","In-Active","","Rituraj","EUDD_RAHEEM_NGR_DIV362602","-","durgeshawasthi666@gmail.com","Durgesh avsthi PURANIA"],["203","Lucknow TG 1","O&M","Manik Chand","4036079","O&M Technician","Raj Pratap Singh","","","","In-Active","","Rituraj","EUDD_RAHEEM_NGR_DIV362602","-","romirao01127@gmail.com","Manik Chand PURANIA"],["204","Lucknow TG 1","O&M","Sarvesh","4036191","O&M Technician","Raj Pratap Singh","","","","Active","","Rituraj","EDD_BKT_DIV362603","EDD_BKT_DIV362603","hv3541977@gmail.com","Sarvesh kumar PURANIA"],["205","Pilibhit","O&M","Bipin","4025179","O&M Technician","Raj Pratap Singh","","","","Active","","Akash Rajpoot","EDD PILIBHIT_DIV382041","EDD PILIBHIT_DIV382041","bipinkumargangwar74@gmail.comTL","Bipin kumar PILIBHIT"],["206","Lucknow CG-1","O&M","Sheshram","4091386","O&M Technician","Raj Pratap Singh","","","","Active","","Vidhyanshu Pandy","NADAR GANJ_DIV302641","EUDD_KANPUR_RD_DIV302672","ramshesh1997@gmail.com","sheshram LUCKNOW"],["207","Lucknow TG 2","O&M","Yuvraj Singh","4075889","O&M Technician","Raj Pratap Singh","","","","Active","","Abhishek Mishra","EUDD_INDIRA_NGR_DIV372691","EUDD_INDIRA_NGR_DIV372691","yuvrajsingh39761@gmail.com","Yuvraj singh GOMTINAGAR"],["208","Lucknow TG 1","O&M","Suraj Kumar Gupta","4061671","O&M Technician","Raj Pratap Singh","","","","In-Active","","Rituraj","EDD_BKT_DIV362603","-","srjkmr1992@gmail.com","Suraj kumar gupta PURANIA"],["209","Lucknow TG 1","O&M","Brijesh Kumar","4059063","O&M Technician","Raj Pratap Singh","","","","In-Active","","Rituraj","EDD_BKT_DIV362603","-","brijeshkumarkumar13@gmail.com","Brijesh Kumar PURANIA"],["210","Lucknow TG 1","O&M","Pankaj","4061757","O&M Technician","Raj Pratap Singh","","","","In-Active","","Rituraj","EDD_BKT_DIV362603","-","ppankajgupta7275@gmail.com","Pankaj kumar PURANIA"],["211","Lucknow CG-1","O&M","Abhishek Kashyap","4076128","O&M Technician","Raj Pratap Singh","","","","Active","","Sushil Kumar","DUBAGGA_DIV302642","DUBAGGA_DIV302642","abhishekkashyap78678645@gmail.com","Abhishek kashyap LUCKNOW"],["212","Lucknow CG-1","O&M","Ansul Prjapati","4075762","O&M Technician","Raj Pratap Singh","","","","In-Active","","Rohit Kumar","MALIHABAD_DIV302646","MALIHABAD_DIV302646","anshulprajapati462@gmail.com","Anshul Prajapati LUCKNOW"],["213","Lucknow TG 1","O&M","Lalmani","4064727","O&M Technician","Raj Pratap Singh","","","","In-Active","","Rituraj","EDD_BKT_DIV362603","","chaudharyguddu1984@gmail.com","Lalmani LUCKNOW"],["214","Lucknow CG-1","O&M","Najar Mohammad","4067033","O&M Technician","Raj Pratap Singh","","","","Active","","Vidhyanshu Pandy","NADAR GANJ_DIV302641","EUDD_THAKURGANJ_DIV312683","sahilsiddiqui4055@gmail.com","NAZAR MOHHAMMAD LUCKNOW"],["215","Lucknow CG-1","O&M","Sarthak","4067062","O&M Technician","Raj Pratap Singh","","","","Active","","Vidhyanshu Pandy","NADAR GANJ_DIV302641","EUDD_VRINDAVAN_DIV302673","sarthak.sonker122@gmail.com","sarthak sonkar LUCKNOW"],["216","Lucknow TG 2","O&M","Abhishek Chaudhari","4079368","O&M Technician (WH)","Raj Pratap Singh","","","","In-Active","","Vivek Singh","WH","EUDD_CHINHAT_DIV372626","abhishekchaudhary.fzd@gmail.com","Abhishek Chaudhari LUCKNOW"],["217","Lucknow CG-1","O&M","Dharmendra Kumar Pal","4075768","O&M Technician (CCC)","Raj Pratap Singh","","","","In-Active","","Deepank Tripathi","CCC","EUDD_ALAMBAGH_DIV302671","dharmendrarai1010@gmail.com","Dharmendra Rai"],["218","Lucknow CG-1","O&M","Shubham Singh","4076537","O&M Technician (CCC)","Raj Pratap Singh","","","","Active","","Deepank Tripathi","CCC","EUDD_KANPUR_RD_DIV302672","singhshubhamsingh37@gmail.com","Shubham Singh"],["219","Shahjahanpur","O&M","Surendra Kumar","4067974","O&M Technician","Raj Pratap Singh","","","","In-Active","","Adarsh Kumar","EDD JALALABAD_DIV382135","EDD JALALABAD_DIV382135","uppclsurendrasharma1992@gmail.comTL","Surendra kumar sharma SHAHJAHANPUR"],["220","Shahjahanpur","O&M","Ravi Singh","4075145","O&M System Meter Technician","Raj Pratap Singh","","","","In-Active","","Adarsh Kumar","EDD JALALABAD_DIV382135","-","ravisudesh893384@gmail.com","Ravi Singh"],["221","Shahjahanpur","O&M","Hariram","4069605","O&M System Meter Technician","Raj Pratap Singh","","","","In-Active","","Adarsh Kumar","EDD JALALABAD_DIV382135","-","hariramchaohan@gmail.comTL","Hariram SHAHJAHANPUR SMT"],["222","Shahjahanpur","O&M","Balveer","4074931","O&M System Meter Technician","Raj Pratap Singh","","","","In-Active","","Adarsh Kumar","EDD JALALABAD_DIV382135","-","babluverma.a7607864419z@gmail.comTL","Balveer kumar Verma"],["223","Shahjahanpur","O&M","Anil","4069602","O&M System Meter Technician","Raj Pratap Singh","","","","Active","","Adarsh Kumar","EDD JALALABAD_DIV382135","-","at812638@gmail.comTL","Anil Singh SHAHJAHANPUR SMT"],["224","Shahjahanpur","O&M","Ramnath","4069606","O&M System Meter Technician","Raj Pratap Singh","","","","In-Active","","Adarsh Kumar","EDD JALALABAD_DIV382135","-","ramnathrana859@gmail.comTL","Ramnath SHAHJAHANPUR SMT"],["225","Shahjahanpur","O&M","Sonu Kumar","4074866","O&M System Meter Technician","Raj Pratap Singh","","","","Active","","Manoj Kumar","EDD JALALABAD_DIV382135","-","ksonu81910@gmail.comTL","Sonu Kumar SHAHJAHANPUR SMT"],["226","Pilibhit","O&M","Narendra Kumar","4036265","O&M System Meter Technician","Raj Pratap Singh","","","","Active","","Akash Rajpoot","EDD PILIBHIT_DIV382041","-","narendra78412@gmail.com","Narendra Kumar PILIBHIT"],["227","Badaun","O&M","Sonu Kumar","4067980","O&M System Meter Technician","Raj Pratap Singh","","","","Active","","Vishal Singh","EDD-II DATAGANJ","-","sonukumarbdn2019@gmail.com","SONU KUMAR BADAUN SMT"],["228","Badaun","O&M","Anuj Kumar Singh","4073613","O&M System Meter Technician","Raj Pratap Singh","","","","In-Active","","Adarsh Singh","EDD-II DATAGANJ","-","anujradhe551@gmail.comTL","ANUJ KUMAR SINGH"],["229","Badaun","O&M","Dhirendra Singh","4073581","O&M System Meter Technician","Raj Pratap Singh","","","","In-Active","","Adarsh Singh","EDD-II DATAGANJ","-","-","-"],["230","Badaun","O&M","Ramautar","4072944","O&M System Meter Technician","Raj Pratap Singh","","","","Active","","Vishal Singh","EDD-II DATAGANJ","-","awtarg1986@gmail.comTL","RAMAUTAR BADAUN SMT"],["231","Badaun","O&M","Hulveer Singh","4072157","O&M System Meter Technician","Raj Pratap Singh","","","","Active","","Vishal Singh","EDD-II DATAGANJ","-","hulveer2002@gmail.comTL","HULVEER SINGH BADAUN SMT"],["232","Badaun","O&M","Gaurav Sharma","4067077","O&M Technician","Raj Pratap Singh","","","","Active","","Vishal Singh","EDD-III BISAULI","EDD III BADAUN_DIV381813","sharmagourab82@gmail.comTL","Gaurav Sharma"],["233","Badaun","O&M","Khemkaran","4075568","O&M Technician","Raj Pratap Singh","","","","In-Active","","Adarsh Singh","EDD-III BISAULI","-","-","-"],["234","Badaun","O&M","Rajnesh Kumar","4076048","O&M System Meter Technician","Raj Pratap Singh","","","","Active","","Vishal Singh","EDD-III BISAULI","-","rajneshyadav213@gmail.com","RAJNESH KUMAR BADAUN SMT"],["235","Badaun","O&M","Vishal Sharma","4072159","O&M System Meter Technician","Raj Pratap Singh","","","","Active","","Vishal Singh","EDD-IV UJHANI","-","jmvishalsharma52@gmail.comTL","VISHAL SHARMA BADAUN SMT"],["236","Badaun","O&M","Govind","4075859","O&M System Meter Technician","Raj Pratap Singh","","","","Active","","Vishal Singh","EDD-IV UJHANI","-","mohitkumarmohit70025@gmail.comTL","Govind"],["237","Badaun","O&M","Somveer","4054975","O&M Technician","Raj Pratap Singh","","","","In-Active","","Adarsh Singh","EDD-II DATAGANJ","-","-","-"],["238","Bareilly","O&M","Yogendra Sagar","4072810","O&M System Meter Technician","Raj Pratap Singh","","","","In-Active","","Bablu","EDD I BAREILLY_DIV341921","-","-","-"],["239","Bareilly","O&M","Sachin Kumar","4075895","O&M Technician","Raj Pratap Singh","","","","In-Active","","Bablu","-","-","-","-"],["240","Bareilly","O&M","Mohd Naheem","4075929","O&M Technician","Raj Pratap Singh","","","","In-Active","","Bablu","-","-","-","-"],["241","Pilibhit","O&M","Amitesh Kumar","4054971","O&M Technician","Raj Pratap Singh","","","","In-Active","","Akash Rajpoot","-","-","OMamiteshrathour8384@gmail.comTL","Amitesh Kumar PILIBHIT"],["242","Pilibhit","O&M","Prem Shankar","4054964","O&M Technician","Raj Pratap Singh","","","","Active","","Akash Rajpoot","EDD PILIBHIT_DIV382041","EDD BISALPUR_DIV382043","OMps708974@gmail.comTL","Prem Shankar PILIBHIT"],["243","Badaun","O&M","Shri Pal Singh","4154162","O&M Technician","Raj Pratap Singh","","","","In-Active","","Vishal Singh","EDD-III BISAULI","EDD III BADAUN_DIV381813","FSCshripal9027811978@gmail.com","-"],["244","Badaun","O&M","Deepak Kumar","4153924","O&M Technician","Raj Pratap Singh","","","","Active","","Vishal Singh","EDD-III BISAULI","EDD III BADAUN_DIV381813","FSCdeepakshakya19842@gmail.com","-"],["245","Bareilly","O&M","Arun","4001832","O&M Technician","Raj Pratap Singh","","","","Active","","Jitendra Ojha","EUDD III BAREILLY_DIV341913","EUDD IV BAREILLY_DIV341914","kumaradvikarun@gmail.comTL","Arun Kumar"],["246","Bareilly","O&M","Abhishek","4054994","O&M Technician","Raj Pratap Singh","","","","Active","","Mukesh Maurya","EUDD III BAREILLY_DIV341913","EUDD IV BAREILLY_DIV341914","teamabhishek200@gmail.comTL","-"],["247","Bareilly","O&M","Naresh","3990270","O&M Technician","Raj Pratap Singh","","","","Active","","Jitendra Ojha","EUDD III BAREILLY_DIV341913","EUDD IV BAREILLY_DIV341914","kashyapsonu12820@gmail.comTL","-"],["248","Lucknow CG-1","O&M","Ashish Bhaskar","4153886","O&M Technician","Raj Pratap Singh","","","","Active","","Sushil Kumar","MOHAN LAL GANJ_DIV302645","NADAR GANJ_DIV302641","ashishbhaskar024@gmail.com","-"],["249","Lucknow CG-1","O&M","Mukesh Kishan Shukla","4154013","O&M Technician","Raj Pratap Singh","","","","In-Active","","Ajay Prakash","MOHAN LAL GANJ_DIV302645","NADAR GANJ_DIV302641","-","-"],["250","Shahjahanpur","O&M","Firoj Siddiqui","4154775","O&M Technician","Raj Pratap Singh","","","","Active","","Manoj Kumar","DUBAGGA_DIV302642","DUBAGGA_DIV302642","TLfirozsiddiqui328@gmail.com","-"],["251","Lucknow TG 2","O&M","Praveen Kumar Yadav","4154780","O&M Technician","Raj Pratap Singh","","","","Active","","Gyanendra Singh","EUDD_CHINHAT_DIV372626","EUDD_CHINHAT_DIV372626","yadavdpraveen98@gmail.com","-"],["252","Pilibhit","O&M","Narendra Gangwar","4154030","O&M Technician","Raj Pratap Singh","","","","In-Active","","Akash Rajpoot","EDD PILIBHIT_DIV382041","EDD BISALPUR_DIV382043","narendragangwar985@gmail.com","-"],["253","Shahjahanpur","O&M","Sumit Rathour","4154797","O&M Technician","Raj Pratap Singh","","","","Active","","Adarsh Kumar","EDD JALALABAD_DIV382135","-","sumitrathour199955@gmail.comTL","-"],["254","Shahjahanpur","O&M","Rajveer","4154802","O&M Technician","Raj Pratap Singh","","","","Active","","Adarsh Kumar","EDD JALALABAD_DIV382135","-","rajveer@57209gmail.comTL","-"],["255","Bareilly","O&M","Hemant kumar","4063917","O&M Technician (MI Technician Transfer)","Raj Pratap Singh","","","","Active","","Bablu","EDD I BAREILLY_DIV341921","-","hemant071998@gmail.comTL","Hemant Kumar"],["256","Bareilly","O&M","Faiz ali","INTL2581","O&M Technician (MI Technician Transfer)","Raj Pratap Singh","","","","Active","","Bablu","EDD I BAREILLY_DIV341921","-","s96900898@gmail.comTL","Faiz Ali"],["257","Bareilly","O&M","Akhil mohan mishra","4002151","O&M Technician (MI Technician Transfer)","Raj Pratap Singh","","","","Active","","Bablu","EDD I BAREILLY_DIV341921","-","vineetmishra1507@gmail.comTL","Akhil Mohan Mishra"],["258","Bareilly","O&M","Rahul","4001566","O&M Technician (MI Technician Transfer)","Raj Pratap Singh","","","","Active","","Bablu","EDD I BAREILLY_DIV341921","-","wwwrahulkumar3435@gmail.comTL","Rahul"],["259","Bareilly","O&M","Kunwar Pal Verma","4002154","O&M Technician (MI Technician Transfer)","Raj Pratap Singh","","","","In-Active","","Bablu","EDD I BAREILLY_DIV341921","-","kp86301834@gmail.comTL","Kunwar pal verma"],["260","Bareilly","O&M","Chaman Lal","4001191","O&M Technician (MI Technician Transfer)","Raj Pratap Singh","","","","In-Active","","Bablu","EDD I BAREILLY_DIV341921","-","chamanlal7586@gmail.comTL","Chaman Lal"],["261","Shahjahanpur","O&M","Rohit Rathour","4153934","O&M Technician","Raj Pratap Singh","","","","Active","","Manoj Kumar","EDD I SHAHJAHANPUR_DIV382133","EDD I SHAHJAHANPUR_DIV382133","rohitrathour3015@gmail.comTL","-"],["262","Bareilly","O&M","Karan Singh","4154914","O&M System Meter Technician","Raj Pratap Singh","","","","In-Active","","Bablu","EDD I BAREILLY_DIV341921","EDD BAHERI_DIV341923","-","-"],["263","Bareilly","O&M","Jay Singh","4154916","O&M System Meter Technician","Raj Pratap Singh","","","","In-Active","","Bablu","EDD I BAREILLY_DIV341921","EDD BAHERI_DIV341923","-","-"],["264","Bareilly","O&M","Shani Maurya","4154920","O&M System Meter Technician","Raj Pratap Singh","","","","Active","","Bablu","EDD I BAREILLY_DIV341921","EDD AONLA_DIV341924","shanimaurya100200@gmail.comTL","-"],["265","Bareilly","O&M","Vikas Singh","4144440","O&M Technician","Raj Pratap Singh","","","","Active","","Bablu","EDD I BAREILLY_DIV341921","EDD AONLA_DIV341924","vikassingh12052@gmail.comTL","-"],["266","Bareilly","O&M","Saleem","4154102","O&M Technician","Raj Pratap Singh","","","","Active","","Bablu","EDD I BAREILLY_DIV341921","EDD AONLA_DIV341924","razaansari20838@gmail.comTL","-"],["267","Badaun","O&M","Lalit Kumar","4186100","O&M Technician","Raj Pratap Singh","","","","Active","","Vishal Singh","-","-","kashyaplegit@gmail.comTL","-"],["268","Badaun","O&M","Anant Saxena","4185969","O&M Technician","Raj Pratap Singh","","","","Active","","Vishal Singh","-","-","saxenaannat180@gmail.comTL","-"],["269","Bareilly","O&M","Mohammed Asif Saify","4185954","O&M Technician","Raj Pratap Singh","","","","Active","","Bablu","-","-","saifyasif68@gmail.comTL","-"],["270","Bareilly","O&M","Sumit","4185931","O&M Technician","Raj Pratap Singh","","","","Active","","Bablu","-","-","ksumit23245@gmail.comTL","-"],["271","Bareilly","O&M","Sandeep Sinha","4185843","O&M Technician","Raj Pratap Singh","","","","Active","","Jitendra Ojha","-","-","sundeepsinha96@gmail.comTL","-"],["272","Bareilly","O&M","Nirdosh Gangwar","4186216","O&M Technician","Raj Pratap Singh","","","","In-Active","","Bablu","-","-","nirdoshamarujala567@gmail.comTL","-"],["273","Bareilly","O&M","Ajay Gangwar","4186009","O&M Technician","Raj Pratap Singh","","","","Active","","Bablu","-","-","ajaygangwar76185@gmail.comTL","-"],["274","Bareilly","O&M","Kartik Mishra","4185878","O&M Technician","Raj Pratap Singh","","","","In-Active","","Bablu","-","-","km324141@gmail.comTL","-"],["275","Pilibhit","O&M","Pankaj Kumar Pathak","4186983","O&M Technician","Raj Pratap Singh","","","","In-Active","","Akash Rajpoot","EDD PILIBHIT_DIV382041","EDD BISALPUR_DIV382043","-","-"],["276","Lucknow CG-2","O&M","Pradumna Kumar","4185968","O&M Technician","Raj Pratap Singh","","","","Active","","Vineet Pandey","EUDD_RAJBHAWAN_DIV312614","-","sharmapradumna8@gmail.com","-"],["277","Lucknow TG 1","O&M","Karan Singh","4185980","O&M Technician","Raj Pratap Singh","","","","Active","","Rituraj","MOHAN LAL GANJ_DIV302645","-","karansin9341@gmail.com","-"],["278","Pilibhit","O&M","Ram Parvesh Sharma","4186042","O&M Technician","Raj Pratap Singh","","","","Active","","Akash Rajpoot","EDD PILIBHIT_DIV382041","EDD BISALPUR_DIV382043","guptaaharma@gmail.com","-"],["279","Shahjahanpur","O&M","Vishal Yadav","4186002","O&M Technician","Raj Pratap Singh","","","","In-Active","","Adarsh Kumar","EDD JALALABAD_DIV382135","-","bsy541884@gmail.comTL","-"],["280","Shahjahanpur","O&M","Rajeev Kumar","4186029","O&M Technician","Raj Pratap Singh","","","","Active","","Adarsh Kumar","EDD JALALABAD_DIV382135","-","rajeevkumarkumar8433@gmail.comTL","-"],["281","Shahjahanpur","O&M","Brajesh Kumar","4190992","O&M System Meter Technician","Raj Pratap Singh","","","","Active","","Manoj Kumar","EDD JALALABAD_DIV382135","-","brijeshkumar40649@gmail.comTL","-"],["282","Bareilly","O&M","Pradeep Kumar","4191121","O&M System Meter Technician","Raj Pratap Singh","","","","In-Active","","Bablu","-","-","gangwarnarendra1702@gmail.comTL","-"],["283","Bareilly","O&M","Pinku Gangwar","4191051","O&M System Meter Technician","Raj Pratap Singh","","","","In-Active","","Bablu","-","-","pinkugangwar423@gmail.comTL","-"],["284","Bareilly","O&M","Vishal Mishra","4191032","O&M System Meter Technician","Raj Pratap Singh","","","","In-Active","","Bablu","-","-","vm3279528@gmail.comTL","-"],["285","Bareilly","O&M","Gajendra Kumar","4186063","O&M System Meter Technician","Raj Pratap Singh","","","","In-Active","","Bablu","-","-","gajendrasinghkannojia@gmail.comTL","-"],["286","Bareilly","O&M","Ajay Singh","4186201","O&M System Meter Technician","Raj Pratap Singh","","","","In-Active","","Bablu","-","-","ajaychauhan885963@gmail.comTL","-"],["287","Lucknow TG 1","O&M","Aijazur Rahman","4186001","O&M Technician","Raj Pratap Singh","","","","Active","","Ajay Prakash","-","-","aijazur2737@gmail.com","-"],["288","Lucknow TG 1","O&M","Sandeep Kumar","4186121","O&M Technician","Raj Pratap Singh","","","","In-Active","","Rituraj","-","-","SANDEEP.SHIVPUR99@GMAIL.COM","-"],["289","Bareilly","O&M","Pradeep Kumar","4050970","O&M System Meter Technician","Raj Pratap Singh","","","","Active","","Bablu","","","prabhdeepkohli012@gmail.comTL",""],["290","Bareilly","O&M","Rahul","3958513","O&M System Meter Technician","Raj Pratap Singh","","","","Active","","Bablu","","","rk.rahul573@gmail.com.SMT",""],["291","Bareilly","O&M","Arvind","4050651","O&M System Meter Technician","Raj Pratap Singh","","","","Active","","Bablu","","","arvindkohli50@gmail.comTL",""],["292","Bareilly","O&M","Harendra Singh","INTL2062","O&M System Meter Technician","Raj Pratap Singh","","","","In-Active","","Bablu","","","sharmahimanshu901221@gmail.comTL",""],["293","Lucknow CG-1","O&M","Akhilesh Kumar Kashyap","4258903","O&M Technician","Raj Pratap Singh","","","","Active","","Vidhyanshu Pandy","NADAR GANJ_DIV302641","EUDD_VRINDAVAN_DIV302673","akhilkashyap177@gmail.com",""],["294","Badaun","O&M","Anshikh","4259020","O&M Technician","Raj Pratap Singh","","","","In-Active","","","","","-",""],["295","Shahjahanpur","O&M","Anubhav Shrivastav","4259066","O&M Technician","Raj Pratap Singh","","","","Active","","Adarsh Kumar","","","shaktisrivastav077@gmail.com",""],["296","Badaun","O&M","Asif Khan","4259062","O&M Technician","Raj Pratap Singh","","","","Active","","Amit Sharma","","","asifkhan46425@gmail.com",""],["297","Badaun","O&M","Gautam Singh","4259088","O&M Technician","Raj Pratap Singh","","","","In-Active","","","","","-",""],["298","Badaun","O&M","Lal Singh","4261435","O&M Technician","Raj Pratap Singh","","","","In-Active","","Vishal Singh","","","lalsinghrana6396422630@gmail.com",""],["299","Badaun","O&M","Manohar","4261409","O&M Technician","Raj Pratap Singh","","","","Active","","Vishal Singh","","","manoher9950@gmail.com",""],["300","Bareilly","O&M","Neeraj Kashyap","4261444","O&M Technician","Raj Pratap Singh","","","","Active","","Jitendra Ojha","","","nk52098@gmail.com",""],["301","Badaun","O&M","Ram Babu","4261413","O&M Technician","Raj Pratap Singh","","","","Active","","Vishal Singh","","","rambabu8461685@gmail.com",""],["302","Lucknow CG-2","O&M","Rohit Verma","4261420","O&M Technician","Raj Pratap Singh","","","","Active","","Vineet Pandey","","","rohitverma01992@gmail.com",""],["303","Bareilly","O&M","Somveer Gangwar","4261423","O&M Technician","Raj Pratap Singh","","","","Active","","Jitendra Ojha","","","gangwarsomveer88@gmail.com",""],["304","Badaun","O&M","Sonu Sharma","4262139","O&M Technician","Raj Pratap Singh","","","","In-Active","","Vishal Singh","","","sharmas22720@gmail.com",""],["305","Badaun","O&M","Suraj Singh","4258818","O&M Technician","Raj Pratap Singh","","","","Active","","Amit Sharma","","","srohtash065@gmail.com",""],["306","Bareilly","O&M","Tahir Khan","4258824","O&M Technician","Raj Pratap Singh","","","","Active","","Jitendra Ojha","","","tk7138925@gmail.com",""],["307","Lucknow CG-1","O&M","Vinay Anand","4258874","O&M Technician","Raj Pratap Singh","","","","On Hold","","Vidhyanshu Pandy","","","-",""],["308","Lucknow CG-1","O&M","Vishwajeet Singh","4258878","O&M Technician","Raj Pratap Singh","","","","On Hold","","Vidhyanshu Pandy","","","vishwa2006@gmail.com",""],["309","Badaun","O&M","Vivek Sharma","4258884","O&M Technician","Raj Pratap Singh","","","","In-Active","","Vishal Singh","","","vs77968211@gmail.com",""],["310","Shahjahanpur","O&M","Nirankar","4259126","O&M System Meter Technician","Raj Pratap Singh","","","","Active","","Adarsh Kumar","","","deepakdeepakkumar50015@gmail.com",""],["311","Shahjahanpur","O&M","Rohit Saudagar","4259135","O&M System Meter Technician","Raj Pratap Singh","","","","Active","","Adarsh Kumar","","","rohitkushawha050@gmail.com",""],["312","Lucknow CG-2","O&M","Suneel Kumar","4259187","O&M System Meter Technician","Raj Pratap Singh","","","","Active","","Vineet Pandey","","","temp8400456000_email@sobrit.com",""],["313","Shahjahanpur","O&M","Rakesh Kumar","3933641","O&M Technician (MI Technician Transfer)","Raj Pratap Singh","","","","Active","","Manoj Kumar","EDD I SHAHJAHANPUR_DIV382133","EDD I SHAHJAHANPUR_DIV382133","rakeshe1995@gmail.comTL",""],["314","Lucknow TG 1","O&M","Anupam Yadav","4269411","O&M Technician","Raj Pratap Singh","","","","Active","","Rituraj","","","anupamyadav6964@gmail.com",""],["315","Lucknow TG 1","O&M","Shivam Gautam","4269428","O&M Technician","Raj Pratap Singh","","","","In-Active","","Rituraj","","","",""],["316","Lucknow TG 1","O&M","Ravi M Chandra","4269423","O&M Technician","Raj Pratap Singh","","","","In-Active","","Rituraj","","","",""],["317","Lucknow TG 1","O&M","Mohd Imran Munna","4285616","O&M System Meter Technician","Raj Pratap Singh","","","","In-Active","","Ajay Prakash","","","ia1223282@gmail.com",""],["318","Lucknow TG 1","O&M","Khurashid Alam","4268867","O&M System Meter Technician","Raj Pratap Singh","","","","In-Active","","Ajay Prakash","","","calibehrkhursheedalam2145@gmail.com",""],["319","Badaun","O&M","Vinod kumar","4318799","O&M Technician","","","","","Active","","Vishal Singh","","","vk1578744@gmail.comTL",""],["320","Badaun","O&M","Umesh Kumar","4318802","O&M Technician","","","","","Active","","Amit Sharma","","","strangertempest@gmail.comTL",""],["321","Bareilly","O&M","Jaswant Singh","4318149","O&M Technician","Raj Pratap Singh","","","","Active","","Bablu","EDD I BAREILLY_DIV341921","-","jaswantsingh863071@gmail.comTL","Jaswant Singh BAREILLY"],["322","Lucknow CG-1","O&M","Anuj Maurya","4318798","O&M Technician","","","","","Active","","Rohit Kumar","","","Leapmauryaaanuj132@gmail.com",""],["323","Lucknow CG-1","O&M","Vikas Kumar","4318804","O&M System Meter Technician","","","","","Active","","Rohit Kumar","","","",""],["324","Lucknow CG-1","O&M","Amit Kumar Paswan","4318805","O&M System Meter Technician","","","","","Active","","Sushil Kumar","MOHAN LAL GANJ_DIV302645","NADAR GANJ_DIV302641","dtpaswanamit0707@gmail.com","-"],["325","Lucknow CG-1","O&M","Ashish Kumar Kashyap","4318807","O&M System Meter Technician","","","","","Active","","Sushil Kumar","MOHAN LAL GANJ_DIV302645","NADAR GANJ_DIV302641","dtak0365690@gmail.com","-"],["326","Lucknow CG-1","O&M","Abhishek Kumar","4318811","O&M System Meter Technician","","","","","Active","","Vidhyanshu Pandy","NADAR GANJ_DIV302641","EUDD_VRINDAVAN_DIV302673","abhishek2021@gmail.com",""],["327","Shahjahanpur","O&M","Kapoor Verma","4318795","O&M System Meter Technician","","","","","Active","","Adarsh Kumar","","","vermakapoor796@gmail.comTL",""]];
-
+// ================== EXECUTIVE TAB ==================
+// The executive file is the sheet "O&M Technician": F = designation, K = status, M = executive name, P = technician user id.
+// It is published from the owner panel (like the meter file) and read from data/executive.csv.gz
+const EXEC_CONFIG = { dataFile: 'data/executive.csv.gz' };
 (() => {
   const $ = id => document.getElementById(id);
   const card = 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm';
-  const inp = 'px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs';
-  const pill = on => 'px-3 py-1.5 rounded-full text-xs font-bold cursor-pointer transition ' + (on ? 'bg-blue-600 text-white shadow-sm' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-slate-700');
-  const ls = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
-  const clean = s => String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
-  const normId = s => clean(s).toLowerCase();
-  const clock = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const inp = 'px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800';
   const sum = (a, f) => a.reduce((s, x) => s + f(x), 0);
-  const ALLOWED_DESIGS = new Set(['o&m technician', 'o&m technician (mi technician transfer)']);
-  const meterOn = () => Boolean(window.omResolve && omResolve({ meterNo: '', dateKey: '2000-01-01', closeMins: 0 }) !== null);
+  const norm = s => String(s == null ? '' : s).trim().toUpperCase();
+  const DESIG = new Set(['o&m technician', 'o&m technician (mi technician transfer)']);
+  const dKey = s => String(s || '').toLowerCase().replace(/\s+/g, ' ').trim();
+  const UNMAPPED = 'Unmapped (not in the executive file)';
+  let idMap = null, teams = new Map(), info = '', uidKey = null, uidRate = 0, sig = '', stamp = '';
+  const meterOn = () => window.omResolve && omResolve({ meterNo: '', dateKey: '0' }) !== null;
 
-  function toast(msg) {
-    const t = document.createElement('div');
-    t.setAttribute('role', 'status');
-    t.className = 'fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs shadow-xl';
-    t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2600);
+  // ----- tab and section
+  const proto = document.querySelector('[data-view-tab="DEEP"]');
+  const tab = document.createElement('button'); tab.type = 'button'; tab.dataset.viewTab = 'EXECUTIVE'; tab.textContent = 'Executive'; tab.className = proto.className; proto.after(tab);
+  tab.addEventListener('click', () => switchViewTab('EXECUTIVE'));
+  const sec = document.createElement('section'); sec.id = 'executiveSection'; sec.className = 'hidden space-y-4';
+  sec.innerHTML = `<div class="${card} space-y-2"><div id="xBar" class="flex flex-wrap items-center gap-2 text-xs"></div><div id="xInfo" class="text-[11px] text-slate-500"></div></div>
+    <div id="xTiles" class="grid grid-cols-2 md:grid-cols-6 gap-2"></div>
+    <div class="${card}"><div class="flex flex-wrap justify-between items-center gap-2 mb-2"><h3 class="text-sm font-bold">Executive ranking</h3><span id="xRankNote" class="text-[11px] text-slate-500"></span></div><div id="xRank" class="overflow-x-auto text-xs"></div></div>
+    <div id="xDetail" class="space-y-4"></div>
+    <div class="${card}"><h3 class="text-sm font-bold mb-2">Resolved by day (click a cell)</h3><div id="xMatD" class="overflow-x-auto text-xs"></div></div>
+    <div class="${card}"><h3 class="text-sm font-bold mb-2">Resolved by month (click a cell)</h3><div id="xMatM" class="overflow-x-auto text-xs"></div></div>
+    <div class="${card}"><h3 class="text-sm font-bold mb-2">Technicians not found in the executive file</h3><div id="xUnm" class="text-xs"></div></div>`;
+  $('deepSection').after(sec);
+
+  // ----- executive file -> maps
+  function build(rows) {
+    const map = new Map(), tm = new Map();
+    rows.slice(1).forEach(r => {
+      const id = norm(r[3]); if (!id) return;
+      map.set(id, { ex: String(r[2] || '').trim() || 'Unassigned', isTech: DESIG.has(dKey(r[0])), active: /^(active|yes|y|true|1)$/i.test(String(r[1] || '').trim()) });
+    });
+    map.forEach((v, id) => { const t = tm.get(v.ex) || tm.set(v.ex, { name: v.ex, active: new Set() }).get(v.ex); if (v.isTech && v.active) t.active.add(id); });
+    idMap = map; teams = tm; uidKey = null;
+    info = `${tm.size} executives | ${sum([...tm.values()], t => t.active.size)} active O&M technicians (designation O&M Technician or O&M Technician (MI Technician Transfer), status Active)`;
   }
-
-  // ---- Executive Organogram State
-  let execInfo = '', execSig = '', execStamp = '';
-  let uidToExec = new Map();       // normUserId -> { execName, empName, empNo, designation, status, isActiveAllowed, circle, division, styraName }
-  let execActiveTechs = new Map(); // execName -> array of Active + Allowed Designation technician records
-  let execAllRowsCount = 0;
-  let totalActiveAllowed = 0;
-
-  function ingestExecRows(rows, label) {
-    if (!rows || rows.length < 2) {
-      execInfo = 'Executive file: empty or invalid sheet.';
-      return false;
-    }
-    const hi = rows.findIndex((r, i) => i < 10 && r && r.some(c => /executive\s*name|styra.*user\s*id|designation/i.test(clean(c))));
-    const startIdx = hi >= 0 ? hi : 0;
-    const head = (rows[startIdx] || []).map(clean);
-    const wide = head.length >= 16;
-
-    const findH = (fallbackIdx, patterns) => {
-      for (const re of patterns) {
-        const i = head.findIndex(h => re.test(h));
-        if (i >= 0) return i;
-      }
-      return wide ? fallbackIdx : -1;
-    };
-
-    // Prioritize exact Excel sheet indices (F=5, K=10, M=12, P=15) when full O&M Technician sheet is present
-    const iCircle = wide ? 1 : findH(1, [/^circle$/i]);
-    const iEmpName = wide ? 3 : findH(3, [/^employee\s*name$/i, /emp.*name/i]);
-    const iEmpNo = wide ? 4 : findH(4, [/^employee\s*no/i, /emp.*no/i]);
-    const iDesig = wide ? 5 : findH(5, [/^designation$/i, /desig/i]);
-    const iStatus = wide ? 10 : findH(10, [/^status$/i]);
-    const iExec = wide ? 12 : findH(12, [/^executive\s*name$/i, /executive/i]);
-    const iDiv = wide ? 13 : findH(13, [/^divis?ion$/i]);
-    const iTechDiv = wide ? 14 : findH(14, [/technician.*divis?ion/i]);
-    const iUid = wide ? 15 : findH(15, [/styra.*user\s*id/i, /technician.*user\s*id/i, /user\s*id/i]);
-    const iStyraName = wide ? 16 : findH(16, [/styra.*user\s*name/i, /technician.*user\s*name/i]);
-
-    if (iDesig < 0 || iStatus < 0 || iExec < 0 || iUid < 0) {
-      execInfo = 'Executive file: missing required columns (F: Designation, K: Status, M: Executive Name, P: User ID).';
-      return false;
-    }
-
-    const mapUid = new Map();
-    const mapAct = new Map();
-    let rowCnt = 0, actCnt = 0;
-
-    for (let i = startIdx + 1; i < rows.length; i++) {
-      const r = rows[i];
-      if (!r || !r.length) continue;
-      const execName = clean(r[iExec]);
-      const uidRaw = clean(r[iUid]);
-      const uid = normId(uidRaw);
-      const desig = clean(r[iDesig]);
-      const status = clean(r[iStatus]);
-      const empName = iEmpName >= 0 ? clean(r[iEmpName]) : '';
-      const empNo = iEmpNo >= 0 ? clean(r[iEmpNo]) : '';
-      const circle = iCircle >= 0 ? clean(r[iCircle]) : '';
-      const division = iTechDiv >= 0 && clean(r[iTechDiv]) && clean(r[iTechDiv]) !== '-' ? clean(r[iTechDiv]) : (iDiv >= 0 ? clean(r[iDiv]) : '');
-      const styraName = iStyraName >= 0 ? clean(r[iStyraName]) : '';
-
-      if (!execName && !uid && !empName) continue;
-      rowCnt++;
-
-      const validExec = Boolean(execName && execName !== '-');
-      const isActive = status.toLowerCase() === 'active';
-      const isAllowedDesig = ALLOWED_DESIGS.has(desig.toLowerCase());
-      const isActiveAllowed = validExec && isActive && isAllowedDesig;
-
-      const rec = {
-        execName: validExec ? execName : '',
-        empName: empName || styraName || uidRaw || 'Unknown',
-        empNo,
-        designation: desig,
-        status,
-        isActive,
-        isAllowedDesig,
-        isActiveAllowed,
-        circle,
-        division,
-        userIdRaw: uidRaw,
-        userId: uid,
-        styraName
-      };
-
-      if (isActiveAllowed) {
-        actCnt++;
-        if (!mapAct.has(execName)) mapAct.set(execName, []);
-        mapAct.get(execName).push(rec);
-      }
-
-      if (validExec && uid && uid !== '-') {
-        const priority = (isActive ? 2 : 0) + (isAllowedDesig ? 1 : 0);
-        const prev = mapUid.get(uid);
-        if (!prev || priority > prev._prio) {
-          mapUid.set(uid, { ...rec, _prio: priority });
-        }
-      }
-    }
-
-    uidToExec = mapUid;
-    execActiveTechs = mapAct;
-    execAllRowsCount = rowCnt;
-    totalActiveAllowed = actCnt;
-    execInfo = `${label || 'Executive sheet'} • ${mapAct.size} Executives • ${actCnt} Active O&M Technicians (Col F & K) • ${mapUid.size} User IDs mapped (Col P→M)`;
-    document.dispatchEvent(new Event('om-exec'));
-    return true;
+  // find which ticket column holds the technician user id (the one that matches the executive file) and tag every ticket
+  function attach() {
+    if (!idMap || !rawTickets.length) return;
+    const sample = [], step = Math.max(1, Math.floor(rawTickets.length / 500));
+    for (let i = 0; i < rawTickets.length; i += step) sample.push(rawTickets[i]);
+    const score = {}; let direct = 0;
+    sample.forEach(t => { if (idMap.has(norm(t.userId))) direct++; const raw = t.raw; for (const k in raw) if (idMap.has(norm(raw[k]))) score[k] = (score[k] || 0) + 1; });
+    let best = null, bc = 0; for (const k in score) if (score[k] > bc) { best = k; bc = score[k]; }
+    uidKey = Math.max(direct, bc) < Math.max(3, sample.length * 0.15) ? null : direct >= bc ? '(userId)' : best;
+    let ok = 0;
+    rawTickets.forEach(t => { const v = !uidKey ? '' : uidKey === '(userId)' ? t.userId : t.raw[uidKey], e = idMap.get(norm(v)); t.exId = e ? norm(v) : ''; t.exName = e ? e.ex : UNMAPPED; if (e) ok++; });
+    uidRate = ok / rawTickets.length;
   }
-
-  function resolveTicketExec(t) {
-    if (!uidToExec.size) return null;
-    const direct = normId(t.userId);
-    if (direct && uidToExec.has(direct)) return uidToExec.get(direct);
-    // Fallback: if ticket CSV had User ID under another column header, scan raw values for matching Col P ID
-    if (t._execFallback !== undefined) return t._execFallback;
-    let found = null;
+  function setRows(rows) { build(rows); attach(); stamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); redraw(); }
+  async function loadPublished() {
     try {
-      const raw = t.raw || {};
-      for (const v of Object.values(raw)) {
-        const nv = normId(v);
-        if (nv && nv.includes('@') && uidToExec.has(nv)) { found = uidToExec.get(nv); break; }
-      }
-    } catch (_) {}
-    t._execFallback = found;
-    return found;
+      const r = await fetch(EXEC_CONFIG.dataFile, { cache: 'no-cache' }); if (!r.ok) return;
+      const blob = await r.blob(), s = blob.size + ':' + await blob.slice(Math.max(0, blob.size - 500)).text();
+      if (s === sig && idMap) return;
+      const text = await new Response(blob.stream().pipeThrough(new DecompressionStream('gzip'))).text();
+      sig = s; setRows(Papa.parse(text, { skipEmptyLines: true }).data);
+    } catch (e) { console.error(e); info = 'Executive file could not be loaded: ' + e.message; redraw(); }
+  }
+  const basePM = processMatrix;
+  processMatrix = function () { const r = basePM.apply(this, arguments); if (idMap) setTimeout(() => { attach(); redraw(); }, 0); return r; };
+
+  // ----- numbers
+  const X = { mode: 'all', day: '', month: '', rank: 'res', sel: '', limit: 30 };
+  const inPeriod = d => X.mode === 'all' || (X.mode === 'day' ? d === X.day : d.slice(0, 7) === X.month);
+  function aggregate() {
+    const on = meterOn(), per = new Map(), days = new Map(), months = new Map(), idName = new Map(), dayList = new Set(), monthList = new Set();
+    const get = n => per.get(n) || per.set(n, { name: n, tk: 0, ok: 0, techs: new Map(), ids: new Set(), byDay: new Map(), byMonth: new Map() }).get(n);
+    summaryRows.forEach(r => r.tickets.forEach(t => {
+      const ex = t.exName || UNMAPPED, st = on ? omResolve(t) : null, good = st && st.ok ? 1 : 0, mk = t.dateKey.slice(0, 7);
+      dayList.add(t.dateKey); monthList.add(mk); if (t.exId && !idName.has(t.exId)) idName.set(t.exId, r.techName);
+      const dd = days.get(ex) || days.set(ex, new Map()).get(ex), dc = dd.get(t.dateKey) || dd.set(t.dateKey, { tk: 0, ok: 0 }).get(t.dateKey); dc.tk++; dc.ok += good;
+      const mm = months.get(ex) || months.set(ex, new Map()).get(ex), mc = mm.get(mk) || mm.set(mk, { tk: 0, ok: 0 }).get(mk); mc.tk++; mc.ok += good;
+      if (!inPeriod(t.dateKey)) return;
+      const a = get(ex); a.tk++; a.ok += good; if (t.exId) a.ids.add(t.exId);
+      const tr = a.techs.get(r.techName) || a.techs.set(r.techName, { tk: 0, ok: 0, days: new Set(), id: t.exId }).get(r.techName); tr.tk++; tr.ok += good; tr.days.add(t.dateKey);
+      const b = a.byDay.get(t.dateKey) || a.byDay.set(t.dateKey, { tk: 0, ok: 0 }).get(t.dateKey); b.tk++; b.ok += good;
+      const c = a.byMonth.get(mk) || a.byMonth.set(mk, { tk: 0, ok: 0, techs: new Set() }).get(mk); c.tk++; c.ok += good; c.techs.add(r.techName);
+    }));
+    teams.forEach((t, n) => { if (t.active.size) get(n); });
+    const rows = [...per.values()].map(a => {
+      const tm = teams.get(a.name), head = tm ? tm.active.size : 0, worked = [...a.techs.values()].filter(v => !v.id || (tm && tm.active.has(v.id))).length;
+      return { ...a, head, worked: a.techs.size, workedActive: worked, cover: head ? Math.min(100, Math.round(worked * 100 / head)) : null, no: a.tk - a.ok, pct: a.tk ? Math.round(a.ok * 100 / a.tk) : 0, perTech: head ? a.ok / head : 0 };
+    });
+    const sorter = { res: (a, b) => b.ok - a.ok || b.pct - a.pct, pct: (a, b) => b.pct - a.pct || b.ok - a.ok, perTech: (a, b) => b.perTech - a.perTech || b.ok - a.ok }[X.rank];
+    rows.sort(!on ? (a, b) => b.tk - a.tk : (a, b) => (a.name === UNMAPPED) - (b.name === UNMAPPED) || sorter(a, b));
+    return { on, rows, days, months, idName, dayList: [...dayList].sort(), monthList: [...monthList].sort() };
   }
 
-  async function parseExecFileToRows(file) {
-    const lower = file.name.toLowerCase();
-    if (lower.endsWith('.xlsx') || lower.endsWith('.xls')) {
-      const buf = await file.arrayBuffer();
-      const wb = XLSX.read(new Uint8Array(buf), { type: 'array' });
-      const targetName = wb.SheetNames.find(n => clean(n).toLowerCase() === EXEC_CONFIG.sheetName.toLowerCase()) || wb.SheetNames[0];
-      const ws = wb.Sheets[targetName];
-      const rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '' });
-      return { rows, sheetUsed: targetName };
-    }
-    const text = await file.text();
-    const res = Papa.parse(text, { skipEmptyLines: true });
-    return { rows: res.data, sheetUsed: file.name };
+  // ----- drawing
+  const chip = (attr, val, label, on) => `<button type="button" ${attr}="${val}" class="px-3 py-1 rounded-full font-bold ${on ? 'bg-blue-600 text-white' : 'bg-slate-100 dark:bg-slate-800'}">${label}</button>`;
+  const tile = (k, v, c = '') => `<div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3"><div class="text-[10px] uppercase font-bold text-slate-500">${k}</div><div class="text-2xl font-extrabold ${c}">${v}</div></div>`;
+  let last = null;
+  function draw() {
+    if (!summaryRows.length) { $('xBar').innerHTML = ''; $('xInfo').textContent = ''; ['xTiles', 'xRank', 'xDetail', 'xMatD', 'xMatM', 'xUnm'].forEach(i => $(i).innerHTML = ''); $('xRank').innerHTML = '<span class="text-slate-400">No data to show yet.</span>'; return; }
+    if (!idMap) { $('xBar').innerHTML = ''; $('xTiles').innerHTML = ''; $('xInfo').textContent = ''; $('xRank').innerHTML = `<span class="text-slate-500">${esc(info || 'The executive file has not been published yet.')}${document.body.classList.contains('is-owner') ? ' Use Publish Data, then "Choose EXECUTIVE file and publish".' : ''}</span>`; ['xDetail', 'xMatD', 'xMatM', 'xUnm'].forEach(i => $(i).innerHTML = ''); return; }
+    const A = last = aggregate(), on = A.on, rows = A.rows;
+    if (X.mode === 'day' && !A.dayList.includes(X.day)) X.day = A.dayList[A.dayList.length - 1];
+    if (X.mode === 'month' && !A.monthList.includes(X.month)) X.month = A.monthList[A.monthList.length - 1];
+    $('xBar').innerHTML = `<strong class="text-sm mr-1">Executive performance</strong>${chip('data-xm', 'all', 'All filtered data', X.mode === 'all')}${chip('data-xm', 'day', 'A day', X.mode === 'day')}${chip('data-xm', 'month', 'A month', X.mode === 'month')}
+      ${X.mode === 'day' ? `<select id="xDay" class="${inp} py-1">${A.dayList.slice().reverse().map(d => `<option ${d === X.day ? 'selected' : ''}>${d}</option>`).join('')}</select>` : ''}${X.mode === 'month' ? `<select id="xMonth" class="${inp} py-1">${A.monthList.slice().reverse().map(d => `<option ${d === X.month ? 'selected' : ''}>${d}</option>`).join('')}</select>` : ''}
+      <span class="ml-auto"></span><span class="text-slate-500">Rank by</span>${chip('data-xr', 'res', 'Resolved', X.rank === 'res')}${chip('data-xr', 'pct', 'Resolved %', X.rank === 'pct')}${chip('data-xr', 'perTech', 'Resolved per technician', X.rank === 'perTech')}
+      <button id="xExp" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-semibold">Export CSV</button>`;
+    const total = sum(rows, r => r.tk), un = rows.find(r => r.name === UNMAPPED), mapped = rows.filter(r => r.name !== UNMAPPED);
+    $('xInfo').textContent = `${info} | Ticket column matched with the User ID: ${uidKey ? (uidKey === '(userId)' ? 'User ID' : uidKey) + ' (' + Math.round(uidRate * 100) + '% of tickets matched)' : 'none found'}${stamp ? ' | file read at ' + stamp : ''}`;
+    $('xTiles').innerHTML = tile('Executives', mapped.length) + tile('Active technicians', sum(mapped, r => r.head), 'text-blue-600') + tile('Technicians who worked', sum(mapped, r => r.workedActive), 'text-indigo-600') + tile('Tickets', total) +
+      tile('Resolved %', on && total ? Math.round(sum(rows, r => r.ok) * 100 / total) + '%' : '-', 'text-emerald-600') + tile('Tickets not mapped', un ? un.tk : 0, un ? 'text-amber-600' : '');
+    if (!X.sel || !mapped.some(r => r.name === X.sel)) X.sel = mapped.length ? mapped[0].name : '';
+    $('xRankNote').textContent = on ? 'Ranked by ' + { res: 'resolved tickets', pct: 'resolved %', perTech: 'resolved per active technician' }[X.rank] : 'Meter file not loaded: ranked by tickets';
+    $('xRank').innerHTML = `<table class="w-full"><thead class="text-slate-500 text-left"><tr><th class="p-2">#</th><th class="p-2">Executive</th><th class="p-2">Active technicians</th><th class="p-2">Worked</th><th class="p-2">Coverage</th><th class="p-2">Tickets</th><th class="p-2">Resolved</th><th class="p-2">Not resolved</th><th class="p-2 w-36">Resolved %</th><th class="p-2">Resolved / technician</th></tr></thead><tbody>
+      ${mapped.map((r, i) => `<tr data-xe="${esc(r.name)}" class="border-t border-slate-100 dark:border-slate-800 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-950 ${r.name === X.sel ? 'bg-blue-50 dark:bg-blue-950/40' : ''}"><td class="p-2 font-bold">${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</td><td class="p-2 font-bold">${esc(r.name)}</td><td class="p-2">${r.head}</td><td class="p-2">${r.workedActive}</td><td class="p-2">${r.cover === null ? '-' : r.cover + '%'}</td><td class="p-2">${r.tk}</td><td class="p-2 text-emerald-600 font-bold">${on ? r.ok : '-'}</td><td class="p-2 text-rose-600 font-bold">${on ? r.no : '-'}</td><td class="p-2">${on ? `<div class="h-2 rounded-full bg-rose-200 dark:bg-rose-950"><div class="h-full rounded-full bg-emerald-500" style="width:${r.pct}%"></div></div><span class="text-slate-500">${r.pct}%</span>` : '-'}</td><td class="p-2">${on && r.head ? r.perTech.toFixed(1) : '-'}</td></tr>`).join('')}</tbody></table>`;
+    detail(A, mapped);
+    matrix('xMatD', A, A.dayList.slice(-16), A.days, 'day', d => d.slice(5));
+    matrix('xMatM', A, A.monthList, A.months, 'month', m => m);
+    const um = rows.find(r => r.name === UNMAPPED);
+    $('xUnm').innerHTML = um ? `<p class="text-slate-500 mb-2">${um.tk} tickets belong to technicians whose user id was not found in the executive file.</p><div class="flex flex-wrap gap-1.5">${[...um.techs].sort((a, b) => b[1].tk - a[1].tk).slice(0, 20).map(([n, v]) => `<button type="button" data-xp="${esc(n)}" class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-blue-100 dark:hover:bg-blue-950 font-semibold">${esc(n)} <span class="text-amber-600">${v.tk}</span></button>`).join('')}</div>` : '<span class="text-emerald-600 font-semibold">Every technician is mapped to an executive.</span>';
   }
-
-  function rowsToCleanCsv(rows) {
-    // Normalize cells & keep columns A..Q so F(5), K(10), M(12), P(15) stay exact
-    const out = rows.filter(r => r && r.some(c => clean(c))).map((r, i) => {
-      const arr = [];
-      const len = Math.max(17, r.length);
-      for (let j = 0; j < len; j++) arr.push(clean(r[j]));
-      return arr;
-    });
-    return Papa.unparse(out);
+  function detail(A, mapped) {
+    const a = mapped.find(r => r.name === X.sel), on = A.on; if (!a) { $('xDetail').innerHTML = ''; return; }
+    const tm = teams.get(a.name), list = [];
+    a.techs.forEach((v, n) => list.push({ n, tk: v.tk, ok: v.ok, days: v.days.size, id: v.id, idle: false }));
+    if (tm) tm.active.forEach(id => { if (!a.ids.has(id)) list.push({ n: A.idName.get(id) || id, tk: 0, ok: 0, days: 0, id, idle: true }); });
+    list.sort((x, y) => (on ? y.ok - x.ok : 0) || y.tk - x.tk || x.n.localeCompare(y.n));
+    const days = [...a.byDay.keys()].sort(), mx = Math.max(1, ...days.map(d => a.byDay.get(d).tk)), bw = 26;
+    const bars = days.map((d, i) => { const v = a.byDay.get(d), hOk = on ? v.ok / mx * 100 : 0, hTot = v.tk / mx * 100; return `<g data-xd="${d}" class="cursor-pointer"><title>${d}: ${v.tk} tickets${on ? ', ' + v.ok + ' resolved' : ''}</title><rect x="${i * bw + 4}" y="${112 - hTot}" width="${bw - 8}" height="${hTot}" fill="${on ? '#f43f5e' : '#2563eb'}"/>${on ? `<rect x="${i * bw + 4}" y="${112 - hOk}" width="${bw - 8}" height="${hOk}" fill="#10b981"/>` : ''}<text x="${i * bw + bw / 2}" y="126" font-size="8" text-anchor="middle" fill="#64748b">${d.slice(8)}</text></g>`; }).join('');
+    const months = [...a.byMonth.keys()].sort();
+    $('xDetail').innerHTML = `<div class="${card}"><div class="flex flex-wrap justify-between items-center gap-2"><h3 class="text-base font-extrabold">${esc(a.name)}</h3><span class="text-xs text-slate-500">${X.mode === 'all' ? 'all filtered data' : X.mode === 'day' ? X.day : X.month}</span></div>
+      <div class="grid grid-cols-2 md:grid-cols-6 gap-2 mt-3">${tile('Active technicians', a.head, 'text-blue-600')}${tile('Worked', a.workedActive)}${tile('Coverage', a.cover === null ? '-' : a.cover + '%')}${tile('Tickets', a.tk)}${tile('Resolved', on ? a.ok : '-', 'text-emerald-600')}${tile('Resolved %', on ? a.pct + '%' : '-', 'text-emerald-600')}</div></div>
+      <div class="grid lg:grid-cols-2 gap-4"><div class="${card}"><h3 class="text-sm font-bold mb-2">Day by day (click a bar)</h3><div class="overflow-x-auto"><svg width="${Math.max(days.length * bw + 10, 300)}" height="136" role="img" aria-label="Tickets per day">${bars || ''}</svg></div></div>
+        <div class="${card}"><h3 class="text-sm font-bold mb-2">Month by month</h3><div class="overflow-x-auto"><table class="w-full text-xs"><thead class="text-slate-500 text-left"><tr><th class="p-2">Month</th><th class="p-2">Technicians worked</th><th class="p-2">Tickets</th><th class="p-2">Resolved</th><th class="p-2">Resolved %</th></tr></thead><tbody>${months.map(m => { const c = a.byMonth.get(m); return `<tr class="border-t border-slate-100 dark:border-slate-800"><td class="p-2 font-bold">${m}</td><td class="p-2">${c.techs.size}</td><td class="p-2">${c.tk}</td><td class="p-2 text-emerald-600">${on ? c.ok : '-'}</td><td class="p-2">${on && c.tk ? Math.round(c.ok * 100 / c.tk) + '%' : '-'}</td></tr>`; }).join('') || '<tr><td colspan="5" class="p-2 text-slate-400">No tickets in this period.</td></tr>'}</tbody></table></div></div></div>
+      <div class="${card}"><h3 class="text-sm font-bold mb-2">Technicians under ${esc(a.name)}</h3><div class="overflow-x-auto text-xs"><table class="w-full"><thead class="text-slate-500 text-left"><tr><th class="p-2">Technician</th><th class="p-2">Days worked</th><th class="p-2">Tickets</th><th class="p-2">Resolved</th><th class="p-2">Resolved %</th></tr></thead><tbody>
+      ${list.slice(0, X.limit).map(t => `<tr ${t.idle ? '' : `data-xp="${esc(t.n)}"`} class="border-t border-slate-100 dark:border-slate-800 ${t.idle ? 'text-slate-400' : 'cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-950'}"><td class="p-2 font-bold">${esc(t.n)}${t.idle ? ' <span class="font-normal">(active, no tickets)</span>' : ''}</td><td class="p-2">${t.days}</td><td class="p-2">${t.tk}</td><td class="p-2">${on ? t.ok : '-'}</td><td class="p-2">${on && t.tk ? Math.round(t.ok * 100 / t.tk) + '%' : '-'}</td></tr>`).join('')}</tbody></table></div>
+      ${list.length > X.limit ? `<button type="button" data-xmore="1" class="mt-2 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold">Show 30 more (${list.length - X.limit} left)</button>` : ''}</div>`;
   }
-
-  async function loadRemoteExec(quiet) {
-    if (!quiet) omLoader.show('Loading executive mapping...');
-    try {
-      let blob = null;
-      try { const r = await fetch(EXEC_CONFIG.dataFile, { cache: 'no-cache' }); if (r.ok) blob = await r.blob(); } catch (_) {}
-      if (!blob) {
-        if (!uidToExec.size && DEFAULT_EXEC_ROWS.length > 1) {
-          ingestExecRows(DEFAULT_EXEC_ROWS, 'Built-in Organogram (O&M Technician)');
-        }
-        return;
-      }
-      const sig = blob.size + ':' + await blob.slice(Math.max(0, blob.size - 1000)).text();
-      if (sig === execSig && uidToExec.size) return;
-      const plainBlob = await new Response(blob.stream().pipeThrough(new DecompressionStream('gzip'))).blob();
-      const text = await plainBlob.text();
-      const parsed = Papa.parse(text, { skipEmptyLines: true }).data;
-      if (ingestExecRows(parsed, 'Published Executive Organogram')) {
-        execSig = sig;
-        execStamp = clock();
-      }
-    } catch (err) {
-      console.error(err);
-      if (!uidToExec.size && DEFAULT_EXEC_ROWS.length > 1) {
-        ingestExecRows(DEFAULT_EXEC_ROWS, 'Built-in Organogram (O&M Technician)');
-      }
-    } finally {
-      if (!quiet) omLoader.hide();
-      const m = $('exMsg'); if (m) m.textContent = execInfo + (execStamp ? ' | synced ' + execStamp : '');
-      if (!sec.classList.contains('hidden')) render();
-    }
+  function matrix(id, A, keys, store, kind, label) {
+    const on = A.on, names = A.rows.filter(r => r.name !== UNMAPPED).map(r => r.name);
+    const val = (n, k) => { const c = store.get(n) && store.get(n).get(k); return c ? (on ? c.ok : c.tk) : 0; };
+    const mx = Math.max(1, ...names.flatMap(n => keys.map(k => val(n, k))));
+    $(id).innerHTML = keys.length ? `<table class="w-full"><thead class="text-slate-500"><tr><th class="p-1.5 text-left">Executive</th>${keys.map(k => `<th class="p-1.5">${label(k)}</th>`).join('')}</tr></thead><tbody>${names.map(n => `<tr class="border-t border-slate-100 dark:border-slate-800"><td class="p-1.5 font-bold whitespace-nowrap">${esc(n)}</td>${keys.map(k => { const v = val(n, k); return `<td data-xc="${kind}|${k}|${esc(n)}" title="${esc(n)} | ${k}: ${v}" class="p-1.5 text-center cursor-pointer rounded" style="background:rgba(16,185,129,${v ? 0.12 + v / mx * 0.7 : 0.03})">${v || ''}</td>`; }).join('')}</tr>`).join('')}</tbody></table>` : '<span class="text-slate-400">No data.</span>';
   }
+  function redraw() { if (!sec.classList.contains('hidden')) draw(); }
 
-  window.omExec = {
-    getByUserId: id => uidToExec.get(normId(id)) || null,
-    getTicketExec: resolveTicketExec,
-    getActiveCount: name => (execActiveTechs.get(name) || []).length,
-    getInfo: () => execInfo,
-    reload: () => loadRemoteExec(false),
-    clear: () => {
-      execSig = ''; execStamp = '';
-      if (DEFAULT_EXEC_ROWS.length > 1) ingestExecRows(DEFAULT_EXEC_ROWS, 'Built-in Organogram (O&M Technician)');
-      else { uidToExec.clear(); execActiveTechs.clear(); execInfo = 'No executive file loaded.'; document.dispatchEvent(new Event('om-exec')); }
-    }
-  };
-
-  // Load built-in immediately so it is ready on local open; remote published file overrides automatically if present
-  ingestExecRows(DEFAULT_EXEC_ROWS, 'Built-in Organogram (O&M Technician)');
-
-  // ---- Create Executive Tab Button & Section
-  const protoBtn = document.querySelector('[data-view-tab="ATTENDANCE"]');
-  const tabBtn = document.createElement('button');
-  tabBtn.type = 'button';
-  tabBtn.dataset.viewTab = 'EXECUTIVE';
-  tabBtn.textContent = 'Executive';
-  tabBtn.className = protoBtn.className.replace(/bg-blue-600 text-white/, 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800');
-  protoBtn.before(tabBtn);
-  tabBtn.addEventListener('click', () => switchViewTab('EXECUTIVE'));
-
-  const sec = document.createElement('section');
-  sec.id = 'executiveSection';
-  sec.className = 'hidden space-y-4';
-  sec.innerHTML = `
-    <div class="${card} space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 class="text-sm sm:text-base font-extrabold">Executive Performance & Ranking Dashboard</h2>
-          <p id="exSourceLine" class="text-[11px] text-slate-500"></p>
-        </div>
-        <div class="flex flex-wrap items-center gap-1.5 no-print">
-          <button id="exCopyWa" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer">Copy WhatsApp Ranking</button>
-          <button id="exExportCsv" type="button" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer">Export CSV</button>
-        </div>
-      </div>
-
-      <div id="exMeterBanner" class="hidden px-3 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 text-xs text-amber-800 dark:text-amber-300">
-        Meter online file is not loaded yet — currently ranking by <strong>Total Tickets</strong>. Preview or publish the <strong>Meter Online File</strong> in <em>Publish Data</em> to activate <strong>Resolved-based Ranking</strong>.
-      </div>
-
-      <!-- Period & Ranking Controls -->
-      <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-100 dark:border-slate-800 text-xs no-print">
-        <div class="flex items-center gap-1" id="exPeriodTabs">
-          <button type="button" data-ex-period="ALL">All Filtered</button>
-          <button type="button" data-ex-period="DAY">Day-wise</button>
-          <button type="button" data-ex-period="MONTH">Month-wise</button>
-        </div>
-        <div id="exDayWrap" class="hidden flex items-center gap-1">
-          <button id="exDayPrev" type="button" class="px-2 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 font-bold" title="Previous day">←</button>
-          <select id="exDaySelect" class="${inp} font-semibold"></select>
-          <button id="exDayNext" type="button" class="px-2 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 font-bold" title="Next day">→</button>
-        </div>
-        <div id="exMonthWrap" class="hidden flex items-center gap-1">
-          <button id="exMonthPrev" type="button" class="px-2 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 font-bold" title="Previous month">←</button>
-          <select id="exMonthSelect" class="${inp} font-semibold"></select>
-          <button id="exMonthNext" type="button" class="px-2 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 font-bold" title="Next month">→</button>
-        </div>
-        <span id="exScopeBadge" class="px-2.5 py-1 rounded-full bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 font-bold text-[11px]"></span>
-        <div class="flex flex-wrap items-center gap-2 ml-auto">
-          <select id="exRankBy" class="${inp} font-semibold">
-            <option value="resolved">Rank by: Resolved (Default)</option>
-            <option value="resPct">Rank by: Resolved %</option>
-            <option value="resPerTech">Rank by: Resolved / Active Tech</option>
-            <option value="tickets">Rank by: Total Tickets</option>
-            <option value="deployPct">Rank by: Active Deployment %</option>
-          </select>
-          <label class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 cursor-pointer select-none">
-            <input id="exShowAll" type="checkbox" checked class="accent-blue-600 w-3.5 h-3.5 cursor-pointer" />
-            <span class="font-semibold">Include 0-ticket Executives</span>
-          </label>
-          <input id="exSearch" type="text" placeholder="Search executive..." class="${inp} w-40" />
-        </div>
-      </div>
-    </div>
-
-    <!-- Executive KPI Strip -->
-    <div id="exKpis" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
-
-    <!-- Main Executive Ranking Table -->
-    <div class="${card}">
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-        <div>
-          <h3 class="text-sm font-bold">Executive Ranking Table (Col M • Matched via User ID Col P)</h3>
-          <p class="text-[11px] text-slate-500">Active Techs strictly counts Status = <strong>Active</strong> (Col K) &amp; Designation = <strong>O&amp;M Technician</strong> or <strong>O&amp;M Technician (MI Technician Transfer)</strong> (Col F). Click any Executive for full team roster, absent active techs, and day/month breakdown.</p>
-        </div>
-      </div>
-      <div class="overflow-x-auto">
-        <table class="w-full text-xs text-left border-collapse">
-          <thead class="bg-slate-50 dark:bg-slate-950 text-slate-500 uppercase text-[10px]">
-            <tr>
-              <th class="p-2.5 rounded-l-lg">Rank</th>
-              <th class="p-2.5">Executive (Col M)</th>
-              <th class="p-2.5 text-center" title="Active O&M Technician + MI Technician Transfer in Organogram">Active Techs</th>
-              <th class="p-2.5 text-center" title="Active O&M Techs who closed at least 1 ticket vs total active">Active Worked</th>
-              <th class="p-2.5 text-center">Tickets</th>
-              <th class="p-2.5 text-center text-emerald-700 dark:text-emerald-400">Resolved ★</th>
-              <th class="p-2.5 text-center text-rose-600">Not Resolved</th>
-              <th class="p-2.5 text-center">Resolved %</th>
-              <th class="p-2.5 text-center" title="Resolved tickets divided by Active O&M Technicians">Res / Tech</th>
-              <th class="p-2.5 text-center" title="Total tickets divided by Active O&M Technicians">Tkt / Tech</th>
-              <th class="p-2.5 text-center">Late / Idle</th>
-              <th class="p-2.5 text-center">Repeat</th>
-              <th class="p-2.5 text-center">Avg Score</th>
-              <th class="p-2.5 rounded-r-lg text-right">Details</th>
-            </tr>
-          </thead>
-          <tbody id="exTableBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- Manager Analysis Insights Grid -->
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-      <div class="${card}">
-        <div class="flex items-center justify-between mb-2">
-          <h3 class="text-sm font-bold">Resolved vs Not Resolved by Executive</h3>
-          <span class="text-[10px] text-slate-500"><b class="text-emerald-600">■</b> Resolved <b class="text-rose-500 ml-1">■</b> Not Resolved</span>
-        </div>
-        <div id="exResBars" class="space-y-2 max-h-80 overflow-y-auto text-xs"></div>
-      </div>
-      <div class="${card}">
-        <div class="flex items-center justify-between mb-2">
-          <h3 class="text-sm font-bold">Workforce Deployment &amp; Zero-Ticket Active Techs</h3>
-          <span class="text-[10px] text-slate-500">Active O&amp;M Techs Worked vs Idle/Absent</span>
-        </div>
-        <div id="exDeployBars" class="space-y-2 max-h-80 overflow-y-auto text-xs"></div>
-      </div>
-      <div class="${card}">
-        <h3 class="text-sm font-bold mb-2">Efficiency Leaderboard (Resolved per Active Tech)</h3>
-        <p class="text-[11px] text-slate-500 mb-2">Fair comparison across big &amp; small teams — shows actual resolved output per active technician on roll.</p>
-        <div id="exEffList" class="space-y-1.5 max-h-64 overflow-y-auto text-xs"></div>
-      </div>
-      <div class="${card}">
-        <h3 class="text-sm font-bold mb-2">Discipline &amp; Quality Risk Watch</h3>
-        <p class="text-[11px] text-slate-500 mb-2">Highlights executives with highest Late Logins, Idle Gaps, Repeat Meters, or lowest Resolved %.</p>
-        <div id="exRiskList" class="space-y-1.5 max-h-64 overflow-y-auto text-xs"></div>
-      </div>
-    </div>
-
-    <!-- Day-wise & Month-wise Executive Trend Comparison -->
-    <div class="${card} space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h3 class="text-sm font-bold">Executive Day-wise &amp; Month-wise Performance Trend</h3>
-          <p class="text-[11px] text-slate-500">Compare day-by-day and month-by-month output for all executives combined or any individual executive.</p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2 text-xs">
-          <select id="exTrendExec" class="${inp} font-semibold"></select>
-          <div class="flex gap-1" id="exTrendModeBtns">
-            <button type="button" data-ex-tmode="DAY">Day-wise</button>
-            <button type="button" data-ex-tmode="MONTH">Month-wise</button>
-          </div>
-        </div>
-      </div>
-      <div id="exTrendTable" class="overflow-x-auto text-xs"></div>
-    </div>
-
-    <!-- Unmapped Technicians Watch -->
-    <div id="exUnmappedCard" class="${card} hidden space-y-2 border-amber-200 dark:border-amber-900/60">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h3 class="text-sm font-bold text-amber-700 dark:text-amber-400">Unmapped Technicians (User ID not found in Organogram Col P)</h3>
-          <p class="text-[11px] text-slate-500">These tickets were closed by technicians whose User ID did not match any Col P entry in the O&amp;M Technician sheet.</p>
-        </div>
-        <span id="exUnmappedPill" class="px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300 text-xs font-bold"></span>
-      </div>
-      <div id="exUnmappedBody" class="overflow-x-auto text-xs"></div>
-    </div>
-  `;
-  $('resolutionSection').after(sec);
-
-  // ---- Executive Drill-Down Modal
-  const modal = document.createElement('div');
-  modal.id = 'execDetailModal';
-  modal.className = 'hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 no-print';
-  modal.innerHTML = `
-    <div role="dialog" aria-label="Executive Team Details" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-5xl max-h-[90vh] flex flex-col shadow-2xl">
-      <div class="flex flex-wrap items-center justify-between gap-3 p-4 border-b border-slate-200 dark:border-slate-800">
-        <div>
-          <h3 id="exModalTitle" class="text-base font-extrabold">Executive Details</h3>
-          <p id="exModalSub" class="text-xs text-slate-500"></p>
-        </div>
-        <div class="flex items-center gap-2">
-          <button id="exModalExport" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer">Export Team CSV</button>
-          <button id="exModalClose" type="button" class="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 font-bold cursor-pointer">✕</button>
-        </div>
-      </div>
-      <div class="px-4 pt-3 flex flex-wrap gap-1.5 border-b border-slate-100 dark:border-slate-800 pb-2 text-xs" id="exModalTabs">
-        <button type="button" data-ex-mtab="ROSTER">Active Technicians Roster</button>
-        <button type="button" data-ex-mtab="DAY">Day-wise Performance</button>
-        <button type="button" data-ex-mtab="MONTH">Month-wise Performance</button>
-      </div>
-      <div id="exModalBody" class="p-4 overflow-y-auto space-y-3 text-xs"></div>
-    </div>
-  `;
-  document.body.appendChild(modal);
-
-  // ---- View State
-  const ST = {
-    period: 'ALL',   // 'ALL' | 'DAY' | 'MONTH'
-    day: '',
-    month: '',
-    rankBy: 'resolved',
-    showAll: true,
-    q: '',
-    trendExec: '__ALL__',
-    trendMode: 'DAY',
-    modalExec: '',
-    modalTab: 'ROSTER'
-  };
-  let lastComputed = null;
-
-  // Scope rawTickets by global Zone/Circle/Division/WebClose/Search (without locking Date when Day/Month mode is active)
-  function getBaseTickets() {
-    const z = picked(els.zoneFilter), c = picked(els.circleFilter), d = picked(els.divisionFilter);
-    const q = (els.globalSearch.value || '').trim().toLowerCase();
-    const excludeWeb = Boolean(els.excludeWebClose && els.excludeWebClose.checked);
-    return rawTickets.filter(t => {
-      if (excludeWeb && t.isWebClosed) return false;
-      if (!has(z, t.zone) || !has(c, t.circle) || !has(d, t.division)) return false;
-      if (q) {
-        const ex = resolveTicketExec(t);
-        const hay = `${t.techName} ${t.userId} ${t.ticketRef} ${t.meterNo} ${t.zone} ${t.circle} ${t.division} ${ex ? ex.execName : ''}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      return true;
-    });
-  }
-
-  function computeExecData() {
-    const baseTickets = getBaseTickets();
-    const allDays = [...new Set(baseTickets.map(t => t.dateKey))].sort().reverse();
-    const allMonths = [...new Set(baseTickets.map(t => t.monthKey))].sort().reverse();
-
-    if (!allDays.includes(ST.day)) ST.day = allDays[0] || '';
-    if (!allMonths.includes(ST.month)) ST.month = allMonths[0] || '';
-
-    const globalDates = picked(els.dateFilter);
-    let scoped = baseTickets;
-    let scopeLabel = 'All Filtered Dates';
-    if (ST.period === 'ALL') {
-      scoped = baseTickets.filter(t => has(globalDates, t.dateKey));
-      scopeLabel = globalDates.size ? `Global Date Filter (${globalDates.size} day${globalDates.size > 1 ? 's' : ''})` : `All Dates (${allDays.length} day${allDays.length === 1 ? '' : 's'})`;
-    } else if (ST.period === 'DAY') {
-      scoped = ST.day ? baseTickets.filter(t => t.dateKey === ST.day) : [];
-      scopeLabel = ST.day ? `Day: ${ST.day}` : 'No Date Available';
-    } else if (ST.period === 'MONTH') {
-      scoped = ST.month ? baseTickets.filter(t => t.monthKey === ST.month) : [];
-      const mdays = new Set(scoped.map(t => t.dateKey)).size;
-      scopeLabel = ST.month ? `Month: ${ST.month} (${mdays} active day${mdays === 1 ? '' : 's'})` : 'No Month Available';
-    }
-
-    const shiftStart = parseHHMMToMinutes(els.shiftStartInput.value || '09:30');
-    const idleThresh = Number(els.idleThreshold.value) || 60;
-    const hasMeter = meterOn();
-
-    // Month-level meter repeat map
-    const meterMonthCnt = {};
-    baseTickets.forEach(t => {
-      if (!t.meterNo) return;
-      const k = `${t.techName}|${t.meterNo}|${t.monthKey}`;
-      meterMonthCnt[k] = (meterMonthCnt[k] || 0) + 1;
-    });
-
-    // Group scoped tickets by Executive & compute per-tech-day metrics
-    const execBuckets = new Map();
-    const unmappedTechs = new Map();
-
-    // Seed all executives who have active allowed O&M technicians
-    execActiveTechs.forEach((techList, exName) => {
-      execBuckets.set(exName, {
-        execName: exName,
-        activeRoster: techList,
-        activeCount: techList.length,
-        activeUidSet: new Set(techList.map(x => x.userId).filter(Boolean)),
-        tickets: [],
-        techDays: {},
-        perUidStats: {},
-        mappedUidsWorked: new Set(),
-        activeUidsWorked: new Set(),
-        extraTechNames: new Set()
-      });
-    });
-
-    scoped.forEach(t => {
-      const rec = resolveTicketExec(t);
-      if (!rec || !rec.execName) {
-        const uk = normId(t.userId) || t.techName;
-        if (!unmappedTechs.has(uk)) unmappedTechs.set(uk, { techName: t.techName, userId: t.userId || '(blank)', division: t.division, tickets: 0, resolved: 0 });
-        const u = unmappedTechs.get(uk);
-        u.tickets++;
-        if (hasMeter && omResolve(t).ok) u.resolved++;
-        return;
-      }
-      const exName = rec.execName;
-      if (!execBuckets.has(exName)) {
-        execBuckets.set(exName, {
-          execName,
-          activeRoster: [],
-          activeCount: 0,
-          activeUidSet: new Set(),
-          tickets: [],
-          techDays: {},
-          perUidStats: {},
-          mappedUidsWorked: new Set(),
-          activeUidsWorked: new Set(),
-          extraTechNames: new Set()
-        });
-      }
-      const b = execBuckets.get(exName);
-      b.tickets.push(t);
-      const uid = rec.userId || normId(t.userId);
-      if (uid) {
-        b.mappedUidsWorked.add(uid);
-        if (b.activeUidSet.has(uid)) b.activeUidsWorked.add(uid);
-        else b.extraTechNames.add(t.techName);
-      }
-      const tdKey = `${uid || t.techName}|${t.dateKey}`;
-      if (!b.techDays[tdKey]) b.techDays[tdKey] = { techName: t.techName, uid, dateKey: t.dateKey, tickets: [] };
-      b.techDays[tdKey].tickets.push(t);
-
-      const uKey = uid || t.techName;
-      if (!b.perUidStats[uKey]) b.perUidStats[uKey] = { techName: t.techName, userId: t.userId, days: new Set(), tickets: 0, resolved: 0, notResolved: 0, lateDays: 0, idleGaps: 0, scoreSum: 0, scoreDays: 0 };
-      const us = b.perUidStats[uKey];
-      us.days.add(t.dateKey);
-      us.tickets++;
-      if (hasMeter) {
-        if (omResolve(t).ok) us.resolved++;
-        else us.notResolved++;
-      }
-    });
-
-    let rows = [];
-    execBuckets.forEach(b => {
-      let resolved = 0, notResolved = 0, lateDays = 0, idleGaps = 0, repeatCnt = 0, scoreSum = 0, tdCount = 0, totalDistKm = 0, countedVisits = 0;
-      const seenRepeats = new Set();
-
-      if (hasMeter) {
-        b.tickets.forEach(t => {
-          if (omResolve(t).ok) resolved++;
-          else notResolved++;
-        });
-      }
-
-      Object.values(b.techDays).forEach(td => {
-        const sorted = [...td.tickets].sort((a, c) => a.closeMins - c.closeMins);
-        let distKm = 0, tdIdle = 0;
-        for (let i = 1; i < sorted.length; i++) {
-          distKm += haversineKm(sorted[i - 1].lat, sorted[i - 1].lng, sorted[i].lat, sorted[i].lng);
-          if (Math.max(0, sorted[i].closeMins - sorted[i - 1].closeMins) >= idleThresh) tdIdle++;
-        }
-        const firstMins = sorted[0]?.closeMins ?? shiftStart;
-        const lateMins = Math.max(0, firstMins - shiftStart);
-        const rankV = new Set(sorted.map((t, i) => t.meterNo || `#${i}`)).size;
-        const sc = Math.min(100, Math.round(
-          Math.min(50, rankV * 8) +
-          Math.min(20, distKm * 1.5) +
-          (lateMins === 0 ? 15 : Math.max(0, 15 - lateMins / 10)) +
-          (tdIdle === 0 ? 15 : Math.max(0, 15 - tdIdle * 5))
-        ));
-
-        sorted.forEach(t => {
-          if (t.meterNo) {
-            const mk = `${t.techName}|${t.meterNo}|${t.monthKey}`;
-            if ((meterMonthCnt[mk] || 0) > 1 && !seenRepeats.has(mk)) { seenRepeats.add(mk); repeatCnt++; }
-          }
-        });
-
-        if (lateMins > 0) lateDays++;
-        idleGaps += tdIdle;
-        totalDistKm += distKm;
-        countedVisits += rankV;
-        scoreSum += sc;
-        tdCount++;
-
-        const uKey = td.uid || td.techName;
-        if (b.perUidStats[uKey]) {
-          if (lateMins > 0) b.perUidStats[uKey].lateDays++;
-          b.perUidStats[uKey].idleGaps += tdIdle;
-          b.perUidStats[uKey].scoreSum += sc;
-          b.perUidStats[uKey].scoreDays++;
-        }
-      });
-
-      const tickets = b.tickets.length;
-      const resPct = (hasMeter && tickets > 0) ? Math.round((resolved * 100) / tickets) : 0;
-      const activeWorked = b.activeUidsWorked.size;
-      const activeAbsent = Math.max(0, b.activeCount - activeWorked);
-      const deployPct = b.activeCount > 0 ? Math.round((activeWorked * 100) / b.activeCount) : 0;
-      const resPerTech = b.activeCount > 0 ? +(resolved / b.activeCount).toFixed(2) : 0;
-      const tktPerTech = b.activeCount > 0 ? +(tickets / b.activeCount).toFixed(2) : 0;
-      const avgScore = tdCount > 0 ? Math.round(scoreSum / tdCount) : 0;
-      const latePct = tdCount > 0 ? Math.round((lateDays * 100) / tdCount) : 0;
-
-      rows.push({
-        execName: b.execName,
-        activeRoster: b.activeRoster,
-        activeCount: b.activeCount,
-        activeWorked,
-        activeAbsent,
-        extraWorked: b.extraTechNames.size,
-        deployPct,
-        tickets,
-        countedVisits,
-        resolved,
-        notResolved,
-        resPct,
-        resPerTech,
-        tktPerTech,
-        lateDays,
-        latePct,
-        idleGaps,
-        repeatCnt,
-        avgScore,
-        tdCount,
-        totalDistKm,
-        perUidStats: b.perUidStats,
-        activeUidSet: b.activeUidSet
-      });
-    });
-
-    // Ranking sort: default strictly by Resolved when meter data is present!
-    const sortMode = (!hasMeter && (ST.rankBy === 'resolved' || ST.rankBy === 'resPct' || ST.rankBy === 'resPerTech')) ? 'tickets' : ST.rankBy;
-    rows.sort((a, b) => {
-      if (sortMode === 'resolved') return b.resolved - a.resolved || b.resPct - a.resPct || b.tickets - a.tickets || b.activeCount - a.activeCount;
-      if (sortMode === 'resPct') return (b.tickets > 0 ? b.resPct : -1) - (a.tickets > 0 ? a.resPct : -1) || b.resolved - a.resolved || b.tickets - a.tickets;
-      if (sortMode === 'resPerTech') return b.resPerTech - a.resPerTech || b.resolved - a.resolved || b.tickets - a.tickets;
-      if (sortMode === 'deployPct') return b.deployPct - a.deployPct || b.resolved - a.resolved || b.tickets - a.tickets;
-      return b.tickets - a.tickets || b.resolved - a.resolved || b.activeCount - a.activeCount;
-    });
-    rows.forEach((r, i) => { r.rank = i + 1; });
-
-    // Apply display filters (Search + Include 0-ticket toggle) AFTER computing true ranks
-    const qEx = ST.q.trim().toLowerCase();
-    const visible = rows.filter(r => {
-      if (!ST.showAll && r.tickets === 0) return false;
-      if (qEx && !r.execName.toLowerCase().includes(qEx)) return false;
-      return true;
-    });
-
-    return {
-      allDays, allMonths, baseTickets, scoped, scopeLabel, hasMeter, sortMode,
-      allRows: rows, visible, unmapped: [...unmappedTechs.values()].sort((a, b) => b.tickets - a.tickets)
-    };
-  }
-
-  function buildPeriodBreakdown(baseTickets, execNameFilter, mode) {
-    const shiftStart = parseHHMMToMinutes(els.shiftStartInput.value || '09:30');
-    const hasMeter = meterOn();
-    const buckets = {};
-    baseTickets.forEach(t => {
-      const rec = resolveTicketExec(t);
-      if (!rec || !rec.execName) return;
-      if (execNameFilter !== '__ALL__' && rec.execName !== execNameFilter) return;
-      const pk = mode === 'MONTH' ? t.monthKey : t.dateKey;
-      if (!buckets[pk]) buckets[pk] = { key: pk, tickets: 0, resolved: 0, notResolved: 0, techs: new Set(), activeTechs: new Set(), techFirst: {} };
-      const b = buckets[pk];
-      b.tickets++;
-      if (hasMeter) { if (omResolve(t).ok) b.resolved++; else b.notResolved++; }
-      const uid = rec.userId || normId(t.userId) || t.techName;
-      b.techs.add(uid);
-      if (rec.isActiveAllowed) b.activeTechs.add(uid);
-      const tdKey = `${uid}|${t.dateKey}`;
-      if (b.techFirst[tdKey] === undefined || t.closeMins < b.techFirst[tdKey]) b.techFirst[tdKey] = t.closeMins;
-    });
-    return Object.values(buckets).sort((a, b) => b.key.localeCompare(a.key)).map(b => {
-      const tdVals = Object.values(b.techFirst);
-      const late = tdVals.filter(m => m > shiftStart).length;
-      const resPct = hasMeter && b.tickets ? Math.round(b.resolved * 100 / b.tickets) : 0;
-      return { key: b.key, tickets: b.tickets, resolved: b.resolved, notResolved: b.notResolved, resPct, techs: b.techs.size, activeTechs: b.activeTechs.size, late };
-    });
-  }
-
-  function renderTrendTable(data) {
-    const sel = $('exTrendExec');
-    const execOpts = ['<option value="__ALL__">All Executives Combined</option>']
-      .concat(data.allRows.map(r => `<option value="${esc(r.execName)}" ${r.execName === ST.trendExec ? 'selected' : ''}>${esc(r.execName)} (${r.activeCount} active)</option>`));
-    sel.innerHTML = execOpts.join('');
-    if (ST.trendExec !== '__ALL__' && !data.allRows.some(r => r.execName === ST.trendExec)) ST.trendExec = '__ALL__';
-    sel.value = ST.trendExec;
-
-    document.querySelectorAll('[data-ex-tmode]').forEach(b => {
-      b.className = pill(b.dataset.exTmode === ST.trendMode);
-    });
-
-    const list = buildPeriodBreakdown(data.baseTickets, ST.trendExec, ST.trendMode);
-    if (!list.length) {
-      $('exTrendTable').innerHTML = '<p class="text-slate-400 py-3">No tickets available for trend analysis.</p>';
-      return;
-    }
-    const headCount = ST.trendExec === '__ALL__' ? totalActiveAllowed : (execActiveTechs.get(ST.trendExec) || []).length;
-    $('exTrendTable').innerHTML = `
-      <table class="w-full text-left border-collapse">
-        <thead class="bg-slate-50 dark:bg-slate-950 text-slate-500 uppercase text-[10px]">
-          <tr>
-            <th class="p-2">${ST.trendMode === 'MONTH' ? 'Month' : 'Date'}</th>
-            <th class="p-2 text-center">Active Techs Worked</th>
-            <th class="p-2 text-center">Tickets</th>
-            <th class="p-2 text-center text-emerald-600">Resolved</th>
-            <th class="p-2 text-center text-rose-500">Not Resolved</th>
-            <th class="p-2 text-center">Resolved %</th>
-            <th class="p-2 text-center">Res / Active Tech</th>
-            <th class="p-2 text-center">Late Tech-Days</th>
-          </tr>
-        </thead>
-        <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
-          ${list.slice(0, 60).map(x => `
-            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-              <td class="p-2 font-bold">${esc(x.key)}</td>
-              <td class="p-2 text-center font-semibold">${x.activeTechs}${headCount ? ` <span class="text-slate-400">/ ${headCount} (${Math.round(x.activeTechs * 100 / headCount)}%)</span>` : ''}</td>
-              <td class="p-2 text-center font-bold">${x.tickets}</td>
-              <td class="p-2 text-center font-extrabold text-emerald-600 dark:text-emerald-400">${data.hasMeter ? x.resolved : '-'}</td>
-              <td class="p-2 text-center font-bold text-rose-500">${data.hasMeter ? x.notResolved : '-'}</td>
-              <td class="p-2 text-center">${data.hasMeter ? `<span class="px-2 py-0.5 rounded-full font-bold ${x.resPct >= 75 ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300' : x.resPct >= 50 ? 'bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300' : 'bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300'}">${x.resPct}%</span>` : '-'}</td>
-              <td class="p-2 text-center font-semibold">${data.hasMeter && headCount ? (x.resolved / headCount).toFixed(2) : '-'}</td>
-              <td class="p-2 text-center ${x.late > 0 ? 'text-amber-600 font-bold' : 'text-slate-400'}">${x.late}</td>
-            </tr>`).join('')}
-        </tbody>
-      </table>`;
-  }
-
-  function render() {
-    const data = computeExecData();
-    lastComputed = data;
-
-    $('exSourceLine').textContent = execInfo + (execStamp ? ' | synced ' + execStamp : '');
-    $('exMeterBanner').classList.toggle('hidden', data.hasMeter || !rawTickets.length);
-    $('exScopeBadge').textContent = data.scopeLabel;
-
-    // Period buttons & dropdowns
-    document.querySelectorAll('[data-ex-period]').forEach(b => {
-      b.className = pill(b.dataset.exPeriod === ST.period);
-    });
-    $('exDayWrap').classList.toggle('hidden', ST.period !== 'DAY');
-    $('exMonthWrap').classList.toggle('hidden', ST.period !== 'MONTH');
-    $('exDaySelect').innerHTML = data.allDays.length
-      ? data.allDays.map(d => `<option value="${esc(d)}" ${d === ST.day ? 'selected' : ''}>${esc(d)}</option>`).join('')
-      : '<option value="">No dates</option>';
-    $('exMonthSelect').innerHTML = data.allMonths.length
-      ? data.allMonths.map(m => `<option value="${esc(m)}" ${m === ST.month ? 'selected' : ''}>${esc(m)}</option>`).join('')
-      : '<option value="">No months</option>';
-    $('exRankBy').value = ST.rankBy;
-    $('exShowAll').checked = ST.showAll;
-
-    // KPI Cards
-    const totExecs = execActiveTechs.size;
-    const totActive = totalActiveAllowed;
-    const totActiveWorked = sum(data.allRows, r => r.activeWorked);
-    const totDeployPct = totActive ? Math.round(totActiveWorked * 100 / totActive) : 0;
-    const totMappedTkt = sum(data.allRows, r => r.tickets);
-    const totUnmappedTkt = sum(data.unmapped, u => u.tickets);
-    const totRes = sum(data.allRows, r => r.resolved);
-    const totResPct = data.hasMeter && totMappedTkt ? Math.round(totRes * 100 / totMappedTkt) : 0;
-    const avgResTech = data.hasMeter && totActive ? (totRes / totActive).toFixed(2) : '-';
-
-    const kTile = (lbl, val, sub, cls) => `<div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 shadow-sm"><div class="text-[10px] font-bold uppercase text-slate-500">${lbl}</div><div class="text-2xl font-extrabold mt-0.5 ${cls || ''}">${val}</div><div class="text-[10px] text-slate-500 mt-0.5">${sub}</div></div>`;
-    $('exKpis').innerHTML =
-      kTile('Active Executives', totExecs, 'From Col M (O&M Technician)', '') +
-      kTile('Active O&M Techs', totActive, 'Col K = Active & Col F (2 desigs)', 'text-blue-600 dark:text-blue-400') +
-      kTile('Active Worked', `${totActiveWorked} / ${totActive}`, `${totDeployPct}% deployed • ${Math.max(0, totActive - totActiveWorked)} zero-ticket`, totDeployPct >= 75 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400') +
-      kTile('Mapped Tickets', totMappedTkt, totUnmappedTkt ? `${totUnmappedTkt} unmapped (see below)` : '100% matched via Col P', '') +
-      kTile('Total Resolved', data.hasMeter ? totRes : '-', data.hasMeter ? `${totResPct}% resolution rate` : 'Load meter file', 'text-emerald-600 dark:text-emerald-400') +
-      kTile('Resolved / Active Tech', avgResTech, data.hasMeter ? 'Team-wide resolved output' : 'Load meter file', 'text-indigo-600 dark:text-indigo-400');
-
-    // Main Ranking Table
-    if (!data.visible.length) {
-      $('exTableBody').innerHTML = `<tr><td colspan="14" class="p-6 text-center text-slate-400">No executive records match the current filters.</td></tr>`;
-    } else {
-      $('exTableBody').innerHTML = data.visible.map(r => {
-        const medal = r.rank === 1 ? '🥇' : r.rank === 2 ? '🥈' : r.rank === 3 ? '🥉' : `#${r.rank}`;
-        const resBar = data.hasMeter && r.tickets
-          ? `<div class="flex items-center justify-center gap-1.5"><span class="font-extrabold w-8 text-right">${r.resPct}%</span><div class="w-12 h-2 rounded-full bg-rose-200 dark:bg-rose-950 overflow-hidden"><div class="h-full bg-emerald-500" style="width:${r.resPct}%"></div></div></div>`
-          : '<span class="text-slate-400">-</span>';
-        return `
-          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
-            <td class="p-2.5 font-extrabold">${medal}</td>
-            <td class="p-2.5">
-              <button type="button" data-open-ex="${esc(r.execName)}" class="font-bold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer text-left">${esc(r.execName)}</button>
-              ${r.extraWorked ? `<div class="text-[10px] text-slate-400">+${r.extraWorked} ex/other tech worked</div>` : ''}
-            </td>
-            <td class="p-2.5 text-center">
-              <button type="button" data-open-ex="${esc(r.execName)}" class="px-2.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 font-extrabold hover:bg-blue-100 cursor-pointer">${r.activeCount}</button>
-            </td>
-            <td class="p-2.5 text-center whitespace-nowrap">
-              <span class="font-bold ${r.deployPct >= 75 ? 'text-emerald-600' : r.deployPct >= 50 ? 'text-amber-600' : 'text-rose-500'}">${r.activeWorked} / ${r.activeCount}</span>
-              <div class="text-[10px] ${r.activeAbsent > 0 ? 'text-rose-500 font-semibold' : 'text-slate-400'}">${r.deployPct}%${r.activeAbsent > 0 ? ` (${r.activeAbsent} idle)` : ''}</div>
-            </td>
-            <td class="p-2.5 text-center font-bold">${r.tickets}</td>
-            <td class="p-2.5 text-center font-extrabold text-emerald-600 dark:text-emerald-400 bg-emerald-50/40 dark:bg-emerald-950/15">${data.hasMeter ? r.resolved : '-'}</td>
-            <td class="p-2.5 text-center font-bold text-rose-500">${data.hasMeter ? r.notResolved : '-'}</td>
-            <td class="p-2.5 text-center">${resBar}</td>
-            <td class="p-2.5 text-center font-extrabold text-indigo-600 dark:text-indigo-400">${data.hasMeter && r.activeCount ? r.resPerTech.toFixed(2) : '-'}</td>
-            <td class="p-2.5 text-center font-semibold">${r.activeCount ? r.tktPerTech.toFixed(2) : '-'}</td>
-            <td class="p-2.5 text-center whitespace-nowrap">${r.lateDays > 0 ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300 font-bold">${r.lateDays}L</span>` : '<span class="text-slate-400">0L</span>'} / ${r.idleGaps > 0 ? `<span class="px-1.5 py-0.5 rounded bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 font-bold">${r.idleGaps}I</span>` : '<span class="text-slate-400">0I</span>'}</td>
-            <td class="p-2.5 text-center">${r.repeatCnt > 0 ? `<span class="px-2 py-0.5 rounded-full bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300 font-bold">${r.repeatCnt}</span>` : '<span class="text-slate-400">0</span>'}</td>
-            <td class="p-2.5 text-center font-bold">${r.tdCount ? r.avgScore : '-'}</td>
-            <td class="p-2.5 text-right"><button type="button" data-open-ex="${esc(r.execName)}" class="px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 font-semibold hover:bg-blue-100 cursor-pointer whitespace-nowrap">Team ↗</button></td>
-          </tr>`;
-      }).join('');
-    }
-
-    // Insight 1: Resolved vs Not Resolved Stacked Bars
-    const maxT = Math.max(1, ...data.visible.map(r => r.tickets));
-    $('exResBars').innerHTML = data.visible.length ? data.visible.map(r => {
-      const okW = data.hasMeter ? (r.resolved / maxT * 100) : (r.tickets / maxT * 100);
-      const noW = data.hasMeter ? (r.notResolved / maxT * 100) : 0;
-      return `<button type="button" data-open-ex="${esc(r.execName)}" class="w-full text-left group">
-        <div class="flex justify-between gap-2 mb-0.5"><span class="font-semibold truncate group-hover:text-blue-600">#${r.rank} ${esc(r.execName)}</span><span class="text-slate-500 whitespace-nowrap">${data.hasMeter ? `<b class="text-emerald-600">${r.resolved}</b> / <b class="text-rose-500">${r.notResolved}</b> (${r.resPct}%)` : `<b>${r.tickets}</b> tickets`}</span></div>
-        <div class="h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden flex"><div class="h-full ${data.hasMeter ? 'bg-emerald-500' : 'bg-blue-600'}" style="width:${okW}%"></div><div class="h-full bg-rose-500" style="width:${noW}%"></div></div>
-      </button>`;
-    }).join('') : '<p class="text-slate-400">No data.</p>';
-
-    // Insight 2: Workforce Utilization / Deployment Bars
-    const byIdle = [...data.visible].filter(r => r.activeCount > 0).sort((a, b) => b.activeAbsent - a.activeAbsent || a.deployPct - b.deployPct);
-    $('exDeployBars').innerHTML = byIdle.length ? byIdle.map(r => `
-      <button type="button" data-open-ex="${esc(r.execName)}" class="w-full text-left group">
-        <div class="flex justify-between gap-2 mb-0.5"><span class="font-semibold truncate group-hover:text-blue-600">${esc(r.execName)}</span><span class="whitespace-nowrap text-slate-500"><b class="text-emerald-600">${r.activeWorked}</b> worked • <b class="${r.activeAbsent > 0 ? 'text-rose-500' : 'text-slate-400'}">${r.activeAbsent} idle</b> (of ${r.activeCount})</span></div>
-        <div class="h-2.5 rounded-full bg-rose-100 dark:bg-rose-950/50 overflow-hidden"><div class="h-full ${r.deployPct >= 75 ? 'bg-emerald-500' : r.deployPct >= 50 ? 'bg-amber-500' : 'bg-rose-500'}" style="width:${r.deployPct}%"></div></div>
-      </button>`).join('') : '<p class="text-slate-400">No active roster data.</p>';
-
-    // Insight 3: Efficiency Leaderboard (Resolved per Active Tech)
-    const effList = [...data.visible].filter(r => r.activeCount > 0).sort((a, b) => data.hasMeter ? (b.resPerTech - a.resPerTech || b.resolved - a.resolved) : (b.tktPerTech - a.tktPerTech));
-    $('exEffList').innerHTML = effList.length ? effList.slice(0, 10).map((r, i) => `
-      <button type="button" data-open-ex="${esc(r.execName)}" class="w-full flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-50 dark:bg-slate-950 hover:bg-blue-50 dark:hover:bg-blue-950/40 text-left">
-        <span class="truncate"><b>#${i + 1} ${esc(r.execName)}</b> <span class="text-slate-500">(${r.activeCount} active techs)</span></span>
-        <span class="font-extrabold text-indigo-600 dark:text-indigo-400 whitespace-nowrap">${data.hasMeter ? `${r.resPerTech.toFixed(2)} res/tech` : `${r.tktPerTech.toFixed(2)} tkt/tech`}</span>
-      </button>`).join('') : '<p class="text-slate-400">No data.</p>';
-
-    // Insight 4: Discipline & Quality Risk Watch
-    const riskList = [...data.visible].map(r => ({
-      ...r,
-      riskScore: r.lateDays + r.idleGaps * 1.5 + r.repeatCnt * 2 + r.activeAbsent * 1.5 + (data.hasMeter && r.tickets > 0 ? Math.max(0, (70 - r.resPct) / 10) : 0)
-    })).filter(r => r.riskScore > 0).sort((a, b) => b.riskScore - a.riskScore).slice(0, 10);
-    $('exRiskList').innerHTML = riskList.length ? riskList.map(r => `
-      <button type="button" data-open-ex="${esc(r.execName)}" class="w-full flex flex-wrap items-center justify-between gap-2 p-2 rounded-xl bg-slate-50 dark:bg-slate-950 hover:bg-rose-50 dark:hover:bg-rose-950/30 text-left">
-        <strong class="truncate">${esc(r.execName)}</strong>
-        <span class="text-[11px] text-slate-600 dark:text-slate-300 whitespace-nowrap">IdleTech: <b class="${r.activeAbsent ? 'text-rose-600' : ''}">${r.activeAbsent}</b> | Late: <b>${r.lateDays}</b> | IdleGap: <b>${r.idleGaps}</b> | Rep: <b>${r.repeatCnt}</b>${data.hasMeter && r.tickets ? ` | Res: <b class="${r.resPct < 60 ? 'text-rose-600' : 'text-emerald-600'}">${r.resPct}%</b>` : ''}</span>
-      </button>`).join('') : '<p class="text-emerald-600 font-semibold">No risk flags detected for this period!</p>';
-
-    // Trend table
-    renderTrendTable(data);
-
-    // Unmapped watch
-    const uCard = $('exUnmappedCard');
-    if (data.unmapped.length) {
-      uCard.classList.remove('hidden');
-      $('exUnmappedPill').textContent = `${data.unmapped.length} techs • ${totUnmappedTkt} tickets`;
-      $('exUnmappedBody').innerHTML = `<table class="w-full text-left border-collapse">
-        <thead class="bg-amber-50 dark:bg-amber-950/30 text-amber-800 dark:text-amber-300 uppercase text-[10px]">
-          <tr><th class="p-2">Technician</th><th class="p-2">User ID in Ticket CSV</th><th class="p-2">Division</th><th class="p-2 text-center">Tickets</th><th class="p-2 text-center">Resolved</th></tr>
-        </thead>
-        <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
-          ${data.unmapped.slice(0, 40).map(u => `<tr><td class="p-2 font-bold">${esc(u.techName)}</td><td class="p-2 font-mono text-[11px]">${esc(u.userId)}</td><td class="p-2 text-slate-500">${esc(u.division)}</td><td class="p-2 text-center font-bold">${u.tickets}</td><td class="p-2 text-center text-emerald-600 font-bold">${data.hasMeter ? u.resolved : '-'}</td></tr>`).join('')}
-        </tbody>
-      </table>`;
-    } else {
-      uCard.classList.add('hidden');
-    }
-  }
-
-  // ---- Executive Drill-Down Modal
-  function openExecModal(execName) {
-    if (!lastComputed) render();
-    const r = lastComputed && lastComputed.allRows.find(x => x.execName === execName);
-    if (!r) return;
-    ST.modalExec = execName;
-    renderExecModal();
-    modal.classList.remove('hidden');
-  }
-
-  function renderExecModal() {
-    if (!lastComputed || !ST.modalExec) return;
-    const data = lastComputed;
-    const r = data.allRows.find(x => x.execName === ST.modalExec);
-    if (!r) return;
-
-    $('exModalTitle').textContent = `${r.execName} — Rank #${r.rank} Executive Performance`;
-    $('exModalSub').textContent = `${data.scopeLabel} • Active O&M Techs: ${r.activeCount} (${r.activeWorked} worked, ${r.activeAbsent} zero-ticket) • Tickets: ${r.tickets}${data.hasMeter ? ` • Resolved: ${r.resolved} (${r.resPct}%)` : ''}`;
-
-    document.querySelectorAll('[data-ex-mtab]').forEach(b => {
-      b.className = pill(b.dataset.exMtab === ST.modalTab);
-    });
-
-    const body = $('exModalBody');
-    if (ST.modalTab === 'ROSTER') {
-      const rosterRows = r.activeRoster.map(t => {
-        const st = r.perUidStats[t.userId] || null;
-        const worked = Boolean(st && st.tickets > 0);
-        const resPct = (data.hasMeter && st && st.tickets) ? Math.round(st.resolved * 100 / st.tickets) : 0;
-        const avgSc = (st && st.scoreDays) ? Math.round(st.scoreSum / st.scoreDays) : 0;
-        return { ...t, worked, st, resPct, avgSc };
-      }).sort((a, b) => (b.st ? b.st.resolved : -1) - (a.st ? a.st.resolved : -1) || (b.st ? b.st.tickets : -1) - (a.st ? a.st.tickets : -1) || a.empName.localeCompare(b.empName));
-
-      const extraUids = Object.entries(r.perUidStats).filter(([uid]) => !r.activeUidSet.has(uid));
-
-      body.innerHTML = `
-        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
-          <div class="p-2.5 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900"><div class="text-[10px] font-bold uppercase text-blue-700 dark:text-blue-400">Active O&amp;M Techs</div><div class="text-lg font-extrabold text-blue-700 dark:text-blue-300">${r.activeCount}</div></div>
-          <div class="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900"><div class="text-[10px] font-bold uppercase text-emerald-700 dark:text-emerald-400">Worked / Deployed</div><div class="text-lg font-extrabold text-emerald-700 dark:text-emerald-300">${r.activeWorked} (${r.deployPct}%)</div></div>
-          <div class="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900"><div class="text-[10px] font-bold uppercase text-rose-700 dark:text-rose-400">Zero-Ticket Active</div><div class="text-lg font-extrabold text-rose-700 dark:text-rose-300">${r.activeAbsent}</div></div>
-          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800"><div class="text-[10px] font-bold uppercase text-slate-500">Resolved</div><div class="text-lg font-extrabold text-emerald-600">${data.hasMeter ? `${r.resolved} (${r.resPct}%)` : '-'}</div></div>
-          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800"><div class="text-[10px] font-bold uppercase text-slate-500">Resolved / Tech</div><div class="text-lg font-extrabold text-indigo-600">${data.hasMeter && r.activeCount ? r.resPerTech.toFixed(2) : '-'}</div></div>
-        </div>
-        <div class="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-xl">
-          <table class="w-full text-left border-collapse">
-            <thead class="bg-slate-50 dark:bg-slate-950 text-slate-500 uppercase text-[10px]">
-              <tr>
-                <th class="p-2">Technician (Active O&amp;M)</th>
-                <th class="p-2">Designation (Col F)</th>
-                <th class="p-2">Division / User ID (Col P)</th>
-                <th class="p-2 text-center">Status</th>
-                <th class="p-2 text-center">Days</th>
-                <th class="p-2 text-center">Tickets</th>
-                <th class="p-2 text-center text-emerald-600">Resolved</th>
-                <th class="p-2 text-center text-rose-500">Not Res</th>
-                <th class="p-2 text-center">Res %</th>
-                <th class="p-2 text-center">Late / Idle</th>
-                <th class="p-2 text-right">Jump</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
-              ${rosterRows.map(t => `
-                <tr class="${t.worked ? '' : 'bg-rose-50/40 dark:bg-rose-950/15'}">
-                  <td class="p-2 font-bold">${esc(t.empName)} <div class="text-[10px] text-slate-400 font-normal">Emp: ${esc(t.empNo || '-')}</div></td>
-                  <td class="p-2"><span class="px-1.5 py-0.5 rounded text-[10px] font-semibold ${t.designation.includes('Transfer') ? 'bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300' : 'bg-slate-100 dark:bg-slate-800'}">${t.designation.includes('Transfer') ? 'O&M Tech (MI Transfer)' : 'O&M Technician'}</span></td>
-                  <td class="p-2"><div class="text-[11px]">${esc(t.division || t.circle || '-')}</div><div class="text-[10px] text-slate-400 font-mono">${esc(t.userIdRaw)}</div></td>
-                  <td class="p-2 text-center">${t.worked ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-bold">Worked</span>' : '<span class="px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 font-bold">0 Tickets</span>'}</td>
-                  <td class="p-2 text-center font-semibold">${t.st ? t.st.days.size : 0}</td>
-                  <td class="p-2 text-center font-bold">${t.st ? t.st.tickets : 0}</td>
-                  <td class="p-2 text-center font-extrabold text-emerald-600">${data.hasMeter ? (t.st ? t.st.resolved : 0) : '-'}</td>
-                  <td class="p-2 text-center font-bold text-rose-500">${data.hasMeter ? (t.st ? t.st.notResolved : 0) : '-'}</td>
-                  <td class="p-2 text-center font-bold">${data.hasMeter && t.st && t.st.tickets ? t.resPct + '%' : '-'}</td>
-                  <td class="p-2 text-center">${t.st ? `${t.st.lateDays}L / ${t.st.idleGaps}I` : '-'}</td>
-                  <td class="p-2 text-right whitespace-nowrap">${t.st ? `<button type="button" data-ex-open-prof="${esc(t.st.techName)}" class="text-blue-600 font-semibold hover:underline mr-2">Profile</button><button type="button" data-ex-open-tix="${esc(t.st.techName)}" class="text-emerald-600 font-semibold hover:underline">Tickets</button>` : '<span class="text-slate-400">-</span>'}</td>
-                </tr>`).join('') || '<tr><td colspan="11" class="p-4 text-center text-slate-400">No Active O&amp;M Technicians assigned under this executive.</td></tr>'}
-            </tbody>
-          </table>
-        </div>
-        ${extraUids.length ? `
-          <div class="p-3 rounded-xl bg-amber-50/50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900 space-y-1">
-            <div class="font-bold text-amber-800 dark:text-amber-300">Other / In-Active Mapped Technicians who closed tickets (${extraUids.length})</div>
-            <div class="text-[11px] text-slate-600 dark:text-slate-400">Not included in Active Headcount (Col F/K filter), shown here so ticket totals reconcile cleanly:</div>
-            <div class="flex flex-wrap gap-1.5 pt-1">
-              ${extraUids.map(([uid, st]) => `<span class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-800">${esc(st.techName)} (${esc(uid)}) — <b>${st.tickets}</b> tkt${data.hasMeter ? `, <b class="text-emerald-600">${st.resolved}</b> res` : ''}</span>`).join('')}
-            </div>
-          </div>` : ''}`;
-    } else {
-      const list = buildPeriodBreakdown(data.baseTickets, r.execName, ST.modalTab);
-      body.innerHTML = list.length ? `
-        <div class="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-xl">
-          <table class="w-full text-left border-collapse">
-            <thead class="bg-slate-50 dark:bg-slate-950 text-slate-500 uppercase text-[10px]">
-              <tr>
-                <th class="p-2.5">${ST.modalTab === 'MONTH' ? 'Month' : 'Date'}</th>
-                <th class="p-2.5 text-center">Active Techs Worked</th>
-                <th class="p-2.5 text-center">Tickets</th>
-                <th class="p-2.5 text-center text-emerald-600">Resolved</th>
-                <th class="p-2.5 text-center text-rose-500">Not Resolved</th>
-                <th class="p-2.5 text-center">Resolved %</th>
-                <th class="p-2.5 text-center">Res / Active Tech</th>
-                <th class="p-2.5 text-center">Late Tech-Days</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
-              ${list.map(x => `
-                <tr>
-                  <td class="p-2.5 font-bold">${esc(x.key)}</td>
-                  <td class="p-2.5 text-center font-semibold">${x.activeTechs} / ${r.activeCount}${r.activeCount ? ` (${Math.round(x.activeTechs * 100 / r.activeCount)}%)` : ''}</td>
-                  <td class="p-2.5 text-center font-bold">${x.tickets}</td>
-                  <td class="p-2.5 text-center font-extrabold text-emerald-600">${data.hasMeter ? x.resolved : '-'}</td>
-                  <td class="p-2.5 text-center font-bold text-rose-500">${data.hasMeter ? x.notResolved : '-'}</td>
-                  <td class="p-2.5 text-center font-bold">${data.hasMeter ? x.resPct + '%' : '-'}</td>
-                  <td class="p-2.5 text-center font-semibold">${data.hasMeter && r.activeCount ? (x.resolved / r.activeCount).toFixed(2) : '-'}</td>
-                  <td class="p-2.5 text-center ${x.late ? 'text-amber-600 font-bold' : 'text-slate-400'}">${x.late}</td>
-                </tr>`).join('')}
-            </tbody>
-          </table>
-        </div>` : '<p class="text-slate-400 p-4 text-center">No tickets found for this executive.</p>';
-    }
-  }
-
-  // ---- Events on Executive Section & Modal
+  // ----- clicks
   sec.addEventListener('click', e => {
-    const p = e.target.closest('[data-ex-period]');
-    if (p) { ST.period = p.dataset.exPeriod; render(); return; }
-    const tm = e.target.closest('[data-ex-tmode]');
-    if (tm) { ST.trendMode = tm.dataset.exTmode; if (lastComputed) renderTrendTable(lastComputed); return; }
-    const oe = e.target.closest('[data-open-ex]');
-    if (oe) { openExecModal(oe.dataset.openEx); return; }
-    if (e.target.id === 'exDayPrev' && lastComputed) {
-      const idx = lastComputed.allDays.indexOf(ST.day);
-      if (idx >= 0 && idx + 1 < lastComputed.allDays.length) { ST.day = lastComputed.allDays[idx + 1]; render(); }
+    const m = e.target.closest('[data-xm]'), r = e.target.closest('[data-xr]'), ex = e.target.closest('[data-xe]'), bar = e.target.closest('[data-xd]'), cell = e.target.closest('[data-xc]'), tp = e.target.closest('[data-xp]');
+    if (m) { X.mode = m.dataset.xm; if (X.mode === 'day' && !X.day && last) X.day = last.dayList[last.dayList.length - 1]; if (X.mode === 'month' && !X.month && last) X.month = last.monthList[last.monthList.length - 1]; draw(); }
+    else if (r) { X.rank = r.dataset.xr; draw(); }
+    else if (ex) { X.sel = ex.dataset.xe; X.limit = 30; draw(); $('xDetail').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    else if (bar) { X.mode = 'day'; X.day = bar.dataset.xd; draw(); }
+    else if (cell) { const [k, v, n] = cell.dataset.xc.split('|'); X.mode = k; X[k] = v; X.sel = n; draw(); }
+    else if (tp) openTechProfile(tp.dataset.xp);
+    else if (e.target.closest('[data-xmore]')) { X.limit += 30; draw(); }
+    else if (e.target.id === 'xExp' && last) downloadCsv('executive_ranking.csv', [['Rank', 'Executive', 'Active technicians', 'Technicians worked', 'Coverage %', 'Tickets', 'Resolved', 'Not resolved', 'Resolved %', 'Resolved per technician'], ...last.rows.filter(r => r.name !== UNMAPPED).map((r, i) => [i + 1, r.name, r.head, r.workedActive, r.cover === null ? '' : r.cover, r.tk, last.on ? r.ok : '', last.on ? r.no : '', last.on ? r.pct : '', last.on && r.head ? r.perTech.toFixed(2) : ''])]);
+  });
+  sec.addEventListener('change', e => { if (e.target.id === 'xDay') { X.day = e.target.value; draw(); } if (e.target.id === 'xMonth') { X.month = e.target.value; draw(); } });
+
+  // ----- owner: read the workbook (sheet "O&M Technician"), publish or preview it
+  async function readExec(file) {
+    let rows;
+    if (/\.csv$/i.test(file.name)) rows = await new Promise((ok, bad) => Papa.parse(file, { skipEmptyLines: true, complete: r => ok(r.data), error: bad }));
+    else {
+      const buf = new Uint8Array(await file.arrayBuffer()), names = XLSX.read(buf, { type: 'array', bookSheets: true }).SheetNames;
+      const name = names.find(n => n.trim().toLowerCase() === 'o&m technician');
+      if (!name) throw new Error('The sheet "O&M Technician" was not found. Sheets in this file: ' + names.join(', '));
+      rows = XLSX.utils.sheet_to_json(XLSX.read(buf, { type: 'array', sheets: name }).Sheets[name], { header: 1, raw: false, defval: '' });
     }
-    if (e.target.id === 'exDayNext' && lastComputed) {
-      const idx = lastComputed.allDays.indexOf(ST.day);
-      if (idx > 0) { ST.day = lastComputed.allDays[idx - 1]; render(); }
-    }
-    if (e.target.id === 'exMonthPrev' && lastComputed) {
-      const idx = lastComputed.allMonths.indexOf(ST.month);
-      if (idx >= 0 && idx + 1 < lastComputed.allMonths.length) { ST.month = lastComputed.allMonths[idx + 1]; render(); }
-    }
-    if (e.target.id === 'exMonthNext' && lastComputed) {
-      const idx = lastComputed.allMonths.indexOf(ST.month);
-      if (idx > 0) { ST.month = lastComputed.allMonths[idx - 1]; render(); }
-    }
+    let hi = rows.findIndex((r, i) => i < 15 && /designation/i.test(String(r[5] || ''))); if (hi < 0) hi = 0;
+    const H = rows[hi] || [], out = [['Designation', 'Status', 'Executive', 'User ID']], st = {};
+    rows.slice(hi + 1).forEach(r => { const id = String(r[15] == null ? '' : r[15]).trim(); if (!id) return; const s = String(r[10] == null ? '' : r[10]).trim(); st[s || '(blank)'] = (st[s || '(blank)'] || 0) + 1; out.push([String(r[5] == null ? '' : r[5]).trim(), s, String(r[12] == null ? '' : r[12]).trim(), id]); });
+    if (out.length < 2) throw new Error('No technician rows were found (column P, User ID, is empty).');
+    return { rows: out, head: [H[5], H[10], H[12], H[15]].map(x => String(x || '(blank)')), st };
+  }
+  const dlg = document.querySelector('[aria-label="Publish data"]');
+  const box = document.createElement('div');
+  box.className = 'border-t border-slate-200 dark:border-slate-800 pt-3 space-y-2';
+  box.innerHTML = `<div class="font-bold">Executive file (sheet "O&M Technician")</div>
+    <p class="text-slate-500">Columns used: F designation, K status, M executive name, P technician user id. Publish it like the meter file, or just look at it on this screen.</p>
+    <div class="flex flex-wrap gap-2"><label class="px-3 py-2 rounded-xl bg-purple-600 text-white font-semibold cursor-pointer">Choose EXECUTIVE file and publish<input id="exPub" type="file" accept=".xlsx,.xls,.csv" class="hidden"></label>
+      <label class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold cursor-pointer">Preview here only<input id="exPrev" type="file" accept=".xlsx,.xls,.csv" class="hidden"></label></div><div id="exMsg" class="text-slate-500"></div>`;
+  dlg.appendChild(box);
+  const say = t => { $('exMsg').textContent = t; };
+  const summary = r => `Columns read: F "${r.head[0]}", K "${r.head[1]}", M "${r.head[2]}", P "${r.head[3]}". Status values: ${Object.entries(r.st).map(([k, v]) => k + ' (' + v + ')').join(', ')}.`;
+  $('exPrev').addEventListener('change', async e => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    try { const r = await readExec(f); setRows(r.rows); say('Showing this file on your screen only. ' + summary(r)); } catch (err) { say('Could not read the file: ' + err.message); }
   });
-
-  sec.addEventListener('change', e => {
-    if (e.target.id === 'exDaySelect') { ST.day = e.target.value; render(); }
-    if (e.target.id === 'exMonthSelect') { ST.month = e.target.value; render(); }
-    if (e.target.id === 'exRankBy') { ST.rankBy = e.target.value; render(); }
-    if (e.target.id === 'exShowAll') { ST.showAll = e.target.checked; render(); }
-    if (e.target.id === 'exTrendExec') { ST.trendExec = e.target.value; if (lastComputed) renderTrendTable(lastComputed); }
+  $('exPub').addEventListener('change', async e => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    const repo = $('ghRepo').value.trim(), tok = $('ghTok').value.trim();
+    if (!/^[\w.-]+\/[\w.-]+$/.test(repo) || !tok) return say('Enter the repository as owner/repository and your GitHub token in the section above first.');
+    omLoader.show('Reading the executive file...');
+    try {
+      const r = await readExec(f), csv = Papa.unparse(r.rows);
+      omLoader.text('Uploading to GitHub...');
+      const gz = await new Response(new Blob([csv]).stream().pipeThrough(new CompressionStream('gzip'))).blob();
+      const b64 = await new Promise((ok, bad) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result).split(',')[1]); fr.onerror = bad; fr.readAsDataURL(gz); });
+      const api = `https://api.github.com/repos/${repo}/contents/${EXEC_CONFIG.dataFile}`, hd = { Authorization: 'Bearer ' + tok, Accept: 'application/vnd.github+json' };
+      let sha; const g = await fetch(api, { headers: hd });
+      if (g.ok) sha = (await g.json()).sha; else if (g.status !== 404) throw new Error(g.status === 401 ? 'GitHub did not accept the token (401).' : 'GitHub error ' + g.status);
+      const put = await fetch(api, { method: 'PUT', headers: { ...hd, 'Content-Type': 'application/json' }, body: JSON.stringify({ message: 'Update executive file ' + new Date().toISOString(), content: b64, sha }) });
+      if (!put.ok) throw new Error('GitHub upload failed (' + put.status + '): ' + ((await put.json().catch(() => ({}))).message || ''));
+      setRows(r.rows); say(`Done. ${r.rows.length - 1} technician rows published. Visitors will see it in 1-2 minutes. ` + summary(r));
+    } catch (err) { console.error(err); say('Could not publish: ' + err.message); }
+    omLoader.hide();
   });
-  $('exSearch').addEventListener('input', e => { ST.q = e.target.value; render(); });
+  window.omExec = { setRows, readExec };
 
-  $('exExportCsv').addEventListener('click', () => {
-    if (!lastComputed || !lastComputed.visible.length) return toast('No executive data to export');
-    const d = lastComputed;
-    const rows = [
-      ['Rank', 'Executive Name', 'Period', 'Active O&M Techs', 'Active Worked', 'Zero-Ticket Active', 'Deployment %', 'Tickets', 'Resolved', 'Not Resolved', 'Resolved %', 'Resolved / Active Tech', 'Tickets / Active Tech', 'Late Tech-Days', 'Idle Gaps', 'Repeat Meters', 'Avg Score'],
-      ...d.visible.map(r => [r.rank, r.execName, d.scopeLabel, r.activeCount, r.activeWorked, r.activeAbsent, r.deployPct + '%', r.tickets, d.hasMeter ? r.resolved : '', d.hasMeter ? r.notResolved : '', d.hasMeter ? r.resPct + '%' : '', d.hasMeter ? r.resPerTech : '', r.tktPerTech, r.lateDays, r.idleGaps, r.repeatCnt, r.avgScore])
-    ];
-    downloadCsv(`executive_ranking_${ST.period.toLowerCase()}.csv`, rows);
-  });
-
-  $('exCopyWa').addEventListener('click', () => {
-    if (!lastComputed || !lastComputed.visible.length) return toast('No data loaded');
-    const d = lastComputed;
-    const lines = [
-      `*OMMVVNL Executive Ranking (${d.scopeLabel})*`,
-      `Active O&M Techs: ${totalActiveAllowed} | Worked: ${sum(d.allRows, r => r.activeWorked)} | Tickets: ${sum(d.allRows, r => r.tickets)}${d.hasMeter ? ` | Resolved: ${sum(d.allRows, r => r.resolved)}` : ''}`,
-      '',
-      ...d.visible.slice(0, 15).map(r => `${r.rank}. ${r.execName} — ${d.hasMeter ? `Resolved: ${r.resolved}/${r.tickets} (${r.resPct}%)` : `Tickets: ${r.tickets}`} | Active: ${r.activeWorked}/${r.activeCount}`)
-    ];
-    navigator.clipboard.writeText(lines.join('\n')).then(() => toast('Executive ranking copied for WhatsApp'), () => toast('Copy failed'));
-  });
-
-  modal.addEventListener('click', e => {
-    if (e.target === modal || e.target.id === 'exModalClose') { modal.classList.add('hidden'); return; }
-    const mt = e.target.closest('[data-ex-mtab]');
-    if (mt) { ST.modalTab = mt.dataset.exMtab; renderExecModal(); return; }
-    const op = e.target.closest('[data-ex-open-prof]');
-    if (op) { modal.classList.add('hidden'); openTechProfile(op.dataset.exOpenProf); return; }
-    const ot = e.target.closest('[data-ex-open-tix]');
-    if (ot) { modal.classList.add('hidden'); openTickets(ot.dataset.exOpenTix); return; }
-  });
-
-  $('exModalExport').addEventListener('click', () => {
-    if (!lastComputed || !ST.modalExec) return;
-    const d = lastComputed, r = d.allRows.find(x => x.execName === ST.modalExec);
-    if (!r) return;
-    const rows = [
-      ['Executive', 'Period', 'Employee Name', 'Emp No', 'Designation', 'Division', 'User ID (Col P)', 'Worked Status', 'Days Worked', 'Tickets', 'Resolved', 'Not Resolved', 'Resolved %', 'Late Days', 'Idle Gaps'],
-      ...r.activeRoster.map(t => {
-        const st = r.perUidStats[t.userId];
-        const pct = d.hasMeter && st && st.tickets ? Math.round(st.resolved * 100 / st.tickets) + '%' : '';
-        return [r.execName, d.scopeLabel, t.empName, t.empNo, t.designation, t.division || t.circle, t.userIdRaw, st && st.tickets ? 'Worked' : '0 Tickets', st ? st.days.size : 0, st ? st.tickets : 0, d.hasMeter ? (st ? st.resolved : 0) : '', d.hasMeter ? (st ? st.notResolved : 0) : '', pct, st ? st.lateDays : 0, st ? st.idleGaps : 0];
-      })
-    ];
-    downloadCsv(`executive_${r.execName.replace(/[^\w-]+/g, '_')}_team.csv`, rows);
-  });
-
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') modal.classList.add('hidden'); });
-
-  // ---- Hook into Tab Switching, Filters, & Meter Events
+  // ----- tab switching and refresh
   const baseSwitch = switchViewTab;
   switchViewTab = function (t) {
     baseSwitch(t);
-    const on = t === 'EXECUTIVE';
-    sec.classList.toggle('hidden', !on);
-    if (on) {
-      ['lateLoginDashboardSection', 'attendanceSection', 'profileSection', 'analysisSection', 'deepSection', 'ticketSection', 'resolutionSection'].forEach(i => $(i)?.classList.add('hidden'));
-      render();
-    }
+    sec.classList.toggle('hidden', t !== 'EXECUTIVE');
+    if (t === 'EXECUTIVE') { ['lateLoginDashboardSection', 'attendanceSection'].forEach(i => $(i)?.classList.add('hidden')); draw(); }
   };
-  const refreshIfOpen = () => { if (!sec.classList.contains('hidden')) render(); };
-  const baseKpi = updateKPIs;
-  updateKPIs = function () { baseKpi(); refreshIfOpen(); };
-  document.addEventListener('om-meter', refreshIfOpen);
-  document.addEventListener('om-exec', refreshIfOpen);
-
-  // ---- Owner Panel ("Publish Data"): Executive Organogram Preview + GitHub Publish + Remove (Just like Meter file!)
-  const dlg = document.querySelector('[aria-label="Publish data"]');
-  if (dlg) {
-    const prevBox = document.createElement('div');
-    prevBox.className = 'border-t border-slate-200 dark:border-slate-800 pt-3 space-y-2';
-    prevBox.innerHTML = `<div class="font-bold">Executive Organogram file (Sheet: O&amp;M Technician)</div>
-      <p class="text-slate-500">Upload the Excel (.xlsx) or CSV to map Technicians (Col P) to Executives (Col M) and count Active O&amp;M Technicians (Col F &amp; K). Preview locally below or publish to GitHub for everyone.</p>
-      <div class="flex flex-wrap gap-2">
-        <label class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold cursor-pointer">Preview Executive XLSX / CSV here<input id="exFile" type="file" accept=".xlsx,.xls,.csv" class="hidden"></label>
-      </div>
-      <div id="exMsg" class="text-slate-500"></div>`;
-    const ghFileInput = $('ghFile');
-    const ghBox = ghFileInput ? ghFileInput.closest('div.border-t') : null;
-    if (ghBox) dlg.insertBefore(prevBox, ghBox);
-    else dlg.appendChild(prevBox);
-
-    // Add Publish & Remove Executive buttons inside GitHub Publish section right beside Meter buttons
-    const ghBtnRow = $('ghMeter') ? $('ghMeter').closest('div.flex') : null;
-    if (ghBtnRow) {
-      const pubLbl = document.createElement('label');
-      pubLbl.className = 'px-3 py-2 rounded-xl bg-purple-600 text-white font-semibold cursor-pointer';
-      pubLbl.innerHTML = 'Choose EXECUTIVE file and publish<input id="ghExec" type="file" accept=".xlsx,.xls,.csv" class="hidden">';
-      const rmBtn = document.createElement('button');
-      rmBtn.id = 'ghRemoveExec'; rmBtn.type = 'button';
-      rmBtn.className = 'px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold text-rose-600';
-      rmBtn.textContent = 'Remove published executive file';
-      const rmMeterBtn = $('ghRemove');
-      if (rmMeterBtn) { rmMeterBtn.before(pubLbl); rmMeterBtn.after(rmBtn); }
-      else { ghBtnRow.appendChild(pubLbl); ghBtnRow.appendChild(rmBtn); }
-    }
-
-    $('btnSync').addEventListener('click', () => {
-      const m = $('exMsg');
-      if (m) m.textContent = execInfo + (execStamp ? ' | synced ' + execStamp : '');
-    });
-
-    $('exFile').addEventListener('change', async e => {
-      const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-      omLoader.show('Reading executive file...');
-      try {
-        const { rows, sheetUsed } = await parseExecFileToRows(f);
-        const ok = ingestExecRows(rows, `Preview (${sheetUsed})`);
-        if (ok) { execStamp = clock() + ' (preview)'; toast('Executive mapping updated (preview)'); }
-      } catch (err) {
-        execInfo = 'Could not read Executive file: ' + err.message;
-      }
-      const m = $('exMsg'); if (m) m.textContent = execInfo + (execStamp ? ' | ' + execStamp : '');
-      omLoader.hide();
-    });
-
-    if ($('ghExec')) {
-      $('ghExec').addEventListener('change', async e => {
-        const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-        const msg = t => { const el = $('ghMsg'); if (el) el.textContent = t; };
-        const repo = ($('ghRepo')?.value || '').trim(), tok = ($('ghTok')?.value || '').trim();
-        if (!/^[\w.-]+\/[\w.-]+$/.test(repo) || !tok) return msg('Enter the repository as owner/repository and your GitHub token first.');
-        ls.set('omGhRepo', repo); ls.set('omGhToken', tok);
-        omLoader.show('Reading executive sheet (O&M Technician)...');
-        try {
-          const { rows, sheetUsed } = await parseExecFileToRows(f);
-          if (!ingestExecRows(rows, `Published (${sheetUsed})`)) throw new Error(execInfo);
-          const csv = rowsToCleanCsv(rows);
-          omLoader.text('Compressing executive data...');
-          const gz = await new Response(new Blob([csv]).stream().pipeThrough(new CompressionStream('gzip'))).blob();
-          omLoader.text(`Uploading ${(gz.size / 1024).toFixed(1)} KB to GitHub...`);
-          const b64 = await new Promise((ok, bad) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result).split(',')[1]); fr.onerror = bad; fr.readAsDataURL(gz); });
-          const api = `https://api.github.com/repos/${repo}/contents/${EXEC_CONFIG.dataFile}`;
-          const hd = { Authorization: 'Bearer ' + tok, Accept: 'application/vnd.github+json' };
-          let sha;
-          const g = await fetch(api, { headers: hd });
-          if (g.ok) sha = (await g.json()).sha;
-          else if (g.status !== 404) throw new Error(g.status === 401 ? 'GitHub did not accept the token (401).' : 'GitHub error ' + g.status);
-          const put = await fetch(api, {
-            method: 'PUT',
-            headers: { ...hd, 'Content-Type': 'application/json' },
-            body: JSON.stringify({ message: 'Update executive organogram ' + new Date().toISOString(), content: b64, sha })
-          });
-          if (!put.ok) throw new Error('GitHub upload failed (' + put.status + '): ' + ((await put.json().catch(() => ({}))).message || ''));
-          execStamp = clock();
-          const m = $('exMsg'); if (m) m.textContent = execInfo + ' | published ' + execStamp;
-          msg(`Done. Executive sheet "${sheetUsed}" published (${execActiveTechs.size} executives, ${totalActiveAllowed} active O&M techs, ${(gz.size / 1024).toFixed(1)} KB). Visitors will see it in 1-2 minutes.`);
-        } catch (err) {
-          console.error(err);
-          msg('Could not publish the executive file: ' + err.message);
-        }
-        omLoader.hide();
-      });
-    }
-
-    if ($('ghRemoveExec')) {
-      $('ghRemoveExec').addEventListener('click', async () => {
-        const msg = t => { const el = $('ghMsg'); if (el) el.textContent = t; };
-        const repo = ($('ghRepo')?.value || '').trim(), tok = ($('ghTok')?.value || '').trim();
-        if (!/^[\w.-]+\/[\w.-]+$/.test(repo) || !tok) return msg('Enter the repository and your GitHub token first.');
-        try {
-          const api = `https://api.github.com/repos/${repo}/contents/${EXEC_CONFIG.dataFile}`;
-          const hd = { Authorization: 'Bearer ' + tok, Accept: 'application/vnd.github+json' };
-          const g = await fetch(api, { headers: hd });
-          if (g.status === 404) return msg('There is no published executive file.');
-          if (!g.ok) throw new Error('GitHub error ' + g.status);
-          const del = await fetch(api, {
-            method: 'DELETE',
-            headers: { ...hd, 'Content-Type': 'application/json' },
-            body: JSON.stringify({ message: 'Remove executive file', sha: (await g.json()).sha })
-          });
-          if (!del.ok) throw new Error('GitHub delete failed (' + del.status + ')');
-          omExec.clear();
-          msg('The published executive file was removed.');
-        } catch (err) {
-          msg('Could not remove it: ' + err.message);
-        }
-      });
-    }
-  }
-
-  // Auto-load published executive file from GitHub Pages if available
-  if (EXEC_CONFIG.dataFile) {
-    loadRemoteExec(true);
-    const m = Number(SHEET_CONFIG.refreshMinutes);
-    if (m > 0) setInterval(() => { if (!document.hidden) loadRemoteExec(true); }, m * 60000);
-  }
+  const baseKpi = updateKPIs; updateKPIs = function () { baseKpi(); redraw(); };
+  document.addEventListener('om-meter', redraw);
+  loadPublished(); const mins = Number(SHEET_CONFIG.refreshMinutes); if (mins > 0) setInterval(() => { if (!document.hidden) loadPublished(); }, mins * 60000);
 })();
 </script>
 <style>
@@ -4158,7 +3154,7 @@ body.om-focus main > :not(.om-keep):not([id$="Section"]) { display: none !import
   const $ = id => document.getElementById(id);
   const ls = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
   const first = document.querySelector('[data-view-tab="ALL"]'), nav = first.parentElement;
-  const items = [['ALL', '📊', 'Overview', 'Dashboard'], ['LATE', '⏰', 'Late Login'], ['EXECUTIVE', '👔', 'Executive', 'People'], ['ATTENDANCE', '🗓️', 'Attendance'], ['PROFILE', '👤', 'Technician Profile'], ['TICKETS', '🎫', 'Ticket Details'], ['ANALYSIS', '📈', 'Analysis', 'Insights'], ['DEEP', '🔬', 'Deep Dive'], ['RESOLUTION', '✅', 'Resolution']];
+  const items = [['ALL', '📊', 'Overview', 'Dashboard'], ['LATE', '⏰', 'Late Login'], ['ATTENDANCE', '🗓️', 'Attendance', 'People'], ['PROFILE', '👤', 'Technician Profile'], ['TICKETS', '🎫', 'Ticket Details'], ['EXECUTIVE', '🧑‍💼', 'Executive'], ['ANALYSIS', '📈', 'Analysis', 'Insights'], ['DEEP', '🔬', 'Deep Dive'], ['RESOLUTION', '✅', 'Resolution']];
   const side = document.createElement('aside');
   side.id = 'omSidebar'; side.setAttribute('aria-label', 'Main menu');
   side.className = 'bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 no-print';
