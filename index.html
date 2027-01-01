@@ -2906,7 +2906,9 @@ const EXEC_CONFIG = { dataFile: 'data/executive.csv.gz' };
   const norm = s => String(s == null ? '' : s).trim().toUpperCase();
   const DESIG = new Set(['o&m technician', 'o&m technician (mi technician transfer)']);
   const dKey = s => String(s || '').toLowerCase().replace(/\s+/g, ' ').trim();
-  const UNMAPPED = 'Unmapped (not in the executive file)';
+  const UNMAPPED = 'Unmapped (not in the executive file)', NOEXEC = 'No executive assigned in the file';
+  const clean = s => String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+  const special = n => n === UNMAPPED || n === NOEXEC;
   let idMap = null, teams = new Map(), info = '', uidKey = null, uidRate = 0, sig = '', stamp = '';
   const meterOn = () => window.omResolve && omResolve({ meterNo: '', dateKey: '0' }) !== null;
 
@@ -2929,11 +2931,12 @@ const EXEC_CONFIG = { dataFile: 'data/executive.csv.gz' };
     const map = new Map(), tm = new Map();
     rows.slice(1).forEach(r => {
       const id = norm(r[3]); if (!id) return;
-      map.set(id, { ex: String(r[2] || '').trim() || 'Unassigned', isTech: DESIG.has(dKey(r[0])), active: /^(active|yes|y|true|1)$/i.test(String(r[1] || '').trim()) });
+      const ex = clean(r[2]);
+      map.set(id, { ex: !ex || ex === '-' ? NOEXEC : ex, name: clean(r[4]), isTech: DESIG.has(dKey(r[0])), active: /^(active|yes|y|true|1)$/i.test(clean(r[1])) });
     });
     map.forEach((v, id) => { const t = tm.get(v.ex) || tm.set(v.ex, { name: v.ex, active: new Set() }).get(v.ex); if (v.isTech && v.active) t.active.add(id); });
     idMap = map; teams = tm; uidKey = null;
-    info = `${tm.size} executives | ${sum([...tm.values()], t => t.active.size)} active O&M technicians (designation O&M Technician or O&M Technician (MI Technician Transfer), status Active)`;
+    info = `${[...tm].filter(([n, t]) => n !== NOEXEC && t.active.size).length} executives with active technicians | ${sum([...tm.values()], t => t.active.size)} active O&M technicians (designation O&M Technician or O&M Technician (MI Technician Transfer), status Active)`;
   }
   // find which ticket column holds the technician user id (the one that matches the executive file) and tag every ticket
   function attach() {
@@ -2943,6 +2946,8 @@ const EXEC_CONFIG = { dataFile: 'data/executive.csv.gz' };
     const score = {}; let direct = 0;
     sample.forEach(t => { if (idMap.has(norm(t.userId))) direct++; const raw = t.raw; for (const k in raw) if (idMap.has(norm(raw[k]))) score[k] = (score[k] || 0) + 1; });
     let best = null, bc = 0; for (const k in score) if (score[k] > bc) { best = k; bc = score[k]; }
+    const pref = Object.keys(score).find(k => /^user\s*id$/i.test(k));
+    if (pref && score[pref] >= Math.max(3, sample.length * 0.15)) { best = pref; bc = Math.max(bc, score[pref]); direct = Math.min(direct, bc - 1); }
     uidKey = Math.max(direct, bc) < Math.max(3, sample.length * 0.15) ? null : direct >= bc ? '(userId)' : best;
     let ok = 0;
     rawTickets.forEach(t => { const v = !uidKey ? '' : uidKey === '(userId)' ? t.userId : t.raw[uidKey], e = idMap.get(norm(v)); t.exId = e ? norm(v) : ''; t.exName = e ? e.ex : UNMAPPED; if (e) ok++; });
@@ -2984,7 +2989,7 @@ const EXEC_CONFIG = { dataFile: 'data/executive.csv.gz' };
       return { ...a, head, worked: a.techs.size, workedActive: worked, cover: head ? Math.min(100, Math.round(worked * 100 / head)) : null, no: a.tk - a.ok, pct: a.tk ? Math.round(a.ok * 100 / a.tk) : 0, perTech: head ? a.ok / head : 0 };
     });
     const sorter = { res: (a, b) => b.ok - a.ok || b.pct - a.pct, pct: (a, b) => b.pct - a.pct || b.ok - a.ok, perTech: (a, b) => b.perTech - a.perTech || b.ok - a.ok }[X.rank];
-    rows.sort(!on ? (a, b) => b.tk - a.tk : (a, b) => (a.name === UNMAPPED) - (b.name === UNMAPPED) || sorter(a, b));
+    rows.sort(!on ? (a, b) => special(a.name) - special(b.name) || b.tk - a.tk : (a, b) => special(a.name) - special(b.name) || sorter(a, b));
     return { on, rows, days, months, idName, dayList: [...dayList].sort(), monthList: [...monthList].sort() };
   }
 
@@ -3002,10 +3007,10 @@ const EXEC_CONFIG = { dataFile: 'data/executive.csv.gz' };
       ${X.mode === 'day' ? `<select id="xDay" class="${inp} py-1">${A.dayList.slice().reverse().map(d => `<option ${d === X.day ? 'selected' : ''}>${d}</option>`).join('')}</select>` : ''}${X.mode === 'month' ? `<select id="xMonth" class="${inp} py-1">${A.monthList.slice().reverse().map(d => `<option ${d === X.month ? 'selected' : ''}>${d}</option>`).join('')}</select>` : ''}
       <span class="ml-auto"></span><span class="text-slate-500">Rank by</span>${chip('data-xr', 'res', 'Resolved', X.rank === 'res')}${chip('data-xr', 'pct', 'Resolved %', X.rank === 'pct')}${chip('data-xr', 'perTech', 'Resolved per technician', X.rank === 'perTech')}
       <button id="xExp" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-semibold">Export CSV</button>`;
-    const total = sum(rows, r => r.tk), un = rows.find(r => r.name === UNMAPPED), mapped = rows.filter(r => r.name !== UNMAPPED);
+    const total = sum(rows, r => r.tk), un = rows.find(r => r.name === UNMAPPED), mapped = rows.filter(r => !special(r.name)), noEx = rows.find(r => r.name === NOEXEC);
     $('xInfo').textContent = `${info} | Ticket column matched with the User ID: ${uidKey ? (uidKey === '(userId)' ? 'User ID' : uidKey) + ' (' + Math.round(uidRate * 100) + '% of tickets matched)' : 'none found'}${stamp ? ' | file read at ' + stamp : ''}`;
     $('xTiles').innerHTML = tile('Executives', mapped.length) + tile('Active technicians', sum(mapped, r => r.head), 'text-blue-600') + tile('Technicians who worked', sum(mapped, r => r.workedActive), 'text-indigo-600') + tile('Tickets', total) +
-      tile('Resolved %', on && total ? Math.round(sum(rows, r => r.ok) * 100 / total) + '%' : '-', 'text-emerald-600') + tile('Tickets not mapped', un ? un.tk : 0, un ? 'text-amber-600' : '');
+      tile('Resolved %', on && total ? Math.round(sum(rows, r => r.ok) * 100 / total) + '%' : '-', 'text-emerald-600') + tile('Tickets without an executive', (un ? un.tk : 0) + (noEx ? noEx.tk : 0), un || noEx ? 'text-amber-600' : '');
     if (!X.sel || !mapped.some(r => r.name === X.sel)) X.sel = mapped.length ? mapped[0].name : '';
     $('xRankNote').textContent = on ? 'Ranked by ' + { res: 'resolved tickets', pct: 'resolved %', perTech: 'resolved per active technician' }[X.rank] : 'Meter file not loaded: ranked by tickets';
     $('xRank').innerHTML = `<table class="w-full"><thead class="text-slate-500 text-left"><tr><th class="p-2">#</th><th class="p-2">Executive</th><th class="p-2">Active technicians</th><th class="p-2">Worked</th><th class="p-2">Coverage</th><th class="p-2">Tickets</th><th class="p-2">Resolved</th><th class="p-2">Not resolved</th><th class="p-2 w-36">Resolved %</th><th class="p-2">Resolved / technician</th></tr></thead><tbody>
@@ -3013,14 +3018,14 @@ const EXEC_CONFIG = { dataFile: 'data/executive.csv.gz' };
     detail(A, mapped);
     matrix('xMatD', A, A.dayList.slice(-16), A.days, 'day', d => d.slice(5));
     matrix('xMatM', A, A.monthList, A.months, 'month', m => m);
-    const um = rows.find(r => r.name === UNMAPPED);
-    $('xUnm').innerHTML = um ? `<p class="text-slate-500 mb-2">${um.tk} tickets belong to technicians whose user id was not found in the executive file.</p><div class="flex flex-wrap gap-1.5">${[...um.techs].sort((a, b) => b[1].tk - a[1].tk).slice(0, 20).map(([n, v]) => `<button type="button" data-xp="${esc(n)}" class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-blue-100 dark:hover:bg-blue-950 font-semibold">${esc(n)} <span class="text-amber-600">${v.tk}</span></button>`).join('')}</div>` : '<span class="text-emerald-600 font-semibold">Every technician is mapped to an executive.</span>';
+    const grp = (r, msg) => r ? `<p class="text-slate-500 mb-2">${r.tk} tickets ${msg}</p><div class="flex flex-wrap gap-1.5 mb-3">${[...r.techs].sort((a, b) => b[1].tk - a[1].tk).slice(0, 20).map(([n, v]) => `<button type="button" data-xp="${esc(n)}" class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-blue-100 dark:hover:bg-blue-950 font-semibold">${esc(n)} <span class="text-amber-600">${v.tk}</span></button>`).join('')}</div>` : '';
+    $('xUnm').innerHTML = grp(un, 'belong to technicians whose user id was not found in the executive file.') + grp(noEx, 'belong to technicians who are in the executive file but have no executive name (shown as "-").') || '<span class="text-emerald-600 font-semibold">Every technician is mapped to an executive.</span>';
   }
   function detail(A, mapped) {
     const a = mapped.find(r => r.name === X.sel), on = A.on; if (!a) { $('xDetail').innerHTML = ''; return; }
     const tm = teams.get(a.name), list = [];
     a.techs.forEach((v, n) => list.push({ n, tk: v.tk, ok: v.ok, days: v.days.size, id: v.id, idle: false }));
-    if (tm) tm.active.forEach(id => { if (!a.ids.has(id)) list.push({ n: A.idName.get(id) || id, tk: 0, ok: 0, days: 0, id, idle: true }); });
+    if (tm) tm.active.forEach(id => { if (!a.ids.has(id)) list.push({ n: A.idName.get(id) || (idMap.get(id) && idMap.get(id).name) || id, tk: 0, ok: 0, days: 0, id, idle: true }); });
     list.sort((x, y) => (on ? y.ok - x.ok : 0) || y.tk - x.tk || x.n.localeCompare(y.n));
     const days = [...a.byDay.keys()].sort(), mx = Math.max(1, ...days.map(d => a.byDay.get(d).tk)), bw = 26;
     const bars = days.map((d, i) => { const v = a.byDay.get(d), hOk = on ? v.ok / mx * 100 : 0, hTot = v.tk / mx * 100; return `<g data-xd="${d}" class="cursor-pointer"><title>${d}: ${v.tk} tickets${on ? ', ' + v.ok + ' resolved' : ''}</title><rect x="${i * bw + 4}" y="${112 - hTot}" width="${bw - 8}" height="${hTot}" fill="${on ? '#f43f5e' : '#2563eb'}"/>${on ? `<rect x="${i * bw + 4}" y="${112 - hOk}" width="${bw - 8}" height="${hOk}" fill="#10b981"/>` : ''}<text x="${i * bw + bw / 2}" y="126" font-size="8" text-anchor="middle" fill="#64748b">${d.slice(8)}</text></g>`; }).join('');
@@ -3034,7 +3039,7 @@ const EXEC_CONFIG = { dataFile: 'data/executive.csv.gz' };
       ${list.length > X.limit ? `<button type="button" data-xmore="1" class="mt-2 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold">Show 30 more (${list.length - X.limit} left)</button>` : ''}</div>`;
   }
   function matrix(id, A, keys, store, kind, label) {
-    const on = A.on, names = A.rows.filter(r => r.name !== UNMAPPED).map(r => r.name);
+    const on = A.on, names = A.rows.filter(r => !special(r.name)).map(r => r.name);
     const val = (n, k) => { const c = store.get(n) && store.get(n).get(k); return c ? (on ? c.ok : c.tk) : 0; };
     const mx = Math.max(1, ...names.flatMap(n => keys.map(k => val(n, k))));
     $(id).innerHTML = keys.length ? `<table class="w-full"><thead class="text-slate-500"><tr><th class="p-1.5 text-left">Executive</th>${keys.map(k => `<th class="p-1.5">${label(k)}</th>`).join('')}</tr></thead><tbody>${names.map(n => `<tr class="border-t border-slate-100 dark:border-slate-800"><td class="p-1.5 font-bold whitespace-nowrap">${esc(n)}</td>${keys.map(k => { const v = val(n, k); return `<td data-xc="${kind}|${k}|${esc(n)}" title="${esc(n)} | ${k}: ${v}" class="p-1.5 text-center cursor-pointer rounded" style="background:rgba(16,185,129,${v ? 0.12 + v / mx * 0.7 : 0.03})">${v || ''}</td>`; }).join('')}</tr>`).join('')}</tbody></table>` : '<span class="text-slate-400">No data.</span>';
@@ -3051,7 +3056,7 @@ const EXEC_CONFIG = { dataFile: 'data/executive.csv.gz' };
     else if (cell) { const [k, v, n] = cell.dataset.xc.split('|'); X.mode = k; X[k] = v; X.sel = n; draw(); }
     else if (tp) openTechProfile(tp.dataset.xp);
     else if (e.target.closest('[data-xmore]')) { X.limit += 30; draw(); }
-    else if (e.target.id === 'xExp' && last) downloadCsv('executive_ranking.csv', [['Rank', 'Executive', 'Active technicians', 'Technicians worked', 'Coverage %', 'Tickets', 'Resolved', 'Not resolved', 'Resolved %', 'Resolved per technician'], ...last.rows.filter(r => r.name !== UNMAPPED).map((r, i) => [i + 1, r.name, r.head, r.workedActive, r.cover === null ? '' : r.cover, r.tk, last.on ? r.ok : '', last.on ? r.no : '', last.on ? r.pct : '', last.on && r.head ? r.perTech.toFixed(2) : ''])]);
+    else if (e.target.id === 'xExp' && last) downloadCsv('executive_ranking.csv', [['Rank', 'Executive', 'Active technicians', 'Technicians worked', 'Coverage %', 'Tickets', 'Resolved', 'Not resolved', 'Resolved %', 'Resolved per technician'], ...last.rows.filter(r => !special(r.name)).map((r, i) => [i + 1, r.name, r.head, r.workedActive, r.cover === null ? '' : r.cover, r.tk, last.on ? r.ok : '', last.on ? r.no : '', last.on ? r.pct : '', last.on && r.head ? r.perTech.toFixed(2) : ''])]);
   });
   sec.addEventListener('change', e => { if (e.target.id === 'xDay') { X.day = e.target.value; draw(); } if (e.target.id === 'xMonth') { X.month = e.target.value; draw(); } });
 
@@ -3066,8 +3071,8 @@ const EXEC_CONFIG = { dataFile: 'data/executive.csv.gz' };
       rows = XLSX.utils.sheet_to_json(XLSX.read(buf, { type: 'array', sheets: name }).Sheets[name], { header: 1, raw: false, defval: '' });
     }
     let hi = rows.findIndex((r, i) => i < 15 && /designation/i.test(String(r[5] || ''))); if (hi < 0) hi = 0;
-    const H = rows[hi] || [], out = [['Designation', 'Status', 'Executive', 'User ID']], st = {};
-    rows.slice(hi + 1).forEach(r => { const id = String(r[15] == null ? '' : r[15]).trim(); if (!id) return; const s = String(r[10] == null ? '' : r[10]).trim(); st[s || '(blank)'] = (st[s || '(blank)'] || 0) + 1; out.push([String(r[5] == null ? '' : r[5]).trim(), s, String(r[12] == null ? '' : r[12]).trim(), id]); });
+    const H = rows[hi] || [], out = [['Designation', 'Status', 'Executive', 'User ID', 'Name']], st = {};
+    rows.slice(hi + 1).forEach(r => { const id = clean(r[15]); if (!id || id === '-') return; const s = clean(r[10]); st[s || '(blank)'] = (st[s || '(blank)'] || 0) + 1; out.push([clean(r[5]), s, clean(r[12]), id, clean(r[3])]); });
     if (out.length < 2) throw new Error('No technician rows were found (column P, User ID, is empty).');
     return { rows: out, head: [H[5], H[10], H[12], H[15]].map(x => String(x || '(blank)')), st };
   }
@@ -3075,7 +3080,7 @@ const EXEC_CONFIG = { dataFile: 'data/executive.csv.gz' };
   const box = document.createElement('div');
   box.className = 'border-t border-slate-200 dark:border-slate-800 pt-3 space-y-2';
   box.innerHTML = `<div class="font-bold">Executive file (sheet "O&M Technician")</div>
-    <p class="text-slate-500">Columns used: F designation, K status, M executive name, P technician user id. Publish it like the meter file, or just look at it on this screen.</p>
+    <p class="text-slate-500">Columns used: F designation, K status, M executive name, P technician user id (and D employee name). Publish it like the meter file, or just look at it on this screen.</p>
     <div class="flex flex-wrap gap-2"><label class="px-3 py-2 rounded-xl bg-purple-600 text-white font-semibold cursor-pointer">Choose EXECUTIVE file and publish<input id="exPub" type="file" accept=".xlsx,.xls,.csv" class="hidden"></label>
       <label class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold cursor-pointer">Preview here only<input id="exPrev" type="file" accept=".xlsx,.xls,.csv" class="hidden"></label></div><div id="exMsg" class="text-slate-500"></div>`;
   dlg.appendChild(box);
